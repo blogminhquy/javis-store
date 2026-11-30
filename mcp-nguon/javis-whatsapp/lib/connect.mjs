@@ -2,9 +2,11 @@
 import makeWASocket, {
   DEFAULT_CONNECTION_CONFIG,
   fetchLatestWaWebVersion,
+  isJidGroup,
   makeCacheableSignalKeyStore,
   useMultiFileAuthState,
 } from "@whiskeysockets/baileys";
+import { download, mediaOf } from "./media.mjs";
 
 export const VERSION = "1.0.0";
 
@@ -32,7 +34,7 @@ export const signedIn = (state) => !!(state && state.creds && (state.creds.regis
 
 // `needSession`: do not open a socket at all when nothing is signed in (a socket without a session would start a
 // fresh QR pairing). Returns {sock: null, state} then.
-export async function openSocket({ authDir, store, logger, sent, needSession = false }) {
+export async function openSocket({ authDir, store, logger, sent, needSession = false, mediaDir = "" }) {
   const { state, saveCreds } = await useMultiFileAuthState(authDir);
   if (needSession && !signedIn(state)) return { sock: null, state };
   const sock = makeWASocket({
@@ -63,7 +65,23 @@ export async function openSocket({ authDir, store, logger, sent, needSession = f
     sock.ev.on("groups.upsert", (list) => store.setGroupNames(Object.fromEntries((list || []).map((g) => [g.id, g]))));
     sock.ev.on("groups.update", (list) => store.setGroupNames(Object.fromEntries((list || []).filter((g) => g.id).map((g) => [g.id, g]))));
     sock.ev.on("messages.upsert", ({ messages, type }) => {
-      for (const m of messages || []) store.add(m, type === "notify");
+      for (const m of messages || []) {
+        const got = store.add(m, type === "notify" ? "notify" : "append");
+        // What a customer sends in a private chat (image, voice note, file) is downloaded so the inbox bot can use
+        // it. Until the download ends, `media_pending` holds the event back from `whatsapp_get_updates`.
+        if (got && mediaDir && type === "notify" && !got.rec.from_me && !isJidGroup(got.chat) && mediaOf(m.message)) {
+          got.rec.media_pending = Date.now();
+          download(m, mediaDir, sock, logger)
+            .then((file) => {
+              if (file) got.rec.media = file;
+            })
+            .catch((e) => logger.warn(`media download failed: ${e.message}`))
+            .finally(() => {
+              delete got.rec.media_pending;
+              store.markDirty(got.chat);
+            });
+        }
+      }
     });
     sock.ev.on("messages.update", (updates) => {
       // an edit can also arrive as an update carrying the new message

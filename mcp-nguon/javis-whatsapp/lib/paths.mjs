@@ -10,8 +10,13 @@ export function baseDir() {
 
 export function dirs() {
   const base = baseDir();
-  const d = { base, auth: path.join(base, "auth"), store: path.join(base, "store"), lock: path.join(base, "session.lock") };
-  for (const p of [d.base, d.auth, d.store]) fs.mkdirSync(p, { recursive: true, mode: 0o700 });
+  const d = {
+    base, auth: path.join(base, "auth"), store: path.join(base, "store"), lock: path.join(base, "session.lock"),
+    media: path.join(base, "store", "media"),
+    // the only folder whatsapp_send_file sends from (Javis copies a file here first)
+    outbox: path.join(base, "outbox"),
+  };
+  for (const p of [d.base, d.auth, d.store, d.outbox]) fs.mkdirSync(p, { recursive: true, mode: 0o700 });
   return d;
 }
 

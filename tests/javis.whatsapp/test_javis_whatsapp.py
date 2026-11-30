@@ -53,10 +53,11 @@ tools = set(re.findall(r'name: "(whatsapp_[a-z_]+)"', src))
 meta = con["tool_meta"]
 check("tool groups cover exactly the CLI's tools", set(meta["read"]) | set(meta["write"]) | set(meta["danger"]) == tools,
       sorted(tools))
-check("sending is danger", meta["danger"] == ["whatsapp_send_message"], meta["danger"])
+check("sending text or files is danger", meta["danger"] == ["whatsapp_send_message", "whatsapp_send_file"], meta["danger"])
 check("marking read is write", meta["write"] == ["whatsapp_mark_read"], meta["write"])
 vi, en = con["auth"]["warnings"], con["i18n"]["en"]["warnings"]
 check("warnings: 8 to 12 of them", 8 <= len(vi) <= 12, len(vi))
+check("one warning is about the inbox bot answering customers", any("trả lời khách" in w and "khoá" in w for w in vi[-2:]), vi[-2:])
 check("every warning has an English counterpart", len(vi) == len(en) and all(x.strip() for x in vi + en))
 check("risk lines are short (they stand outside the (i) button)",
       len(con["risk"]) <= 100 and len(con["i18n"]["en"]["risk"]) <= 100, [len(con["risk"]), len(con["i18n"]["en"]["risk"])])

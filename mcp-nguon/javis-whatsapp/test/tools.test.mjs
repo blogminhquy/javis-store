@@ -9,6 +9,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "javis-whatsapp-test-"));
 process.env.JAVIS_WHATSAPP_DIR = dir;
 process.env.JAVIS_WHATSAPP_MAX_PER_MINUTE = "2";
 process.env.JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY = "1";
+process.env.JAVIS_WHATSAPP_MAX_REPLIES_PER_MINUTE = "3";
 const { Store } = await import("../lib/store.mjs");
 const { describe } = await import("../lib/text.mjs");
 const { SendBudget } = await import("../lib/limits.mjs");
@@ -64,29 +65,43 @@ const nm = await t("whatsapp_get_new_messages").run(s, { since_minutes: 5 });
 check("new messages exclude mine", nm.messages.every((m) => m.from !== "me") && nm.messages.length === 3, nm);
 }
 
-// ---- sending: limits, first contact, typing ----
+// ---- sending: limits, first contact, typing, Javis's own ids ----
 {
 const st = new Store(path.join(dir, "store2"));
 st.add({ key: { remoteJid: "84900000002@s.whatsapp.net", id: "A1", fromMe: false }, message: { conversation: "hi" }, messageTimestamp: now - 10 }, true);
 const sent = []; const presence = [];
-let n = 0;
 const sock = {
+  user: { id: "84999999999:3@s.whatsapp.net" },
   sendPresenceUpdate: async (p, j) => presence.push(p),
-  sendMessage: async (jid, content, opts) => { sent.push({ jid, content, opts }); n++; return { key: { remoteJid: jid, id: "S" + n, fromMe: true }, message: { conversation: content.text }, messageTimestamp: Math.floor(Date.now() / 1000) }; },
+  sendMessage: async (jid, content, opts) => {
+    sent.push({ jid, content, opts });
+    return { key: { remoteJid: jid, id: opts.messageId, fromMe: true }, message: { conversation: content.text || content.caption || "" }, messageTimestamp: Math.floor(Date.now() / 1000) };
+  },
   onWhatsApp: async (p) => [{ jid: p + "@s.whatsapp.net", exists: p !== "84911111111" }],
 };
-const s = { store: st, state: "open", budget: new SendBudget(path.join(dir, "store2")), sent: new Map(), ready: async () => sock };
-const send = (a) => TOOLS.find((x) => x.name === "whatsapp_send_message").run(s, a).then((r) => r, (e) => ({ error: e.message }));
+const outbox = path.join(dir, "outbox2");
+fs.mkdirSync(outbox, { recursive: true });
+const s = { store: st, state: "open", budget: new SendBudget(path.join(dir, "store2")), sent: new Map(), ready: async () => sock, d: { outbox } };
+const tool = (name) => (a) => TOOLS.find((x) => x.name === name).run(s, a).then((r) => r, (e) => ({ error: e.message }));
+const send = tool("whatsapp_send_message");
+const sendFile = tool("whatsapp_send_file");
 let r = await send({ chat_id: "84900000002", text: "chao ban", reply_to_id: "A1" });
 check("reply to a known chat goes out", r.ok && sent.length === 1 && sent[0].opts && sent[0].opts.quoted, r);
 check("typing shown first", presence[0] === "composing" && presence[1] === "paused", presence);
-check("sent message stored as mine", st.messages("84900000002@s.whatsapp.net").at(-1).from_me === true);
+const mine = st.messages("84900000002@s.whatsapp.net").at(-1);
+check("sent message stored as mine and as Javis's", mine.from_me === true && mine.by_javis === true && sent[0].opts.messageId === mine.id, mine);
+st.add({ key: { remoteJid: "84900000002@s.whatsapp.net", id: mine.id, fromMe: true }, message: { conversation: "chao ban" } }, "append");
+check("WhatsApp's echo of it is not a second message", st.messages("84900000002@s.whatsapp.net").filter((m) => m.id === mine.id).length === 1);
 r = await send({ chat_id: "84900000009", text: "hello" });
 check("new person without first_contact refused", /never written/.test(r.error || ""), r);
 r = await send({ chat_id: "84900000009", text: "hello", first_contact: true });
 check("new person with first_contact goes out", r.ok, r);
-r = await send({ chat_id: "84900000002", text: "again" });
-check("per-minute limit stops the third message", /per minute/.test(r.error || ""), r);
+r = await send({ chat_id: "84900000009", text: "again", first_contact: true });
+check("per-minute limit (2 here) stops a third message that is not a reply", /2 messages per minute/.test(r.error || ""), r);
+r = await send({ chat_id: "84900000002", text: "reply" });
+check("a reply to someone who just wrote gets the higher allowance (3 here)", r.ok, r);
+r = await send({ chat_id: "84900000002", text: "reply again" });
+check("and that allowance has its own limit", /for replies/.test(r.error || ""), r);
 s.budget.state.recent = [];
 r = await send({ chat_id: "84900000008", text: "x", first_contact: true });
 check("new-chats-per-day limit", /new chats per day/.test(r.error || ""), r);
@@ -94,6 +109,55 @@ r = await send({ chat_id: "1203630@g.us", text: "x" });
 check("unknown group refused", /not known/.test(r.error || ""), r);
 r = await send({ chat_id: "84900000002", text: "" });
 check("empty text refused", /empty/.test(r.error || ""), r);
+s.budget.state.recent = [];
+const outside = path.join(dir, "secret.txt");
+fs.writeFileSync(outside, "key");
+r = await sendFile({ chat_id: "84900000002", path: outside });
+check("a file outside the outbox is refused", /outbox/.test(r.error || ""), r);
+r = await sendFile({ chat_id: "84900000002", path: "../secret.txt" });
+check("a relative path climbing out of the outbox is refused", /outbox/.test(r.error || ""), r);
+fs.writeFileSync(path.join(outbox, "ao.jpg"), "jpg");
+fs.writeFileSync(path.join(outbox, "bang-gia.pdf"), "pdf");
+r = await sendFile({ chat_id: "84900000002", path: path.join(outbox, "ao.jpg"), caption: "mau ao" });
+check("an image in the outbox goes out as an image with its caption", r.ok && sent.at(-1).content.image && sent.at(-1).content.caption === "mau ao", r);
+r = await sendFile({ chat_id: "84900000002", path: "bang-gia.pdf" });
+check("a PDF goes out as a document with its name", r.ok && sent.at(-1).content.document && sent.at(-1).content.fileName === "bang-gia.pdf" && sent.at(-1).content.mimetype === "application/pdf", r);
+}
+
+// ---- the inbox feed: whatsapp_get_updates ----
+{
+const st = new Store(path.join(dir, "store3"));
+const s = { store: st, state: "open" };
+const upd = (a) => TOOLS.find((x) => x.name === "whatsapp_get_updates").run(s, a);
+let r = await upd({});
+check("first call: only a starting number, no events", r.latest_seq === 0 && r.events.length === 0, r);
+st.add({ key: { remoteJid: "84900000005@s.whatsapp.net", id: "H1", fromMe: false }, message: { conversation: "old" }, messageTimestamp: now - 900 }, false);
+check("history makes no event", st.seq === 0);
+st.add({ key: { remoteJid: "84900000005@s.whatsapp.net", id: "N1", fromMe: false }, message: { conversation: "gia bao nhieu" }, messageTimestamp: now - 5, pushName: "Hoa" }, "notify");
+st.add({ key: { remoteJid: "84900000005@s.whatsapp.net", id: "P1", fromMe: true }, message: { conversation: "de em xem" }, messageTimestamp: now - 4 }, "append");
+st.add({ key: { remoteJid: "84900000005@s.whatsapp.net", id: "J1", fromMe: true }, message: { conversation: "da 150k a" }, messageTimestamp: now - 3 }, "sent");
+r = await upd({ after_seq: 0 });
+check("three live events in order", r.events.map((e) => e.id).join() === "N1,P1,J1" && r.latest_seq === 3, r);
+check("customer, owner on the phone, and Javis are told apart",
+  !r.events[0].from_me && r.events[0].sender_name === "Hoa" && r.events[1].from_me && !r.events[1].by_javis && r.events[2].by_javis, r.events);
+r = await upd({ after_seq: 2 });
+check("after_seq returns only what came after", r.events.length === 1 && r.events[0].seq === 3, r);
+r = await upd({ after_seq: 99 });
+check("a number from the future (a reset store) says reset", r.reset === true && r.events.length === 0, r);
+const got = st.add({ key: { remoteJid: "84900000005@s.whatsapp.net", id: "M1", fromMe: false }, message: { imageMessage: { caption: "mau nay" } }, messageTimestamp: now - 1 }, "notify");
+got.rec.media_pending = Date.now();
+r = await upd({ after_seq: 3 });
+check("an image still downloading is held back", r.events.length === 0, r);
+got.rec.media_pending = Date.now() - 30000;
+r = await upd({ after_seq: 3 });
+check("but not for more than 20 seconds", r.events.length === 1 && r.events[0].text === "[image] mau nay", r);
+delete got.rec.media_pending;
+got.rec.media = "/tmp/x.jpg";
+r = await upd({ after_seq: 3 });
+check("the downloaded file travels with the event", r.events[0].media === "/tmp/x.jpg", r);
+st.flush();
+const again = new Store(path.join(dir, "store3"));
+check("the numbering survives a restart", again.seq === 4 && again.events.length === 4, [again.seq, again.events.length]);
 }
 
 fs.rmSync(dir, { recursive: true, force: true });

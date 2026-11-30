@@ -1,7 +1,9 @@
 // `javis-whatsapp mcp`: an MCP server (stdio, JSON-RPC one object per line) over the session `login` saved.
 // It keeps one WhatsApp socket open while Javis runs it, reconnects after network drops, and stops for good when
 // WhatsApp logs the device out, bans the number, or another process takes the session.
-import { DisconnectReason, isJidGroup, jidNormalizedUser } from "@whiskeysockets/baileys";
+import fs from "node:fs";
+import path from "node:path";
+import { DisconnectReason, generateMessageIDV2, isJidGroup, jidNormalizedUser } from "@whiskeysockets/baileys";
 import { openSocket, statusOf, VERSION } from "./connect.mjs";
 import { LIMITS, SendBudget } from "./limits.mjs";
 import { makeLogger } from "./logger.mjs";
@@ -49,6 +51,7 @@ class Session {
   async connect() {
     const { sock, state } = await openSocket({
       authDir: this.d.auth, store: this.store, logger: this.logger, sent: this.sent, needSession: true,
+      mediaDir: this.d.media,
     });
     if (!sock) {
       this.stop("not_signed_in", "not signed in. In Javis: Connections, WhatsApp personal, Connect, and scan the QR code.");
@@ -172,6 +175,80 @@ function msgView(session, chatId, r) {
   };
 }
 
+const MIME = {
+  ".pdf": "application/pdf", ".doc": "application/msword", ".xls": "application/vnd.ms-excel",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".txt": "text/plain", ".csv": "text/csv", ".zip": "application/zip", ".mp4": "video/mp4", ".gif": "image/gif",
+};
+const MAX_FILE = 16 * 1024 * 1024;
+
+// A path inside this account's outbox, or an error. The model cannot point this tool at any other file on the
+// machine (a key, a database, the session itself): only what Javis put in the outbox can leave.
+function outboxFile(s, p) {
+  const box = fs.realpathSync(s.d.outbox);
+  let real;
+  try {
+    real = fs.realpathSync(path.resolve(box, String(p || "")));
+  } catch {
+    throw new Error("file not found in the outbox folder");
+  }
+  if (!real.startsWith(box + path.sep)) throw new Error("only files inside the outbox folder can be sent");
+  const st = fs.statSync(real);
+  if (!st.isFile()) throw new Error("not a file");
+  if (st.size > MAX_FILE) throw new Error("the file is over 16 MB");
+  return real;
+}
+
+// One message out, with every brake: known chat or explicit first contact, send limits, a pause and "typing..."
+// first, and an id chosen here so the echo WhatsApp sends back is recognised as Javis's own.
+async function guardedSend(s, a, content, typedChars) {
+  const chatId = chatIdFrom(s, a.chat_id);
+  const isGroup = !!isJidGroup(chatId);
+  const chat = s.store.chats[chatId];
+  if (isGroup && !chat) throw new Error("this group is not known to this device");
+  // "New" = this person never wrote to this number. Cold messages are what gets numbers banned, so they need an
+  // explicit flag and have their own daily cap.
+  const isNew = !isGroup && !(chat && chat.seen_incoming);
+  if (isNew && !a.first_contact) {
+    throw new Error("this person has never written to this number. Only if the owner explicitly asked to message them, repeat with first_contact=true.");
+  }
+  // A reply to someone who wrote in the last 24 hours (customer care) gets a higher per-minute allowance.
+  const isReply = !isNew && !!chat && Date.now() / 1000 - (chat.last_in_ts || 0) < 86400;
+  const blocked = s.budget.check(isNew, isReply);
+  if (blocked) throw new Error(blocked);
+  const sock = await s.ready();
+  if (isNew) {
+    const [hit] = (await sock.onWhatsApp(phoneOf(chatId) || chatId)) || [];
+    if (!hit || !hit.exists) throw new Error("this number has no WhatsApp account");
+  }
+  let quoted;
+  if (a.reply_to_id) {
+    const r = s.store.messages(chatId).find((m) => m.id === a.reply_to_id);
+    if (!r) throw new Error("reply_to_id is not a message of this chat");
+    quoted = { key: r.key, message: { conversation: r.text } };
+  }
+  await sleep(s.budget.waitMs());
+  try {
+    await sock.sendPresenceUpdate("composing", chatId);
+    await sleep(Math.min(isReply ? 4000 : 6000, 1200 + typedChars * 35 + Math.floor(Math.random() * 800)));
+    await sock.sendPresenceUpdate("paused", chatId);
+  } catch {
+    // presence is cosmetic
+  }
+  const messageId = generateMessageIDV2(sock.user && sock.user.id);
+  s.store.javisIds.add(messageId);
+  if (s.store.javisIds.size > 500) s.store.javisIds.delete(s.store.javisIds.values().next().value);
+  const res = await sock.sendMessage(chatId, content(), quoted ? { quoted, messageId } : { messageId });
+  s.budget.record(isNew);
+  if (res && res.key && res.key.id) {
+    s.sent.set(res.key.id, res.message);
+    if (s.sent.size > 200) s.sent.delete(s.sent.keys().next().value);
+    s.store.add(res, "sent");
+  }
+  return { ok: true, chat_id: chatId, message_id: res && res.key ? res.key.id : undefined, to: s.store.nameOf(chatId) };
+}
+
 const READ = { readOnlyHint: true, openWorldHint: true };
 
 const TOOLS = [
@@ -190,7 +267,10 @@ const TOOLS = [
         name: s.me ? s.me.name || s.me.notify : undefined,
         chats_known: Object.keys(s.store.chats).length,
         sent_today: b.sent,
-        limits: { per_minute: LIMITS.perMinute, per_day: LIMITS.perDay, new_chats_per_day: LIMITS.newPerDay },
+        limits: {
+          per_minute: LIMITS.perMinute, replies_per_minute: LIMITS.perMinuteReply, per_day: LIMITS.perDay,
+          new_chats_per_day: LIMITS.newPerDay,
+        },
         version: VERSION,
       };
     },
@@ -341,49 +421,71 @@ const TOOLS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     run: async (s, a) => {
-      const chatId = chatIdFrom(s, a.chat_id);
       const text = String(a.text || "");
       if (!text.trim()) throw new Error("text is empty");
       if (text.length > 4000) throw new Error("text is longer than 4000 characters; send less");
-      const isGroup = !!isJidGroup(chatId);
-      const chat = s.store.chats[chatId];
-      if (isGroup && !chat) throw new Error("this group is not known to this device");
-      // "New" = this person never wrote to this number. Cold messages are what gets numbers banned, so they need an
-      // explicit flag and have their own daily cap.
-      const isNew = !isGroup && !(chat && chat.seen_incoming);
-      if (isNew && !a.first_contact) {
-        throw new Error("this person has never written to this number. Only if the owner explicitly asked to message them, repeat with first_contact=true.");
+      return guardedSend(s, a, () => ({ text }), text.length);
+    },
+  },
+  {
+    name: "whatsapp_send_file",
+    description: "Send ONE image or file from the owner's personal WhatsApp to one chat. The file must already be in this account's outbox folder (Javis's inbox channel copies it there); other paths are refused. Same rules as whatsapp_send_message.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        chat_id: { type: "string" },
+        path: { type: "string", description: "a file inside the outbox folder, 16 MB at most" },
+        caption: { type: "string", description: "optional text under the image or file" },
+        first_contact: { type: "boolean" },
+      },
+      required: ["chat_id", "path"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    run: async (s, a) => {
+      const file = outboxFile(s, a.path);
+      const caption = String(a.caption || "").slice(0, 1000) || undefined;
+      const ext = path.extname(file).toLowerCase();
+      const image = [".jpg", ".jpeg", ".png", ".webp"].includes(ext);
+      const content = () => (image
+        ? { image: { url: file }, caption }
+        : { document: { url: file }, fileName: path.basename(file), mimetype: MIME[ext] || "application/octet-stream", caption });
+      return guardedSend(s, a, content, (caption || "").length);
+    },
+  },
+  {
+    name: "whatsapp_get_updates",
+    description: "For Javis's inbox channel: every message that arrived or was sent since sequence number after_seq, oldest first, each marked from_me and by_javis. Without after_seq it only returns the latest sequence number to start from.",
+    inputSchema: {
+      type: "object",
+      properties: { after_seq: { type: "integer" }, limit: { type: "integer", description: "1-100 (default 50)" } },
+    },
+    annotations: READ,
+    run: async (s, a) => {
+      if (s.settled) await Promise.race([s.settled, sleep(5000)]);
+      const latest = s.store.seq;
+      const base = { latest_seq: latest, connection: s.state, error: s.error || undefined };
+      if (a.after_seq === undefined || a.after_seq === null || a.after_seq === "") return { ...base, events: [] };
+      const after = Math.floor(Number(a.after_seq));
+      if (!Number.isFinite(after) || after > latest) return { ...base, events: [], reset: true };
+      const ring = s.store.events;
+      const missed = ring.length > 0 && after < ring[0].seq - 1;
+      const limit = clampInt(a.limit, 1, 100, 50);
+      const out = [];
+      for (const ev of ring) {
+        if (ev.seq <= after) continue;
+        const r = s.store.recordOf(ev.chat, ev.id);
+        if (!r) continue;
+        // a customer's image or voice note still downloading: stop here, it comes on the next call (20 s at most)
+        if (r.media_pending && Date.now() - r.media_pending < 20000) break;
+        const chat = s.store.chats[ev.chat] || {};
+        out.push({
+          seq: ev.seq, ...msgView(s, ev.chat, r), chat_name: s.store.nameOf(ev.chat), is_group: !!chat.is_group,
+          phone: phoneOf(ev.chat) || undefined, from_me: r.from_me, by_javis: !!r.by_javis,
+          sender_name: r.from_me ? undefined : s.store.nameOf(r.sender), media: r.media || undefined,
+        });
+        if (out.length >= limit) break;
       }
-      const blocked = s.budget.check(isNew);
-      if (blocked) throw new Error(blocked);
-      const sock = await s.ready();
-      if (isNew) {
-        const [hit] = (await sock.onWhatsApp(phoneOf(chatId) || chatId)) || [];
-        if (!hit || !hit.exists) throw new Error("this number has no WhatsApp account");
-      }
-      let quoted;
-      if (a.reply_to_id) {
-        const r = s.store.messages(chatId).find((m) => m.id === a.reply_to_id);
-        if (!r) throw new Error("reply_to_id is not a message of this chat");
-        quoted = { key: r.key, message: { conversation: r.text } };
-      }
-      // Look like a person: wait out the gap since the last send, then "typing..." for a moment.
-      await sleep(s.budget.waitMs());
-      try {
-        await sock.sendPresenceUpdate("composing", chatId);
-        await sleep(Math.min(6000, 1200 + text.length * 35 + Math.floor(Math.random() * 800)));
-        await sock.sendPresenceUpdate("paused", chatId);
-      } catch {
-        // presence is cosmetic
-      }
-      const res = await sock.sendMessage(chatId, { text }, quoted ? { quoted } : undefined);
-      s.budget.record(isNew);
-      if (res && res.key && res.key.id) {
-        s.sent.set(res.key.id, res.message);
-        if (s.sent.size > 200) s.sent.delete(s.sent.keys().next().value);
-        s.store.add(res, false);
-      }
-      return { ok: true, chat_id: chatId, message_id: res && res.key ? res.key.id : undefined, to: s.store.nameOf(chatId) };
+      return { ...base, events: out, missed: missed || undefined };
     },
   },
 ];

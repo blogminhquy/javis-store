@@ -8,6 +8,11 @@ import { readJson, writeJson } from "./paths.mjs";
 import { describe } from "./text.mjs";
 
 export const MAX_PER_CHAT = 300;
+export const MAX_EVENTS = 500;   // live events kept for the inbox channel (`whatsapp_get_updates`)
+
+// How a message reached the store: "history" (sync at sign-in), "notify" (just arrived), "append" (the owner's own
+// message typed on the phone, or another live copy), "sent" (sent by this tool, i.e. by Javis).
+const LIVE = new Set(["notify", "append", "sent"]);
 
 export const phoneOf = (jid) => (isPnUser(jid) ? String(jid).split("@")[0].split(":")[0] : "");
 
@@ -30,6 +35,12 @@ export class Store {
     const c = readJson(path.join(dir, "contacts.json"), {});
     this.contacts = c.contacts || {};
     this.lidToPn = c.lid_to_pn || {};
+    // Live events numbered in order, so a reader (the inbox channel) can ask "what came after N" and never miss or
+    // repeat a message across restarts. Only the last MAX_EVENTS are kept.
+    this.seq = Number(c.seq) || 0;
+    this.events = Array.isArray(c.events) ? c.events.slice(-MAX_EVENTS) : [];
+    // ids of messages Javis itself sent, known before WhatsApp echoes them back
+    this.javisIds = new Set();
     this.msgs = new Map();
     this.dirty = new Set();
     this.meta = false;
@@ -121,9 +132,12 @@ export class Store {
     return path.join(this.msgDir, crypto.createHash("sha1").update(jid).digest("hex").slice(0, 24) + ".json");
   }
 
-  // Store one WAMessage. `live` is true for messages that arrived just now (they count as unread), false for history
-  // and for the copies WhatsApp sends of what the owner typed on another device. Returns the stored record or null.
-  add(wam, live) {
+  // Store one WAMessage that reached this device the way `mode` says (see LIVE above; `true`/`false` mean "notify" and
+  // "history"). Returns {chat, rec} for a newly stored message, else null.
+  add(wam, mode) {
+    if (mode === true) mode = "notify";
+    if (!mode) mode = "history";
+    const live = mode === "notify";
     const key = wam && wam.key;
     if (!key || !key.remoteJid || !key.id) return null;
     const chat = this.canonical(key.remoteJid, key.remoteJidAlt);
@@ -141,7 +155,16 @@ export class Store {
       }
       return null;
     }
-    if (list.some((r) => r.id === key.id)) return null;
+    const byJavis = mode === "sent" || this.javisIds.has(key.id);
+    const dup = list.find((r) => r.id === key.id);
+    if (dup) {
+      if (byJavis && !dup.by_javis) {
+        dup.by_javis = true;
+        this.dirty.add(chat);
+        this.schedule();
+      }
+      return null;
+    }
     const isGroup = !!isJidGroup(chat);
     const sender = key.fromMe ? "me" : isGroup ? this.canonical(key.participant, key.participantAlt) : chat;
     if (wam.pushName && !key.fromMe && sender && sender !== "me") {
@@ -161,6 +184,7 @@ export class Store {
       // what readMessages and a quoted reply need, nothing more
       key: { remoteJid: key.remoteJid, id: key.id, fromMe: !!key.fromMe, participant: key.participant || undefined },
     };
+    if (byJavis) rec.by_javis = true;
     const quoted = wam.message?.extendedTextMessage?.contextInfo?.stanzaId;
     if (quoted) rec.reply_to = quoted;
     let i = list.length;
@@ -176,10 +200,27 @@ export class Store {
     if (live && !rec.from_me) ch.unread = (ch.unread || 0) + 1;
     if (rec.from_me && live) ch.unread = 0;   // the owner answered from the phone: the chat has been read
     ch.seen_incoming = ch.seen_incoming || !rec.from_me;
+    if (!rec.from_me) ch.last_in_ts = Math.max(ch.last_in_ts || 0, rec.ts);
     this.chats[chat] = ch;
+    if (LIVE.has(mode)) {
+      this.seq += 1;
+      rec.seq = this.seq;
+      this.events.push({ seq: this.seq, chat, id: rec.id });
+      if (this.events.length > MAX_EVENTS) this.events.splice(0, this.events.length - MAX_EVENTS);
+    }
     this.dirty.add(chat);
     this.touchMeta();
     return { chat, rec };
+  }
+
+  // The record an event points at, or null when it fell out of the chat's last MAX_PER_CHAT messages.
+  recordOf(chat, id) {
+    return this.messages(chat).find((r) => r.id === id) || null;
+  }
+
+  markDirty(chat) {
+    this.dirty.add(chat);
+    this.schedule();
   }
 
   touchMeta() {
@@ -204,7 +245,9 @@ export class Store {
     try {
       if (this.meta) {
         writeJson(path.join(this.dir, "chats.json"), this.chats);
-        writeJson(path.join(this.dir, "contacts.json"), { contacts: this.contacts, lid_to_pn: this.lidToPn });
+        writeJson(path.join(this.dir, "contacts.json"), {
+          contacts: this.contacts, lid_to_pn: this.lidToPn, seq: this.seq, events: this.events,
+        });
         this.meta = false;
       }
       for (const jid of this.dirty) writeJson(this.fileOf(jid), this.messages(jid));

@@ -13,6 +13,7 @@
     "lib/limits.mjs",
     "lib/logger.mjs",
     "lib/login.mjs",
+    "lib/media.mjs",
     "lib/mcp.mjs",
     "lib/paths.mjs",
     "lib/store.mjs",

@@ -18,18 +18,23 @@ warning or appeal. For a business number, use the official WhatsApp Business Clo
 
 - Only WhatsApp: its web sockets, its media servers, and `web.whatsapp.com/sw.js` for the current web version.
 - Files: `~/.javis-whatsapp/` (Javis gives each connection its own HOME). `auth/` is the live session: whoever copies
-  it can read and send as the owner. `store/` keeps chats, contacts and the last 300 messages per chat. All 0600.
+  it can read and send as the owner. `store/` keeps chats, contacts, the last 300 messages per chat and the media customers sent. All 0600.
 - No message text is written to the log.
 
 ## Tools
 
-Read: status, list chats, search chats, read a chat, new messages across chats, check a number.
-Write: mark a chat read. Danger: send one text message.
+Read: status, list chats, search chats, read a chat, new messages across chats, check a number, and
+`whatsapp_get_updates` (every live message numbered in order, for the inbox channel of the `javis.whatsapp` pack).
+Write: mark a chat read. Danger: send one text message, send one image or file.
 
-Sending has brakes: 6 messages a minute, 200 a day, 5 new chats a day (people who never wrote to this number need
-`first_contact=true`), at least 3 seconds between messages, and "typing..." before each one. Override with
-`JAVIS_WHATSAPP_MAX_PER_MINUTE`, `JAVIS_WHATSAPP_MAX_PER_DAY`, `JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY`. Not in 1.0.0:
-sending images or files, downloading media.
+Sending has brakes: 6 messages a minute (20 for replies to someone who wrote in the last 24 hours), 300 a day, 5 new
+chats a day (people who never wrote to this number need `first_contact=true`), at least 3 seconds between messages,
+and "typing..." before each one. Override with `JAVIS_WHATSAPP_MAX_PER_MINUTE`, `JAVIS_WHATSAPP_MAX_REPLIES_PER_MINUTE`,
+`JAVIS_WHATSAPP_MAX_PER_DAY`, `JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY`.
+
+Files: `whatsapp_send_file` only sends from `~/.javis-whatsapp/outbox/` (Javis copies a file there first), so the model
+cannot send any other file of the machine. What customers send in private chats (images, voice notes, files, up to
+16 MB) is downloaded to `store/media/` (the newest 300 kept) for the inbox bot.
 
 ## Dependencies
 

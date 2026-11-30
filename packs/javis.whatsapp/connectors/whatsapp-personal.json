@@ -3,7 +3,7 @@
   "name": "WhatsApp cá nhân",
   "icon": "assets/whatsapp.png",
   "category": "Nhắn tin",
-  "description": "Quét QR bằng WhatsApp trên điện thoại để Javis đọc tin mới, tìm cuộc chat, đọc lịch sử và gửi tin bằng chính số của bạn. Không chính thức: chạy trên thư viện Baileys của cộng đồng, số có thể bị WhatsApp khoá.",
+  "description": "Quét QR bằng WhatsApp trên điện thoại như Zalo cá nhân: Javis đọc tin mới, tìm và đọc cuộc chat, gửi tin và ảnh bằng chính số của bạn, và kênh Hộp thư cho bot trả lời khách. Không chính thức: chạy trên thư viện Baileys của cộng đồng, số có thể bị WhatsApp khoá.",
   "status": "beta",
   "transport": "stdio",
   "command": "npx",
@@ -46,7 +46,8 @@
       "Điện thoại phải mở WhatsApp có mạng ít nhất 14 ngày một lần, nếu không WhatsApp tự đăng xuất thiết bị liên kết và bạn phải quét lại.",
       "WhatsApp đổi giao thức thì thư viện có thể hỏng bất chợt tới khi có bản vá; tin đến trong lúc đó có thể bị lỡ. Javis chỉ đọc được tin từ lúc liên kết, cộng phần lịch sử WhatsApp gửi kèm khi quét.",
       "Chỉ cài bản WhatsApp này từ Kho Javis. Năm 2025 trên npm có bản Baileys giả mạo (lotusbail) lấy trộm tin và cài thiết bị của kẻ gian vào tài khoản người dùng. Gói này ghim đúng bản thư viện đã được đọc.",
-      "Kết nối bắt đầu ở mức Chỉ đọc. Muốn Javis gửi tin thì nâng lên Toàn quyền ở trang Kết nối; mọi tin Javis gửi đều mang tên bạn."
+      "Kết nối bắt đầu ở mức Chỉ đọc cho trợ lý Javis; muốn trợ lý gửi tin thì nâng lên Toàn quyền ở trang Kết nối. Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.",
+      "Bot tự trả lời khách bằng số cá nhân chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ đọc tin. Bot chỉ trả lời người tự nhắn tới (không nhắn trước, không vào nhóm), tối đa 20 tin trả lời mỗi phút; bạn trả lời tay trên điện thoại thì bot nhường. Duyệt kỹ chỉ dẫn của bot trước khi bật."
     ]
   },
   "tool_meta": {
@@ -56,13 +57,15 @@
       "whatsapp_search_chats",
       "whatsapp_get_messages",
       "whatsapp_get_new_messages",
+      "whatsapp_get_updates",
       "whatsapp_check_number"
     ],
     "write": [
       "whatsapp_mark_read"
     ],
     "danger": [
-      "whatsapp_send_message"
+      "whatsapp_send_message",
+      "whatsapp_send_file"
     ]
   },
   "default_perm": "readonly",
@@ -74,7 +77,7 @@
   "i18n": {
     "en": {
       "name": "WhatsApp personal",
-      "description": "Scan a QR code with WhatsApp on your phone so Javis can read new messages, find chats, read history and send messages from your own number. Unofficial: it runs on the community library Baileys, and WhatsApp may ban the number.",
+      "description": "Scan a QR code with WhatsApp on your phone, like personal Zalo: Javis reads new messages, finds and reads chats, sends messages and images from your own number, and an inbox channel lets a bot answer customers. Unofficial: it runs on the community library Baileys, and WhatsApp may ban the number.",
       "guide": "Needs Node.js 20+. Press Show QR code, then on your phone open WhatsApp, go to Linked devices, choose Link a device and scan the code. The first time, Javis downloads the library, which takes about a minute.",
       "risk": "Unofficial: WhatsApp may ban this number. Use a spare number and read the warnings (i).",
       "warnings": [
@@ -88,7 +91,8 @@
         "The phone must open WhatsApp online at least once every 14 days, or WhatsApp logs linked devices out and you scan again.",
         "When WhatsApp changes its protocol the library can break without notice until a fix ships; messages arriving meanwhile may be missed. Javis only reads messages from the moment of linking, plus the history WhatsApp sends during the scan.",
         "Install this WhatsApp connection only from the Javis store. In 2025 a fake Baileys package on npm (lotusbail) stole messages and linked the attacker's device to its users' accounts. This pack pins the exact library version that was reviewed.",
-        "The connection starts read-only. For Javis to send, raise it to Full on the Connections page; every message Javis sends carries your name."
+        "The connection starts read-only for the Javis assistant; for it to send, raise it to Full on the Connections page. A bot in the inbox answers customers by its own settings on the Chatbot page. Every message Javis sends carries your name.",
+        "A bot answering customers from a personal number is exactly the automation WhatsApp forbids, so the ban risk is higher than just reading. The bot only answers people who wrote first (never messages first, stays out of groups), at most 20 replies a minute; when you reply by hand on the phone the bot steps aside. Review the bot's instructions before turning it on."
       ]
     }
   }

@@ -11,7 +11,9 @@ const num = (name, fallback) => {
 
 export const LIMITS = {
   perMinute: num("JAVIS_WHATSAPP_MAX_PER_MINUTE", 6),
-  perDay: num("JAVIS_WHATSAPP_MAX_PER_DAY", 200),
+  // replies to someone who wrote in the last 24 hours (customer care from the inbox): several customers at once
+  perMinuteReply: num("JAVIS_WHATSAPP_MAX_REPLIES_PER_MINUTE", 20),
+  perDay: num("JAVIS_WHATSAPP_MAX_PER_DAY", 300),
   newPerDay: num("JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY", 5),
   minGapMs: 3000,
 };
@@ -31,10 +33,11 @@ export class SendBudget {
   }
 
   // null when the message may go, otherwise the reason it may not.
-  check(isNewChat) {
+  check(isNewChat, isReply = false) {
     const s = this.fresh();
-    if (s.recent.length >= LIMITS.perMinute) {
-      return `sending limit: ${LIMITS.perMinute} messages per minute. Wait a minute; sending faster is what gets numbers banned.`;
+    const perMinute = isReply ? LIMITS.perMinuteReply : LIMITS.perMinute;
+    if (s.recent.length >= perMinute) {
+      return `sending limit: ${perMinute} messages per minute${isReply ? " for replies" : ""}. Wait a minute; sending faster is what gets numbers banned.`;
     }
     if (s.sent >= LIMITS.perDay) {
       return `sending limit: ${LIMITS.perDay} messages today. It resets at midnight UTC.`;
