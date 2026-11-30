@@ -229,6 +229,24 @@ for tm in thu_muc_goi:
             check(f"{ten}/{cid}: khai tool nguy hiểm thì phải có câu cảnh báo `risk`",
                   bool(str(con.get("risk") or "").strip()))
 
+        # Đăng nhập QR khai bằng gói (Javis OS 0.678.0, `server/qr_login.py`): đúng hình Javis chạy được, và
+        # người dùng phải đọc được cảnh báo trước khi quét, vì QR là trao trọn một tài khoản cá nhân.
+        auth_con = con.get("auth") or {}
+        if str(auth_con.get("type") or "") == "qr":
+            login = auth_con.get("login") if isinstance(auth_con.get("login"), dict) else {}
+            check(f"{ten}/{cid}: đăng nhập QR khai auth.login.args (lệnh đăng nhập của gói)",
+                  isinstance(login.get("args"), list) and bool(login.get("args")))
+            check(f"{ten}/{cid}: đăng nhập QR cần transport stdio và isolate_home: true",
+                  con.get("transport") == "stdio" and con.get("isolate_home") is True)
+            canh_bao_qr = auth_con.get("warnings") or []
+            check(f"{ten}/{cid}: đăng nhập QR có auth.warnings (1 đến 12 câu)",
+                  isinstance(canh_bao_qr, list) and 1 <= len(canh_bao_qr) <= 12, len(canh_bao_qr or []))
+            check(f"{ten}/{cid}: câu `risk` của đăng nhập QR ngắn (tới 100 ký tự, nó đứng ngoài nút (i))",
+                  0 < len(str(con.get("risk") or "")) <= 100, len(str(con.get("risk") or "")))
+            moc = re.search(r">=\s*v?(\d+)\.(\d+)\.(\d+)", str((man.get("compat") or {}).get("app") or ""))
+            check(f"{ten}/{cid}: đăng nhập QR cần compat.app từ 0.678.0 (bản cũ hơn không có cổng QR cho gói)",
+                  bool(moc) and tuple(int(x) for x in moc.groups()) >= (0, 678, 0), (man.get("compat") or {}).get("app"))
+
         # 7. Bản chính thức: xem `ban_chinh_thuc.py`.
         for l in loi_ban(con):
             sai(f"{ten}/{cid}: {l}")
@@ -326,7 +344,8 @@ for f in sorted((GOC / "packs").glob("*/connectors/*.json")):
         con_mcp = json.loads(f.read_text(encoding="utf-8"))
     except ValueError:
         continue
-    for lenh_mcp in [con_mcp] + list(con_mcp.get("lenh_cu") or []):
+    dang_nhap = ((con_mcp.get("auth") or {}).get("login")) if isinstance((con_mcp.get("auth") or {}).get("login"), dict) else {}
+    for lenh_mcp in [con_mcp] + list(con_mcp.get("lenh_cu") or []) + ([dang_nhap] if dang_nhap else []):
         tep_mcp = mcp_dong_goi.tep_tu_args(lenh_mcp.get("args"))
         if tep_mcp:
             check(f"{f.relative_to(GOC).as_posix()}: trỏ vào mcp/{tep_mcp} nhưng tệp đó không có "

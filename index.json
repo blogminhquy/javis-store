@@ -2795,6 +2795,41 @@
       }
     },
     {
+      "id": "javis.whatsapp",
+      "kind": "connector",
+      "name": {
+        "vi": "WhatsApp cá nhân",
+        "en": "WhatsApp personal"
+      },
+      "description": {
+        "vi": "Quét QR để Javis đọc và gửi tin WhatsApp bằng chính số của bạn, như Zalo cá nhân. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Đọc cảnh báo trước khi cài.",
+        "en": "Scan a QR code so Javis reads and sends WhatsApp messages from your own number, like personal Zalo. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Read the warnings before installing."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "nhan-tin",
+      "category_label": {
+        "vi": "Nhắn tin"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-11-30",
+      "homepage": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/whatsapp-ca-nhan.md",
+      "icon": "packs/javis.whatsapp/assets/whatsapp.png",
+      "provides": {
+        "connectors": [
+          "whatsapp-personal"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-whatsapp-1.0.0.zip",
+        "sha256": "fc132d0000b6b4721f9bde91491cc866af2c9a98871397a35dbba7e71d9dcc26",
+        "size": 20254
+      }
+    },
+    {
       "id": "javis.ecc-marketing",
       "kind": "skill",
       "name": {

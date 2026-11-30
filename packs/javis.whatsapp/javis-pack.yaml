@@ -1,0 +1,20 @@
+# Gói WhatsApp cá nhân.
+#
+# 1.0.0 (2026-11-30): đăng nhập WhatsApp bằng QR như Zalo cá nhân, qua cổng đăng nhập QR cho gói của Javis OS
+# (`server/qr_login.py`). Phần nói chuyện với WhatsApp là CLI `javis-whatsapp` của kho (mcp-nguon/javis-whatsapp),
+# chạy trên thư viện Baileys KHÔNG chính thức. Lõi Javis vẫn không tự đăng nhập WhatsApp cá nhân: ai muốn thì tự cài
+# gói này, đọc cảnh báo trên màn quét QR và tự nhận rủi ro. Chưa có: kênh Hộp thư cho bot trả lời, gửi ảnh và file.
+format: javis-pack
+spec: 1
+id: javis.whatsapp
+version: 1.0.0
+name: {vi: "WhatsApp cá nhân", en: "WhatsApp personal"}
+description: {vi: "Quét QR để Javis đọc và gửi tin WhatsApp bằng chính số của bạn, như Zalo cá nhân. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Cần Javis 0.678.0 trở lên và Node.js 20+.", en: "Scan a QR code so Javis reads and sends WhatsApp messages from your own number, like personal Zalo. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Needs Javis 0.678.0 or newer and Node.js 20+."}
+author: {name: Javis}
+license: MIT
+homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/whatsapp-ca-nhan.md"
+# The QR sign-in for packs (auth.login) arrives in Javis OS 0.678.0. An older Javis refuses the connector with a
+# readable reason instead of half-working.
+compat: {app: ">=0.678.0"}
+provides:
+  connectors: [connectors/whatsapp-personal.json]

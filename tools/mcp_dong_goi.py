@@ -41,9 +41,14 @@ npm), ghim ngày giờ và quyền tệp, nên đóng lại luôn ra đúng mộ
 tệp trong `.tgz` với thư mục nguồn. Sửa mã mà quên đóng lại là CI đỏ. Đổi mã thì tăng `phien_ban`
 (tên tệp mang số bản, không bao giờ ghi đè) và ra bản gói mới. Bản cũ ghi vào `ban_cu` (phien_ban + sha256)
 và tệp của nó ở lại `mcp/`: máy chưa cập nhật gói vẫn tải đúng URL cũ.
+
+Ngoại lệ có chủ ý (từ 2026-11-30): MCP tự viết cần một thư viện mà tự viết lại là vô lý (javis-whatsapp cần
+Baileys, cả một giao thức). Khi đó mục trong `nguon.json` khai `thu_vien_ngoai` (tên gói npm: bản CHÍNH XÁC) kèm
+`ly_do_thu_vien`, và `npm-shrinkwrap.json` nằm trong gói, ghim cả cây với integrity. Xem `_kiem_thu_vien_ngoai`.
 """
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -70,16 +75,60 @@ def ten_tep(m):
     return f"{m['ten']}-{m['phien_ban']}-{m['commit'][:7]}.tgz"
 
 
-def _tep_nguon(thu_muc: Path):
+def _tep_nguon(thu_muc: Path, m=None):
     """Tệp của một MCP tự viết, theo đúng `files` của package.json (cộng package.json), sắp theo tên."""
     pj = json.loads((thu_muc / "package.json").read_text(encoding="utf-8"))
     if pj.get("dependencies"):
-        raise ValueError(f"{thu_muc.name}: MCP tự viết không được có dependencies")
+        _kiem_thu_vien_ngoai(thu_muc, pj, m or {})
     ten = sorted(set(["package.json"] + list(pj.get("files") or [])))
     return [(t, thu_muc / t) for t in ten]
 
 
-def _dong_tu_thu_muc(thu_muc: Path, dich: Path) -> None:
+# Exact npm version: digits, dots and an optional pre-release tag. Ranges (^ ~ * x >=) are refused.
+_BAN_CHINH_XAC = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
+_NPM_GOC = "https://registry.npmjs.org/"
+
+
+def _kiem_thu_vien_ngoai(thu_muc: Path, pj: dict, m: dict) -> None:
+    """A self-written MCP may depend on a library ONLY when the store decided it on purpose, and then only in a way a
+    reviewer can check (2026-11-30, javis-whatsapp on the unofficial Baileys library):
+
+    - `mcp/nguon.json` lists every dependency with its EXACT version in `thu_vien_ngoai`, plus the reason in
+      `ly_do_thu_vien`. The package.json dependencies must be exactly that map.
+    - `npm-shrinkwrap.json` ships inside the package (it is in `files`). npm honours it when the package is installed,
+      so every machine gets the same tree the reviewer read, not whatever the version ranges resolve to that day.
+    - Every package in that tree comes from registry.npmjs.org with an integrity hash. No git or URL dependencies.
+
+    Raises ValueError naming the first broken rule."""
+    ten = thu_muc.name
+    khai = m.get("thu_vien_ngoai") or {}
+    dep = pj.get("dependencies") or {}
+    if not khai:
+        raise ValueError(f"{ten}: MCP tự viết không được có dependencies (trừ khi mcp/nguon.json khai thu_vien_ngoai)")
+    if not str(m.get("ly_do_thu_vien") or "").strip():
+        raise ValueError(f"{ten}: khai thu_vien_ngoai thì phải có ly_do_thu_vien")
+    if dep != khai:
+        raise ValueError(f"{ten}: dependencies của package.json khác thu_vien_ngoai trong mcp/nguon.json")
+    for goi, ban in dep.items():
+        if not _BAN_CHINH_XAC.match(str(ban)):
+            raise ValueError(f"{ten}: {goi} phải ghim đúng một bản (vd 1.2.3), không dùng dải bản {ban!r}")
+    if "npm-shrinkwrap.json" not in (pj.get("files") or []):
+        raise ValueError(f"{ten}: có thư viện phụ thuộc thì npm-shrinkwrap.json phải nằm trong `files`")
+    try:
+        sw = json.loads((thu_muc / "npm-shrinkwrap.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"{ten}: không đọc được npm-shrinkwrap.json: {e}")
+    goi_tin = sw.get("packages") or {}
+    if (goi_tin.get("") or {}).get("dependencies") != dep:
+        raise ValueError(f"{ten}: npm-shrinkwrap.json cũ, chạy lại `npm shrinkwrap` sau khi đổi dependencies")
+    for duong, g in goi_tin.items():
+        if not duong:
+            continue
+        if not str(g.get("resolved") or "").startswith(_NPM_GOC) or not str(g.get("integrity") or "").startswith("sha512-"):
+            raise ValueError(f"{ten}: {duong} trong npm-shrinkwrap.json không lấy từ registry.npmjs.org kèm integrity sha512")
+
+
+def _dong_tu_thu_muc(thu_muc: Path, dich: Path, m=None) -> None:
     """Đóng `.tgz` dạng npm (mọi tệp dưới `package/`) với ngày giờ, chủ sở hữu và quyền GHIM, để đóng lại
     ở đâu cũng ra cùng byte. Tệp `bin` được quyền chạy."""
     import gzip
@@ -89,7 +138,7 @@ def _dong_tu_thu_muc(thu_muc: Path, dich: Path) -> None:
     chay = set((pj.get("bin") or {}).values()) if isinstance(pj.get("bin"), dict) else set()
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-        for ten, p in _tep_nguon(thu_muc):
+        for ten, p in _tep_nguon(thu_muc, m):
             b = p.read_bytes()
             ti = tarfile.TarInfo("package/" + ten)
             ti.size, ti.mtime, ti.uid, ti.gid, ti.uname, ti.gname = len(b), 499162500, 0, 0, "", ""
@@ -103,7 +152,7 @@ def _lech_voi_nguon(m, tep: Path):
     """Tên các tệp trong `.tgz` của MCP tự viết KHÁC thư mục nguồn (thiếu, thừa hay khác byte)."""
     import tarfile
     goc = GOC / m["thu_muc"]
-    can = {"package/" + t: p.read_bytes() for t, p in _tep_nguon(goc)}
+    can = {"package/" + t: p.read_bytes() for t, p in _tep_nguon(goc, m)}
     co = {}
     with tarfile.open(tep, "r:gz") as tar:
         for ti in tar.getmembers():
@@ -204,7 +253,7 @@ def dong(ten):
         dich = THU_MUC / ten_tep(m)
         with tempfile.TemporaryDirectory(prefix="javis-mcp-") as tmp:
             moi = Path(tmp) / dich.name
-            _dong_tu_thu_muc(GOC / m["thu_muc"], moi)
+            _dong_tu_thu_muc(GOC / m["thu_muc"], moi, m)
             if dich.exists() and sha256(dich) != sha256(moi):
                 raise SystemExit(f"mcp/{dich.name} đã phát hành với nội dung khác; đổi mã thì tăng phien_ban "
                                  f"trong mcp/nguon.json và package.json (không ghi đè tệp đã phát hành)")
