@@ -76,7 +76,9 @@ Javis tự hỏi Zernio vài giây một lần, nên **không cần tên miền,
 0.675.1 trở lên.
 
 1. Trong Javis, mở trang **Chatbot**, tab **Tài khoản bot**, bấm **Thêm tài khoản**, chọn **Zernio**.
-2. Dán API key (cùng key ở Bước 2 cũng được), bấm **Tải tài khoản**, chọn tài khoản cần nối.
+2. Ô **Kết nối Zernio** tự chọn kết nối Zernio đã có ở trang Kết nối (Bước 3), nên không phải dán lại API key.
+   Chưa nối thì bấm **Mở Kết nối** để nối một lần, hoặc chọn **Không dùng** rồi dán API key riêng. Chọn tài
+   khoản cần nối trong ô **Tài khoản** (bấm **Tải tài khoản** nếu danh sách chưa hiện).
 3. Lưu, rồi tạo bot (hoặc gắn vào bot có sẵn) ở tab **Tạo chatbot**.
 
 **Những điều nên biết trước:**

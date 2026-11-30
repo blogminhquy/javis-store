@@ -14,6 +14,9 @@ the transport itself:
    broadcasts and standby messages are ignored, a chat the feed returns again unchanged is not read again, a burst of
    20 chats is read over two looks without loss, and a restart neither answers again nor misses the next message.
 5. Replying from the inbox (gui, send_file multipart), a revoked key stops the poller with a clear error.
+7. Reusing the Zernio connection of the Connections page: the form lists it (never its key), loads accounts through
+   it, an account stores the connection id and not the key, a key changed on the Connections page carries over, and a
+   removed connection stops the channel with a clear message instead of a key error.
 """
 import asyncio
 import json
@@ -158,11 +161,18 @@ ui = {k["id"]: k for k in channels.cho_giao_dien()}.get("zernio") or {}
 check("1. logo survives the SVG filter", "<rect" in (ui.get("logo_svg") or ""), ui.get("logo_svg"))
 tf = ui.get("token_form") or {}
 fields = tf.get("fields") or []
-check("1. declared form: API key + account select", [f["key"] for f in fields] == ["api_key", "account_id"], fields)
-sel = fields[1] if len(fields) > 1 else {}
-check("1. the select loads from the plugin with the key and carries the network",
+check("1. declared form: connection + API key + account select",
+      [f["key"] for f in fields] == ["connection_id", "api_key", "account_id"], fields)
+con = fields[0] if fields else {}
+check("1. the connection select lists Connections-page connections and hides the key box",
+      (con.get("options") or {}).get("url") == "/ext/zernio-inbox/connections" and con["options"].get("auto_single")
+      and fields[1].get("hidden_when") == "connection_id" and fields[1].get("required_unless") == "connection_id", con)
+if "open_connections" in (con.get("options") or {}):     # a Javis that draws the Open Connections button
+    check("1. ...with the Open Connections button", con["options"]["open_connections"] is True, con)
+sel = fields[2] if len(fields) > 2 else {}
+check("1. the select loads from the plugin with the connection or the key and carries the network",
       (sel.get("options") or {}).get("url") == "/ext/zernio-inbox/accounts"
-      and sel["options"].get("from") == ["api_key"] and sel["options"].get("network") == "network", sel)
+      and sel["options"].get("from") == ["connection_id", "api_key"] and sel["options"].get("network") == "network", sel)
 check("1. the key never goes into a webhook query", not tf.get("webhook_params"), tf.get("webhook_params"))
 check("1. text and file capabilities, no webhook", s.nl("tra_loi_tu_javis") and channels.can_send_file("zernio")
       and not ui.get("webhook"))
@@ -186,8 +196,8 @@ j = r.json()
 check("3. TikTok account created", r.status_code == 200 and j.get("ok"), r.text)
 acc_id = j.get("id", "")
 meta = (j.get("account") or {}).get("meta") or {}
-check("3. public meta: network, platform, username", meta == {"network": "tiktok", "platform": "tiktok",
-                                                              "username": "shopnho"}, meta)
+check("3. public meta: network, platform, username, and no connection for a pasted key",
+      meta == {"network": "tiktok", "platform": "tiktok", "username": "shopnho", "connection_id": ""}, meta)
 r = c.post("/channels/accounts", data={"channel": "zernio", "token": json.dumps({"api_key": KEY, "account_id": WC}),
                                        "label": "WeChat"})
 check("3. WeChat needs the duplicate acknowledgement (core WeChat channel)",
@@ -337,6 +347,72 @@ if hasattr(channels, "_network_logos"):        # a Javis that reads NETWORK_LOGO
 check("5. bearer tokens are redacted", "SECRET" not in m._redact("Authorization: Bearer sk_SECRET_x"))
 ok, why = m.clean_settings({"poll_seconds": 5})
 check("5. poll interval below Zernio's budget is refused", ok is None and why, (ok, why))
+# ---- 7. reuse the Zernio connection of the Connections page -------------------------------------------------------
+import mcp_store  # noqa: E402
+r = c.get("/ext/zernio-inbox/connections")
+check("7. no connection yet: an empty list", r.status_code == 200 and r.json().get("connections") == [], r.text)
+cid, err = mcp_store.add_connection("zernio", {"label": "Zernio shop", "fields": {"api_key": KEY}})
+check("7. a Zernio connection on the Connections page", cid and not err, err)
+r = c.get("/ext/zernio-inbox/connections")
+check("7. the form lists it by id and label, never the key", r.status_code == 200
+      and r.json().get("connections") == [{"id": cid, "label": "Zernio shop"}] and KEY not in r.text, r.text)
+r = c.post("/ext/zernio-inbox/accounts", data={"connection_id": cid})
+check("7. accounts load through the connection", r.status_code == 200
+      and {a["id"] for a in r.json().get("accounts") or []} == {TT, WC, "acc_x_1"} and KEY not in r.text, r.text)
+r = c.post("/ext/zernio-inbox/accounts", data={"connection_id": "nope"})
+check("7. an unknown connection is a 400 with a clear message", r.status_code == 400 and r.json().get("error"), r.text)
+r = c.post("/ext/zernio-inbox/accounts", data={})
+check("7. neither a connection nor a key is a 400", r.status_code == 400, r.text)
+r = c.post("/channels/accounts", data={"channel": "zernio", "label": "X",
+                                       "token": json.dumps({"connection_id": "nope", "account_id": "acc_x_1"})})
+check("7. an account on an unknown connection is refused", r.status_code == 400
+      and r.json().get("code") == "connection_not_found", r.text)
+r = c.post("/channels/accounts", data={"channel": "zernio", "label": "X",
+                                       "token": json.dumps({"connection_id": cid, "account_id": "acc_x_1"})})
+j = r.json()
+check("7. an account created on the connection", r.status_code == 200 and j.get("ok"), r.text)
+xid = j.get("id", "")
+stored = json.loads(channel_accounts.get_token(xid) or "{}")
+check("7. it stores the connection id, not the key", stored == {"account_id": "acc_x_1", "connection_id": cid}, stored)
+check("7. the edit form gets the connection back", ((j.get("account") or {}).get("meta") or {}).get("connection_id")
+      == cid, j.get("account"))
+r = c.post(f"/channels/accounts/{xid}/update", data={"token": json.dumps({"account_id": "acc_x_1"})})
+check("7. an edit leaving both empty keeps the connection", r.status_code == 200
+      and json.loads(channel_accounts.get_token(xid))["connection_id"] == cid, r.text)
+
+
+async def reuse():
+    import httpx
+    global KEY
+    tk = {"id": xid, "token": channel_accounts.get_token(xid), "meta": {"network": "x"}}
+    ok, err = await m.gui(tk, "cvx", "Chào bạn")
+    check("7. the inbox sends with the connection's key", ok and DB["sent"][-1][1] == {
+        "accountId": "acc_x_1", "message": "Chào bạn"}, (ok, err))
+    KEY = "sk_live_ROTATED"                    # the owner made a new key on zernio.com...
+    mcp_store.update_connection(cid, {"fields": {"api_key": KEY}})   # ...and pasted it on the Connections page
+    m._KEYS.clear()                            # past KEY_TTL
+    ok, err = await m.gui(tk, "cvx", "Vẫn gửi được")
+    check("7. a key changed on the Connections page carries over", ok, err)
+    b = m.ZernioBot(tk["token"], "", None, giau_trang_thai=True, account_id=xid)
+    async with httpx.AsyncClient() as cl:
+        await b.poll_once(cl)
+    check("7. the poller reads with the connection's key", b._state is not None and b._state["baseline"] is not None)
+    mcp_store.delete_connection(cid)
+    m._KEYS.clear()
+    ok, err = await m.gui(tk, "cvx", "x")
+    check("7. a removed connection says so, without a key", not ok and "Zernio" in err and KEY not in err
+          and ("Kết nối" in err or "Connections" in err), err)
+    b.start()
+    for _ in range(40):
+        await asyncio.sleep(0.05)
+        if b.status == "error":
+            break
+    check("7. ...and stops the poller with that message", b.status == "error" and KEY not in b.last_error
+          and b.last_error, (b.status, b.last_error))
+    b.stop()
+
+
+asyncio.run(reuse())
 srv.shutdown()
 print()
 print("FAILED: " + ", ".join(fails) if fails else "all ok")
