@@ -1,0 +1,13 @@
+name: TikTok Shop hộp thư - cấp quyền shop cho kênh TikTok Shop
+name_en: "TikTok Shop inbox: shop authorization for the TikTok Shop channel"
+slug: tiktok-shop-inbox
+version: 1.0.0
+description: Phần đi kèm kênh TikTok Shop trong Hộp thư. Mở Link cấp quyền để chủ shop đồng ý cho app của bạn, nhận lại token ở địa chỉ chuyển hướng, mã hoá rồi lưu, và cho form thêm tài khoản tải danh sách shop đã cấp quyền. Không thêm tool nào cho model.
+description_en: "Goes with the TikTok Shop inbox channel. Opens the Authorization link so the shop owner approves your app, receives the tokens at the redirect address, stores them encrypted, and lets the add-account form load the authorized shops. It adds no tool for the model."
+author: Javis
+enabled: true
+# No tool and no hook. Routes: POST shops and GET authorize (owner only), GET callback (public: TikTok Shop sends the
+# owner's browser back there; it only accepts a one-use state Javis made in authorize).
+min_mode: readonly
+tools: []
+hooks: []
