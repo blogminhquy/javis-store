@@ -183,6 +183,84 @@
       }
     },
     {
+      "id": "javis.tiktok-shop-chat",
+      "kind": "tool",
+      "name": {
+        "vi": "TikTok Shop: Chat với người mua",
+        "en": "TikTok Shop: Buyer chat"
+      },
+      "description": {
+        "vi": "Đưa chat của người mua TikTok Shop vào Hộp thư của Javis để bot trả lời khách và bạn trả lời tay, nối thẳng API chính chủ của TikTok Shop, không qua bên thứ ba. Bot đọc được thẻ sản phẩm, thẻ đơn hàng và ảnh khách gửi, gửi lại chữ và ảnh. Cần app trên TikTok Shop Partner Center được duyệt quyền Customer Service, Javis có địa chỉ https và bản 0.675.1 trở lên.",
+        "en": "Brings TikTok Shop buyers' chats into the Javis inbox so a bot answers and you reply by hand, straight through TikTok Shop's official API with no third party. The bot reads product cards, order cards and images, and replies with text and images. Needs a TikTok Shop Partner Center app approved for Customer Service, Javis on an https address, version 0.675.1 or newer."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "nhan-tin",
+      "category_label": {
+        "vi": "Nhắn tin",
+        "en": "Messaging"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-11-30",
+      "homepage": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/tiktok-shop-shopee-chat.md",
+      "icon": "packs/javis.tiktok-shop-chat/assets/tiktok-shop-chat.webp",
+      "provides": {
+        "channels": [
+          "tiktok_shop"
+        ],
+        "plugins": [
+          "tiktok-shop-inbox"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-tiktok-shop-chat-1.0.0.zip",
+        "sha256": "ca19fb35f88cbec9fc3ba17f3563b17c46e6b4c1cba496412a036509c7738e1b",
+        "size": 25609
+      }
+    },
+    {
+      "id": "javis.shopee-chat",
+      "kind": "tool",
+      "name": {
+        "vi": "Shopee: Chat với người mua",
+        "en": "Shopee: Buyer chat"
+      },
+      "description": {
+        "vi": "Đưa chat của người mua Shopee vào Hộp thư của Javis để bot trả lời khách và bạn trả lời tay, nối thẳng API chính chủ của Shopee, không qua bên thứ ba. Bot đọc được thẻ sản phẩm, thẻ đơn hàng và ảnh khách gửi, gửi lại chữ và ảnh. Chỉ dùng được khi Shopee đã mở quyền SellerChat cho app của bạn (phải xin Shopee); chưa có thì dùng gói Pancake hội thoại. Cần Javis có địa chỉ https và bản 0.675.1 trở lên.",
+        "en": "Brings Shopee buyers' chats into the Javis inbox so a bot answers and you reply by hand, straight through Shopee's official API with no third party. The bot reads product cards, order cards and images, and replies with text and images. Works only once Shopee has opened the SellerChat API to your app (you must ask Shopee); until then use the Pancake chat pack. Needs Javis on an https address, version 0.675.1 or newer."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "nhan-tin",
+      "category_label": {
+        "vi": "Nhắn tin",
+        "en": "Messaging"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-11-30",
+      "homepage": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/tiktok-shop-shopee-chat.md",
+      "icon": "packs/javis.shopee-chat/assets/shopee-chat.png",
+      "provides": {
+        "channels": [
+          "shopee"
+        ],
+        "plugins": [
+          "shopee-inbox"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-shopee-chat-1.0.0.zip",
+        "sha256": "a9cf9ecbd26a1d3ccf9219c4f7a4ebd7314ac013f87b96d0153fd9961b626357",
+        "size": 29718
+      }
+    },
+    {
       "id": "javis.kiotviet",
       "kind": "connector",
       "name": {
