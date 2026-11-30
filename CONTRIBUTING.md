@@ -132,12 +132,12 @@ không có trong danh sách đọc phải rơi về `danger`, để lệnh bên 
 ## Điều gì bị từ chối
 
 - `transport: internal` - đường riêng của lõi Javis, không khai bằng gói.
-- `auth.type: qr` không kèm `auth.login`. Từ Javis 0.678.0 gói khai được đăng nhập QR (như Zalo cá nhân) theo mục
+- `auth.type: qr` không kèm `auth.login`. Từ Javis 0.681.0 gói khai được đăng nhập QR (như Zalo cá nhân) theo mục
   "Đăng nhập bằng QR" dưới đây; thiếu một điều kiện là Javis không nạp connector đó.
 - Gói làm thay việc đã có MCP chính chủ. Đấu MCP đó vào còn hơn.
 - Gói tự ý gửi dữ liệu người dùng đi đâu đó, kể cả "để thống kê".
 
-## Đăng nhập bằng QR (từ Javis 0.678.0)
+## Đăng nhập bằng QR (từ Javis 0.681.0)
 
 Gói thêm được một tài khoản đăng nhập bằng quét QR, kiểu Zalo cá nhân. QR là trao trọn một tài khoản cá nhân, thường qua
 một thư viện không chính thức, nên luật chặt hơn connector thường. Mẫu: `packs/javis.whatsapp/`.
@@ -151,7 +151,7 @@ một thư viện không chính thức, nên luật chặt hơn connector thư�
 - `auth.warnings`: 1 đến 12 câu cảnh báo CỤ THỂ (rủi ro khoá tài khoản, ai giữ phiên, dữ liệu đi đâu, cách gỡ). Javis
   hiện chúng trong nút (i) trên màn quét và bắt người dùng tích "đã đọc" trước khi hiện mã. `risk` là một câu ngắn
   (tới 100 ký tự) đứng ngoài. Kèm bản tiếng Anh trong `i18n.en` (`name`, `description`, `guide`, `risk`, `warnings`).
-- `compat.app` từ `>=0.678.0`. `tools/kiem-tra.py` soát cả mấy điều trên.
+- `compat.app` từ `>=0.681.0`. `tools/kiem-tra.py` soát cả mấy điều trên.
 
 MCP tự viết trong `mcp-nguon/` vẫn không được có thư viện phụ thuộc, trừ khi kho chủ động quyết (như `javis-whatsapp`
 cần Baileys): khi đó `mcp/nguon.json` khai `thu_vien_ngoai` (gói npm: bản CHÍNH XÁC) kèm `ly_do_thu_vien`, và
