@@ -323,6 +323,17 @@ async def scenario():
 
 
 asyncio.run(scenario())
+# ---- 6. network logos: every declared logo survives the core's SVG filter ----------------------------------------
+check("6. the channel declares its networks' logos", {"line", "bluesky", "reddit", "discord", "imessage"} <= set(m.NETWORK_LOGOS)
+      and "_doc" not in m.NETWORK_LOGOS, sorted(m.NETWORK_LOGOS))
+bad = [k for k, v in m.NETWORK_LOGOS.items() if v.get("logo_svg") and not channels._clean_svg(v["logo_svg"])]
+check("6. no logo is refused by the core's SVG filter", not bad, bad)
+check("6. every logo stays under the core's size cap", all(len(v.get("logo_svg") or "") <= 8000
+                                                          for v in m.NETWORK_LOGOS.values()))
+if hasattr(channels, "_network_logos"):        # a Javis that reads NETWORK_LOGOS (javis-os#1999)
+    nl = {n["id"]: n for n in ({k["id"]: k for k in channels.cho_giao_dien()}.get("zernio") or {}).get("network_logos")}
+    check("6. the inbox gets LINE with its logo and SMS by name", nl.get("line", {}).get("logo_svg")
+          and nl.get("sms", {}).get("nhan") == "SMS", sorted(nl))
 check("5. bearer tokens are redacted", "SECRET" not in m._redact("Authorization: Bearer sk_SECRET_x"))
 ok, why = m.clean_settings({"poll_seconds": 5})
 check("5. poll interval below Zernio's budget is refused", ok is None and why, (ok, why))

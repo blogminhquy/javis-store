@@ -373,6 +373,18 @@ async def end_to_end():
 
 
 asyncio.run(end_to_end())
+# ---- 8. network logos: every declared logo survives the core's SVG filter ----------------------------------------
+check("8. the channel declares its networks' logos", {"shopee", "lazada", "tiktok_shop", "line"} <= set(m.NETWORK_LOGOS)
+      and "_doc" not in m.NETWORK_LOGOS, sorted(m.NETWORK_LOGOS))
+bad = [k for k, v in m.NETWORK_LOGOS.items() if v.get("logo_svg") and not channels._clean_svg(v["logo_svg"])]
+check("8. no logo is refused by the core's SVG filter", not bad, bad)
+check("8. every logo stays under the core's size cap", all(len(v.get("logo_svg") or "") <= 8000
+                                                          for v in m.NETWORK_LOGOS.values()))
+if hasattr(channels, "_network_logos"):        # a Javis that reads NETWORK_LOGOS (javis-os#1999)
+    nl = {n["id"]: n for n in ({k["id"]: k for k in channels.cho_giao_dien()}.get("pancake") or {}).get("network_logos")}
+    check("8. the inbox gets Shopee with its logo and TikTok Shop by name", nl.get("shopee", {}).get("logo_svg")
+          and nl.get("tiktok_shop", {}).get("nhan") == "TikTok Shop" and nl.get("tokopedia", {}).get("logo_svg") == "",
+          sorted(nl))
 ok, why = m.clean_settings({"poll_seconds": "15"})
 check("6. clean_settings keeps a valid number", ok == {"poll_seconds": 15} and not why, (ok, why))
 check("6. settings spec names the poll interval", [x["key"] for x in m.account_settings_spec()] == ["poll_seconds"])

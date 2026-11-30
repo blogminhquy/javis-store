@@ -95,6 +95,20 @@ SPEC = KenhSpec(
 MAX_ACCOUNTS_PER_BOT = 50
 PUBLIC_META = ("network", "page_id")
 
+
+def _load_network_logos() -> dict:
+    """Logos and names of the networks this channel reaches (`network_logos.json` next to this file), which the inbox
+    draws on each chat once Javis reads `NETWORK_LOGOS` (blogminhquy/javis-os#1999); an older Javis ignores the
+    attribute. A missing or broken file only costs the logos."""
+    try:
+        d = json.loads(Path(__file__).with_name("network_logos.json").read_text(encoding="utf-8"))
+        return {k: v for k, v in d.items() if not k.startswith("_") and isinstance(v, dict)}
+    except (OSError, ValueError):
+        return {}
+
+
+NETWORK_LOGOS = _load_network_logos()
+
 # The account form. Page ID and token are typed (or pasted from Pancake's Tools settings); "Check page" asks Pancake
 # whether they work and which network the page is on, so the form can warn before a page on a network a core channel
 # already answers (a Facebook Page also connected through Messenger would be answered twice).

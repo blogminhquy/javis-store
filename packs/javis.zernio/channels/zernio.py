@@ -94,6 +94,20 @@ SPEC = KenhSpec(
 MAX_ACCOUNTS_PER_BOT = 50
 PUBLIC_META = ("network", "platform", "username")
 
+
+def _load_network_logos() -> dict:
+    """Logos and names of the networks this channel reaches (`network_logos.json` next to this file), which the inbox
+    draws on each chat once Javis reads `NETWORK_LOGOS` (blogminhquy/javis-os#1999); an older Javis ignores the
+    attribute. A missing or broken file only costs the logos."""
+    try:
+        d = json.loads(Path(__file__).with_name("network_logos.json").read_text(encoding="utf-8"))
+        return {k: v for k, v in d.items() if not k.startswith("_") and isinstance(v, dict)}
+    except (OSError, ValueError):
+        return {}
+
+
+NETWORK_LOGOS = _load_network_logos()
+
 TOKEN_FORM = {
     "fields": [
         {"key": "api_key", "type": "password", "required": True,
