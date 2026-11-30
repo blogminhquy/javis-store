@@ -1,0 +1,396 @@
+"""The Pancake inbox channel of javis.pancake-chat (channels/pancake.py + plugins/pancake-inbox), on a real Javis OS.
+
+    JAVIS_OS_DIR=../javis-os python tests/javis.pancake-chat/test_pancake_channel.py
+
+No network: a fake Pancake API on 127.0.0.1 stands in for pages.fm (JAVIS_PANCAKE_API, loopback only). The pack is
+copied into a temporary state dir and consented like the installer does, then checked through Javis's own routes and
+the transport itself:
+1. The channel loads from the pack, with its logo, its declared form and the network select.
+2. Page id prefix -> network (Shopee, TikTok Shop, TikTok, Facebook...).
+3. The plugin's Check page route answers one option with the network, and never echoes the token on a refusal.
+4. An account is created through POST /channels/accounts; a Facebook page needs the duplicate acknowledgement.
+5. The poller: the first look is history (nothing answered), a new customer message is answered once, Javis's own
+   reply is not taken for a staff reply, a staff reply goes to the inbox as staff, the page's auto message is ignored,
+   a photo is downloaded, and a restart neither answers again nor misses the next message.
+6. Replying from the inbox (gui, send_file), settings validation, a bad token stops the poller with a clear error.
+"""
+import asyncio
+import json
+import os
+import shutil
+import sys
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+STORE = Path(__file__).resolve().parents[2]
+PACK = STORE / "packs" / "javis.pancake-chat"
+ROOT = Path(os.environ.get("JAVIS_OS_DIR") or (STORE.parent / "javis-os")).resolve()
+SERVER = ROOT / "server"
+if not (SERVER / "channels" / "__init__.py").is_file():
+    raise SystemExit(f"Javis OS checkout not found at {ROOT} (set JAVIS_OS_DIR)")
+sys.path.insert(0, str(SERVER))
+
+STATE = tempfile.mkdtemp(prefix="javis-pancake-channel-")
+os.environ["JAVIS_STATE_DIR"] = STATE
+
+fails = []
+
+
+def check(name, cond, extra=""):
+    print(("ok   " if cond else "FAIL ") + name + (("  [" + str(extra)[:500] + "]") if extra and not cond else ""))
+    if not cond:
+        fails.append(name)
+
+
+# ---- Fake Pancake ---------------------------------------------------------------------------------------------------
+SHOP = "spo_778899"
+FB = "1029384756"
+TOKENS = {SHOP: "tok-shop-SECRET", FB: "tok-fb-SECRET"}
+DB = {"convs": {}, "msgs": {}, "n": 0, "uploads": 0, "calls": []}
+CLOCK = [1700000000]
+
+
+def iso(t):
+    import datetime
+    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000")
+
+
+def tick(s=5):
+    CLOCK[0] += s
+    return CLOCK[0]
+
+
+def add_msg(page, conv, frm, text="", attachments=None, customer=("cus-1", "Chị Hoa")):
+    DB["n"] += 1
+    mid = f"m{DB['n']}"
+    t = tick()
+    key = (page, conv)
+    DB["msgs"].setdefault(key, []).append({
+        "id": mid, "conversation_id": conv, "page_id": page, "type": "INBOX", "message": f"<div>{text}</div>",
+        "original_message": text, "inserted_at": iso(t), "from": frm, "attachments": attachments or []})
+    DB["convs"].setdefault(page, {})[conv] = {"id": conv, "type": "INBOX", "page_id": page, "updated_at": iso(t),
+                                              "from": {"id": customer[0], "name": customer[1]}, "snippet": text}
+    return mid
+
+
+class Fake(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _json(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _route(self):
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        parts = u.path.strip("/").split("/")
+        DB["calls"].append((self.command, u.path))
+        if u.path == "/img.jpg":
+            b = b"\xff\xd8\xff" + b"0" * 64
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+            return None
+        # /api/public_api/<v>/pages/<page>/...
+        if parts[:2] != ["api", "public_api"] or len(parts) < 5:
+            return self._json(404, {"success": False})
+        page = parts[4]
+        if TOKENS.get(page) != (q.get("page_access_token") or [""])[0]:
+            return self._json(200, {"success": False, "message": "invalid page_access_token"})
+        rest = parts[5:]
+        if rest == ["conversations"] and self.command == "GET":
+            convs = sorted(DB["convs"].get(page, {}).values(), key=lambda c: c["updated_at"], reverse=True)
+            return self._json(200, {"success": True, "conversations": convs[:60]})
+        if len(rest) == 3 and rest[0] == "conversations" and rest[2] == "messages":
+            conv = rest[1]
+            if self.command == "GET":
+                ms = sorted(DB["msgs"].get((page, conv), []), key=lambda m: m["inserted_at"], reverse=True)[:30]
+                c = DB["convs"].get(page, {}).get(conv) or {}
+                return self._json(200, {"success": True, "messages": ms, "conv_from": c.get("from") or {}})
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n) or b"{}")
+            DB.setdefault("sent", []).append((page, conv, body))
+            # What the public API sends comes back attributed to the token's owner (worst case for the poller).
+            mid = add_msg(page, conv, {"id": page, "uid": "u-owner", "admin_name": "Owner"},
+                          body.get("message") or "", customer=(DB["convs"][page][conv]["from"]["id"],
+                                                                DB["convs"][page][conv]["from"]["name"]))
+            return self._json(200, {"success": True, "id": mid})
+        if rest == ["upload_contents"]:
+            n = int(self.headers.get("Content-Length") or 0)
+            self.rfile.read(n)
+            DB["uploads"] += 1
+            return self._json(200, {"success": True, "id": f"content-{DB['uploads']}"})
+        return self._json(404, {"success": False})
+
+    do_GET = _route
+    do_POST = _route
+
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{srv.server_address[1]}"
+os.environ["JAVIS_PANCAKE_API"] = BASE + "/api/public_api"
+
+# ---- Install the pack like the installer does -----------------------------------------------------------------------
+import main  # noqa: E402
+import packs  # noqa: E402
+import channels  # noqa: E402
+import channel_accounts  # noqa: E402
+from plugins_host import _digest_thu_muc  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+dest = Path(STATE) / "packs" / "javis.pancake-chat"
+shutil.copytree(PACK, dest)
+packs.LEDGER.write_text(json.dumps({"javis.pancake-chat": {"enabled": True, "code_digest": _digest_thu_muc(dest)}}))
+packs.invalidate()
+channels.reload_registry()
+
+s = channels.spec("pancake")
+check("1. pack channel loaded", s is not None and s.pack == "javis.pancake-chat", channels.ids())
+m = channels.module("pancake")
+ui = {k["id"]: k for k in channels.cho_giao_dien()}.get("pancake") or {}
+check("1. logo survives the SVG filter", bool(ui.get("logo_svg")) and "<circle" in ui["logo_svg"], ui.get("logo_svg"))
+tf = ui.get("token_form") or {}
+keys = [f["key"] for f in tf.get("fields") or []]
+check("1. declared form: page_id, token, page select", keys == ["page_id", "page_access_token", "page"], keys)
+sel = (tf.get("fields") or [{}, {}, {}])[2]
+check("1. the select loads from the plugin and carries the network",
+      (sel.get("options") or {}).get("url") == "/ext/pancake-inbox/check"
+      and sel["options"].get("network") == "network" and sel["options"].get("from") == ["page_id", "page_access_token"]
+      and sel.get("send") is False, sel)
+check("1. text and file capabilities", s.nl("tra_loi_tu_javis") and channels.can_send_file("pancake") and s.nl("bot"))
+check("1. no webhook needed", not ui.get("webhook"), ui.get("webhook"))
+
+# ---- 2. networks ---------------------------------------------------------------------------------------------------
+cases = {"spo_1": "shopee", "tts_9": "tiktok_shop", "tt_9": "tiktok", "ttm_9": "tiktok", "lzd_1": "lazada",
+         "123456": "facebook", "igo_5": "instagram", "pzl_1": "zalo", "zl_1": "zalo", "ln_1": "line", "abc_1": ""}
+got = {k: m.network_of_page(k) for k in cases}
+check("2. page id prefix -> network", got == cases, got)
+
+# ---- 3. plugin route -----------------------------------------------------------------------------------------------
+c = TestClient(main.app, base_url="http://127.0.0.1:8080")
+r = c.post("/ext/pancake-inbox/check", data={"page_id": SHOP, "page_access_token": TOKENS[SHOP]})
+j = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+check("3. check route answers one Shopee option", r.status_code == 200 and j.get("pages") == [
+    {"id": SHOP, "name": "Shopee · " + SHOP, "network": "shopee"}], r.text)
+r = c.post("/ext/pancake-inbox/check", data={"page_id": SHOP, "page_access_token": "wrong-SECRET-tok"})
+check("3. a refused token is a 400 that never echoes the token",
+      r.status_code == 400 and r.json().get("ok") is False and "wrong-SECRET-tok" not in r.text, r.text)
+
+# ---- 4. accounts through the real routes ---------------------------------------------------------------------------
+tok = json.dumps({"page_id": SHOP, "page_access_token": TOKENS[SHOP]})
+r = c.post("/channels/accounts", data={"channel": "pancake", "token": tok, "label": "Shop Shopee"})
+j = r.json()
+check("4. Shopee page account created", r.status_code == 200 and j.get("ok"), r.text)
+acc_id = j.get("id", "")
+acc = j.get("account") or {}
+check("4. public meta shows the network", (acc.get("meta") or {}).get("network") == "shopee", acc.get("meta"))
+check("4. the stored token is the page's JSON", m.split_credentials(channel_accounts.get_token(acc_id))
+      == {"page_id": SHOP, "page_access_token": TOKENS[SHOP]})
+r = c.post(f"/channels/accounts/{acc_id}/update",
+           data={"token": json.dumps({"page_id": "spo_other", "page_access_token": "x"})})
+check("4. an edit cannot repoint the account to another page",
+      r.status_code == 400 and r.json().get("code") == "provider_identity_changed", r.text)
+r = c.post("/channels/accounts", data={"channel": "pancake", "token": json.dumps({"page_id": SHOP}), "label": "x"})
+check("4. a missing token is refused before Pancake is called", r.status_code == 400
+      and r.json().get("code") == "missing_fields", r.text)
+fb = json.dumps({"page_id": FB, "page_access_token": TOKENS[FB]})
+r = c.post("/channels/accounts", data={"channel": "pancake", "token": fb, "label": "FB"})
+check("4. a Facebook page needs the duplicate acknowledgement (Messenger answers Facebook)",
+      r.status_code == 400 and r.json().get("code") == "network_covered_by_core", r.text)
+r = c.post("/channels/accounts", data={"channel": "pancake", "token": fb, "label": "FB", "dup_ack": "facebook"})
+check("4. with the acknowledgement it is created", r.status_code == 200 and r.json().get("ok"), r.text)
+r = c.post(f"/channels/accounts/{acc_id}/update", data={"settings": json.dumps({"poll_seconds": 2})})
+check("4. poll interval below the floor is refused", r.status_code == 400, r.text)
+r = c.post(f"/channels/accounts/{acc_id}/update", data={"settings": json.dumps({"poll_seconds": 30})})
+check("4. poll interval saved", r.status_code == 200
+      and (channel_accounts.get_account(acc_id).get("meta") or {}).get("poll_seconds") == 30, r.text)
+
+
+# ---- 5. the poller -------------------------------------------------------------------------------------------------
+async def scenario():
+    import httpx
+    answers, events = [], []
+
+    async def answer(text, meta, progress):
+        answers.append((text, dict(meta)))
+        return {"text": "Dạ em chào chị, shop còn hàng ạ", "files": []}
+
+    async def event(kind, payload):
+        events.append((kind, dict(payload)))
+
+    dl = Path(STATE) / "downloads"
+
+    def bot():
+        b = m.PancakeBot(tok, "", answer, precheck_fn=None, event_fn=event, giau_trang_thai=True,
+                         account_id=acc_id, download_dir=lambda chat: dl)
+        return b
+
+    async def settle(b):
+        for _ in range(50):
+            live = [t for t in b._current.values() if t and not t.done()]
+            if not live:
+                return
+            await asyncio.gather(*live, return_exceptions=True)
+
+    add_msg(SHOP, "c1", {"id": "cus-1", "name": "Chị Hoa"}, "Hôm qua em hỏi rồi")
+    b = bot()
+    async with httpx.AsyncClient() as cl:
+        n = await b.poll_once(cl)
+        check("5. first look is history: nothing answered", n == 0 and not answers, answers)
+        add_msg(SHOP, "c1", {"id": "cus-1", "name": "Chị Hoa"}, "Áo size M còn không shop?")
+        n = await b.poll_once(cl)
+        await settle(b)
+        check("5. a new customer message is answered once", n == 1 and len(answers) == 1
+              and answers[0][0] == "Áo size M còn không shop?", answers)
+        meta = answers[0][1] if answers else {}
+        check("5. the turn carries chat, customer and network", meta.get("chat_id") == "c1"
+              and meta.get("network") == "shopee" and meta.get("user_name") == "Chị Hoa"
+              and meta.get("chat_type") == "private", meta)
+        sent = DB.get("sent") or []
+        check("5. the reply went to Pancake as reply_inbox", sent and sent[-1][2] == {
+            "action": "reply_inbox", "message": "Dạ em chào chị, shop còn hàng ạ"}, sent)
+        n = await b.poll_once(cl)
+        check("5. Javis's own reply is not answered nor taken for staff", n == 0 and len(answers) == 1 and not events,
+              (answers, events))
+        add_msg(SHOP, "c1", {"id": "cus-1", "name": "Chị Hoa"}, "Dạ em chào chị, shop còn hàng ạ")
+        await b.poll_once(cl)
+        await settle(b)
+        check("5. a customer who repeats the bot's words is still heard", len(answers) == 2
+              and answers[-1][0] == "Dạ em chào chị, shop còn hàng ạ", answers[-1:])
+        answers.pop()
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_id": "a1", "admin_name": "Lan"}, "Chị chờ em check kho nhé")
+        await b.poll_once(cl)
+        check("5. a staff reply goes to the inbox as staff, not answered", len(answers) == 1 and events
+              and events[-1][0] == "staff_sent" and events[-1][1].get("text") == "Chị chờ em check kho nhé"
+              and events[-1][1].get("account_id") == acc_id, events)
+        add_msg(SHOP, "c1", {"id": SHOP}, "Cảm ơn bạn đã nhắn tin cho shop!")
+        k = len(events)
+        await b.poll_once(cl)
+        check("5. the page's automatic message is ignored", len(answers) == 1 and len(events) == k)
+        add_msg(SHOP, "c2", {"id": "cus-2", "name": "Anh Minh"}, "",
+                attachments=[{"type": "photo", "url": BASE + "/img.jpg"}], customer=("cus-2", "Anh Minh"))
+        await b.poll_once(cl)
+        await settle(b)
+        last = answers[-1][0] if answers else ""
+        check("5. a photo is downloaded and described", len(answers) == 2 and str(dl) in last
+              and last.endswith(".jpg]"), last)
+        b.stop()
+        b2 = bot()
+        n = await b2.poll_once(cl)
+        check("5. a restart answers nothing again", n == 0 and len(answers) == 2)
+        add_msg(SHOP, "c1", {"id": "cus-1", "name": "Chị Hoa"}, "Ship về Đà Nẵng mấy ngày?")
+        n = await b2.poll_once(cl)
+        await settle(b2)
+        check("5. ...and does not miss the next message", n == 1 and answers[-1][0] == "Ship về Đà Nẵng mấy ngày?",
+              answers[-1:])
+        b2.stop()
+
+    # ---- 6. inbox replies, file, bad token
+    tk = {"id": acc_id, "token": tok}
+    ok, err = await m.gui(tk, "c2", "**Dạ** anh gửi giúp em mã đơn")
+    check("6. gui sends plain text from the inbox", ok and DB["sent"][-1][2].get("message") == "Dạ anh gửi giúp em mã đơn",
+          (ok, err, DB["sent"][-1:]))
+    img = Path(STATE) / "sp.png"
+    img.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 32)
+    ok, err = await m.send_file(tk, "c2", str(img), "Mẫu này ạ")
+    check("6. send_file uploads then sends the content id", ok and DB["uploads"] == 1
+          and DB["sent"][-1][2] == {"action": "reply_inbox", "content_ids": ["content-1"]}
+          and DB["sent"][-2][2].get("message") == "Mẫu này ạ", (ok, err, DB["sent"][-2:]))
+    bad = m.PancakeBot(json.dumps({"page_id": SHOP, "page_access_token": "nope-SECRET"}), "", answer,
+                       giau_trang_thai=True, account_id=acc_id)
+    bad.start()
+    for _ in range(40):
+        await asyncio.sleep(0.05)
+        if bad.status == "error":
+            break
+    check("6. a token Pancake refuses puts the bot in error, token not shown",
+          bad.status == "error" and bad.last_error and "nope-SECRET" not in bad.last_error, (bad.status, bad.last_error))
+    bad.stop()
+
+
+asyncio.run(scenario())
+
+
+# ---- 7. end to end through the core runtime: a bot started by `start_bot`, the inbox store, the network field --------
+async def end_to_end():
+    import chatbot_runtime
+    import chatbot_store
+    import conversations
+    turns = []
+
+    async def fake_answer(text, meta, progress=None, **kw):
+        turns.append((text, dict(meta or {})))
+        return {"text": "Dạ size M còn ạ", "files": []}
+
+    brain = Path(STATE) / "brain-e2e"
+    (brain / "agents").mkdir(parents=True, exist_ok=True)
+    (brain / "agents" / "ban-hang.md").write_text("---\nname: Bán hàng\n---\nTrả lời khách lịch sự.", encoding="utf-8")
+    chatbot_runtime.wire(answer=fake_answer, brain_root=lambda b=None: brain,
+                         read_agent=lambda b, slug: ({"name": "Bán hàng"}, "Trả lời khách lịch sự."))
+    bid, err = chatbot_store.create_bot({"name": "Bot Shopee", "agent_slug": "ban-hang", "brain": "brain-e2e",
+                                         "channel": "pancake", "account_ids": [acc_id], "reply_when": "always"})
+    check("7. a bot is created on the Pancake account", bool(bid), err)
+    if not bid:
+        return
+    # Poll every 5 seconds (the floor) so the test is short.
+    channel_accounts.update_account(acc_id, {"meta": {**(channel_accounts.get_account(acc_id).get("meta") or {}),
+                                                     "poll_seconds": 5}})
+    ok, why = chatbot_runtime.start_bot(bid)
+    check("7. start_bot starts the Pancake transport", ok, why)
+    run = chatbot_runtime._RUNNING.get(bid) or {}
+    tb = (run.get("pollers") or {}).get(acc_id)
+    check("7. the runtime built a PancakeBot for the account", type(tb).__name__ == "PancakeBot", type(tb))
+    for _ in range(40):                       # the first look (history) happens at once
+        await asyncio.sleep(0.1)
+        if tb and tb._state and tb._state.get("baseline") is not None:
+            break
+    n0 = len(DB.get("sent") or [])
+    add_msg(SHOP, "c9", {"id": "cus-9", "name": "Chị Lan"}, "Cho chị hỏi giá áo này", customer=("cus-9", "Chị Lan"))
+    for _ in range(150):
+        await asyncio.sleep(0.1)
+        if len(DB.get("sent") or []) > n0:
+            break
+    sent = (DB.get("sent") or [])[n0:]
+    check("7. the bot answered through Pancake", sent and sent[0][1] == "c9"
+          and sent[0][2].get("message") == "Dạ size M còn ạ", sent)
+    check("7. the bot's turn saw the customer's words", any("Cho chị hỏi giá áo này" in t[0] for t in turns), turns)
+    db = conversations._conn()
+    rows = [tuple(r) for r in db.execute("SELECT external_chat_id, network, last_message FROM conversations")]
+    row = next((r for r in rows if r[0] == "c9"), None)
+    check("7. the inbox recorded the chat with its network", row is not None and row[1] == "shopee", rows)
+    chatbot_runtime.stop_bot(bid)
+
+
+asyncio.run(end_to_end())
+# ---- 8. network logos: every declared logo survives the core's SVG filter ----------------------------------------
+check("8. the channel declares its networks' logos", {"shopee", "lazada", "tiktok_shop", "line"} <= set(m.NETWORK_LOGOS)
+      and "_doc" not in m.NETWORK_LOGOS, sorted(m.NETWORK_LOGOS))
+bad = [k for k, v in m.NETWORK_LOGOS.items() if v.get("logo_svg") and not channels._clean_svg(v["logo_svg"])]
+check("8. no logo is refused by the core's SVG filter", not bad, bad)
+check("8. every logo stays under the core's size cap", all(len(v.get("logo_svg") or "") <= 8000
+                                                          for v in m.NETWORK_LOGOS.values()))
+if hasattr(channels, "_network_logos"):        # a Javis that reads NETWORK_LOGOS (javis-os#1999)
+    nl = {n["id"]: n for n in ({k["id"]: k for k in channels.cho_giao_dien()}.get("pancake") or {}).get("network_logos")}
+    check("8. the inbox gets Shopee with its logo and TikTok Shop by name", nl.get("shopee", {}).get("logo_svg")
+          and nl.get("tiktok_shop", {}).get("nhan") == "TikTok Shop" and nl.get("tokopedia", {}).get("logo_svg") == "",
+          sorted(nl))
+ok, why = m.clean_settings({"poll_seconds": "15"})
+check("6. clean_settings keeps a valid number", ok == {"poll_seconds": 15} and not why, (ok, why))
+check("6. settings spec names the poll interval", [x["key"] for x in m.account_settings_spec()] == ["poll_seconds"])
+check("6. tokens never leave through redaction", "SECRET" not in m._redact("x?page_access_token=tok-SECRET&y=1"))
+
+srv.shutdown()
+print()
+print("FAILED: " + ", ".join(fails) if fails else "all ok")
+raise SystemExit(1 if fails else 0)

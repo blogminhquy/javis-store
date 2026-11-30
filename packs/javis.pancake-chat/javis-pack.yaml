@@ -1,12 +1,22 @@
+# Gói Pancake hội thoại.
+#
+# 1.2.0 (chủ kho, 30/11/2026): thêm KÊNH Pancake vào Hộp thư của Javis. Mỗi page trên Pancake (Shopee, TikTok Shop,
+# Lazada, TikTok, LINE...) thành một tài khoản kênh: tin khách vào Hộp thư, bot Javis trả lời, chủ trả lời tay từ
+# Hộp thư. Lý do đi qua Pancake: Shopee và TikTok Shop không mở API chat cho ứng dụng nhỏ, còn Pancake đã nối sẵn
+# bằng API chính thức của từng sàn. Kênh tự hỏi Pancake vài giây một lần, nên không cần tên miền công khai và không
+# tốn thêm suất webhook trả phí của Pancake. Plugin `pancake-inbox` chỉ có một đường cho nút Kiểm tra page trên form.
+# Connector MCP cũ (đọc thống kê, gắn thẻ, gửi tin theo lệnh) giữ nguyên.
 format: javis-pack
 spec: 1
 id: javis.pancake-chat
-version: 1.1.1
-name: {vi: "Pancake hội thoại"}
-description: {vi: "Hộp thư fanpage trên Pancake (pages.fm): đọc hội thoại, tin nhắn, bình luận, khách hàng, thẻ và thống kê nhân viên; gắn thẻ, phân công, ghi chú khách, trả lời khách bằng chữ hoặc ảnh. Mỗi page một kết nối, dán Page ID và Page Access Token là xong."}
+version: 1.2.0
+name: {vi: "Pancake hội thoại", en: "Pancake chat"}
+description: {vi: "Đưa hộp thư Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, và một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong. Cần Javis 0.675.1 trở lên.", en: "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... inboxes of Pancake (pages.fm) into the Javis inbox so a bot answers customers, plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token. Needs Javis 0.675.1 or newer."}
 author: {name: Javis}
 license: MIT
-homepage: "https://github.com/blogminhquy/javis-store"
-compat: {app: ">=0.55.27"}
+homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/pancake-inbox.md"
+compat: {app: ">=0.675.1"}
 provides:
   connectors: [connectors/pancake-chat.json]
+  channels: [channels/pancake.py]
+  plugins: [plugins/pancake-inbox]
