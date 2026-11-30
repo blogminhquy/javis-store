@@ -27,7 +27,8 @@ sàn, bạn chỉ dán token của page là chạy (xem [hướng dẫn Pancake]
 
 ## TikTok Shop
 
-1. Trên **TikTok Shop Partner Center**, tạo app, xin quyền **Customer Service** và chờ duyệt.
+1. Trên **TikTok Shop Partner Center**, tạo app, xin quyền **Customer Service** và chờ duyệt. Làm
+   từng bước theo [hướng dẫn xin quyền app TikTok Shop](tiktok-shop-xin-quyen-app.md).
 2. Cài gói **TikTok Shop: Chat với người mua** ở Javis Store.
 3. Trong Javis, mở **Chatbot**, tab **Tài khoản bot**, bấm **Thêm tài khoản**, chọn **TikTok Shop**.
 4. Dán **App key**, **App secret** và **Service ID** (trang app trên Partner Center). Bấm **Tải shop**
