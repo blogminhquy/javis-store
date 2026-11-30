@@ -1,0 +1,99 @@
+{
+  "id": "whatsapp-personal",
+  "name": "WhatsApp cá nhân",
+  "icon": "assets/whatsapp.png",
+  "category": "Nhắn tin",
+  "description": "Quét QR bằng WhatsApp trên điện thoại như Zalo cá nhân: Javis đọc tin mới, tìm và đọc cuộc chat, gửi tin và ảnh bằng chính số của bạn, và kênh Hộp thư cho bot trả lời khách. Không chính thức: chạy trên thư viện Baileys của cộng đồng, số có thể bị WhatsApp khoá.",
+  "status": "beta",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "--prefer-offline",
+    "--package=https://raw.githubusercontent.com/blogminhquy/javis-store/main/mcp/javis-whatsapp-1.0.0.tgz",
+    "javis-whatsapp",
+    "mcp"
+  ],
+  "ngoai_le_ban_chinh_thuc": "Kho tự viết (mcp-nguon/javis-whatsapp) vì WhatsApp cá nhân không có API chính thức. Ghim đúng một bản tệp trong mcp/ (tệp không bao giờ bị ghi đè, nên --prefer-offline) và cả cây thư viện qua npm-shrinkwrap.json, vì thư viện Baileys bên dưới không chính thức và đã từng có bản giả mạo lấy trộm phiên WhatsApp trên npm (lotusbail, 12/2025). Lên bản Baileys mới là ra bản javis-whatsapp mới sau khi đọc lại thay đổi.",
+  "requires": {
+    "node": ">=20"
+  },
+  "isolate_home": true,
+  "auth": {
+    "type": "qr",
+    "login": {
+      "args": [
+        "-y",
+        "--prefer-offline",
+        "--package=https://raw.githubusercontent.com/blogminhquy/javis-store/main/mcp/javis-whatsapp-1.0.0.tgz",
+        "javis-whatsapp",
+        "login",
+        "--json"
+      ],
+      "timeout_s": 300
+    },
+    "fields": [],
+    "guide": "Cần Node.js 20+. Bấm Hiện mã QR, rồi trên điện thoại mở WhatsApp, vào Thiết bị được liên kết, chọn Liên kết thiết bị và quét mã. Lần đầu Javis tải thư viện, mất khoảng một phút.",
+    "guide_url": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/whatsapp-ca-nhan.md",
+    "warnings": [
+      "Không chính thức. Kết nối này chạy trên Baileys, thư viện của cộng đồng giả làm WhatsApp Web. WhatsApp và Meta không làm, không duyệt và không cho phép nó; điều khoản của WhatsApp cấm ứng dụng không chính thức và nhắn tin tự động.",
+      "Số có thể bị khoá tạm hoặc khoá hẳn, không báo trước, kháng nghị thường không được. Dùng một số phụ, đừng dùng số chính hay số đang bán hàng.",
+      "Dễ bị khoá nhất khi: số mới đăng ký, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị nhiều người chặn hoặc báo cáo. Javis tự hãm ở 6 tin mỗi phút, 200 tin mỗi ngày, 5 người mới mỗi ngày, và chỉ nhắn người mới khi bạn bảo rõ.",
+      "Không dùng để quảng cáo hay nhắn hàng loạt. Cần nhắn khách nhiều thì dùng WhatsApp Business API chính thức có sẵn trong Javis (trang Chatbot).",
+      "Phiên đăng nhập là toàn quyền tài khoản: thư mục phiên trên máy chạy Javis đọc được mọi tin và gửi tin thay bạn. Ai lấy được máy đó hay bản sao lưu của nó là lấy được WhatsApp của bạn. Tin nhắn được giải mã và lưu trên máy đó (300 tin gần nhất mỗi cuộc chat).",
+      "Tin của người khác (khách, bạn bè, nhóm) đi vào máy chạy Javis, và vào mô hình AI bạn chọn mỗi khi Javis đọc chúng.",
+      "Quét xong, mục Thiết bị được liên kết trên điện thoại có thêm một thiết bị. Thôi dùng hoặc thấy lạ thì đăng xuất thiết bị đó ngay trên điện thoại, rồi xoá kết nối trong Javis.",
+      "Điện thoại phải mở WhatsApp có mạng ít nhất 14 ngày một lần, nếu không WhatsApp tự đăng xuất thiết bị liên kết và bạn phải quét lại.",
+      "WhatsApp đổi giao thức thì thư viện có thể hỏng bất chợt tới khi có bản vá; tin đến trong lúc đó có thể bị lỡ. Javis chỉ đọc được tin từ lúc liên kết, cộng phần lịch sử WhatsApp gửi kèm khi quét.",
+      "Chỉ cài bản WhatsApp này từ Kho Javis. Năm 2025 trên npm có bản Baileys giả mạo (lotusbail) lấy trộm tin và cài thiết bị của kẻ gian vào tài khoản người dùng. Gói này ghim đúng bản thư viện đã được đọc.",
+      "Kết nối bắt đầu ở mức Chỉ đọc cho trợ lý Javis; muốn trợ lý gửi tin thì nâng lên Toàn quyền ở trang Kết nối. Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.",
+      "Bot tự trả lời khách bằng số cá nhân chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ đọc tin. Bot chỉ trả lời người tự nhắn tới (không nhắn trước, không vào nhóm), tối đa 20 tin trả lời mỗi phút; bạn trả lời tay trên điện thoại thì bot nhường. Duyệt kỹ chỉ dẫn của bot trước khi bật."
+    ]
+  },
+  "tool_meta": {
+    "read": [
+      "whatsapp_status",
+      "whatsapp_list_chats",
+      "whatsapp_search_chats",
+      "whatsapp_get_messages",
+      "whatsapp_get_new_messages",
+      "whatsapp_get_updates",
+      "whatsapp_check_number"
+    ],
+    "write": [
+      "whatsapp_mark_read"
+    ],
+    "danger": [
+      "whatsapp_send_message",
+      "whatsapp_send_file"
+    ]
+  },
+  "default_perm": "readonly",
+  "purge_warning": "Xoá kết nối này là xoá phiên đăng nhập và các tin đã lưu trên máy chạy Javis. Thiết bị vẫn còn trong mục Thiết bị được liên kết trên điện thoại cho tới khi bạn đăng xuất nó ở đó.",
+  "risk": "Không chính thức: WhatsApp có thể khoá số này. Dùng số phụ, đọc kỹ cảnh báo (i).",
+  "rate_limit": {
+    "calls_per_min": 20
+  },
+  "i18n": {
+    "en": {
+      "name": "WhatsApp personal",
+      "description": "Scan a QR code with WhatsApp on your phone, like personal Zalo: Javis reads new messages, finds and reads chats, sends messages and images from your own number, and an inbox channel lets a bot answer customers. Unofficial: it runs on the community library Baileys, and WhatsApp may ban the number.",
+      "guide": "Needs Node.js 20+. Press Show QR code, then on your phone open WhatsApp, go to Linked devices, choose Link a device and scan the code. The first time, Javis downloads the library, which takes about a minute.",
+      "risk": "Unofficial: WhatsApp may ban this number. Use a spare number and read the warnings (i).",
+      "warnings": [
+        "Unofficial. This connection runs on Baileys, a community library that pretends to be WhatsApp Web. WhatsApp and Meta did not make, review or allow it; WhatsApp's terms forbid unofficial apps and automated messaging.",
+        "The number can be restricted or banned, temporarily or for good, without warning, and appeals rarely work. Use a spare number, not your main one or the one you sell on.",
+        "Bans are most likely when the number is new, messages people who never wrote to it, sends many identical messages, sends in bursts, or gets blocked or reported by many people. Javis brakes at 6 messages a minute, 200 a day and 5 new people a day, and only messages a new person when you clearly ask.",
+        "Do not use it for promotion or bulk messages. To message many customers, use the official WhatsApp Business API already built into Javis (Chatbot page).",
+        "The sign-in session is full control of the account: the session folder on the machine running Javis can read every message and send as you. Anyone who gets that machine or a backup of it gets your WhatsApp. Messages are decrypted and kept on that machine (the last 300 per chat).",
+        "Other people's messages (customers, friends, groups) reach the machine running Javis, and the AI model you chose whenever Javis reads them.",
+        "After the scan, Linked devices on your phone shows one more device. When you stop using it or see anything odd, log that device out on the phone, then delete the connection in Javis.",
+        "The phone must open WhatsApp online at least once every 14 days, or WhatsApp logs linked devices out and you scan again.",
+        "When WhatsApp changes its protocol the library can break without notice until a fix ships; messages arriving meanwhile may be missed. Javis only reads messages from the moment of linking, plus the history WhatsApp sends during the scan.",
+        "Install this WhatsApp connection only from the Javis store. In 2025 a fake Baileys package on npm (lotusbail) stole messages and linked the attacker's device to its users' accounts. This pack pins the exact library version that was reviewed.",
+        "The connection starts read-only for the Javis assistant; for it to send, raise it to Full on the Connections page. A bot in the inbox answers customers by its own settings on the Chatbot page. Every message Javis sends carries your name.",
+        "A bot answering customers from a personal number is exactly the automation WhatsApp forbids, so the ban risk is higher than just reading. The bot only answers people who wrote first (never messages first, stays out of groups), at most 20 replies a minute; when you reply by hand on the phone the bot steps aside. Review the bot's instructions before turning it on."
+      ]
+    }
+  }
+}

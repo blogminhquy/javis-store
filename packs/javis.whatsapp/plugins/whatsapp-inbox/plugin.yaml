@@ -1,0 +1,12 @@
+name: WhatsApp hộp thư - chọn tài khoản cho kênh WhatsApp cá nhân
+name_en: "WhatsApp inbox: account picker for the WhatsApp personal channel"
+slug: whatsapp-inbox
+version: 1.0.0
+description: Phần đi kèm kênh WhatsApp cá nhân trong Hộp thư. Ô chọn tài khoản trên form thêm tài khoản gọi vào đây để lấy danh sách số WhatsApp đã quét QR ở trang Kết nối (chỉ tên và số, không có phiên đăng nhập). Không thêm tool nào cho model.
+description_en: "Goes with the WhatsApp personal inbox channel. The account picker of the add-account form calls it for the WhatsApp numbers scanned on the Connections page (name and number only, never the session). It adds no tool for the model."
+author: Javis
+enabled: true
+# No tool and no hook: one owner-only route for the account form (GET /ext/whatsapp-inbox/connections).
+min_mode: readonly
+tools: []
+hooks: []
