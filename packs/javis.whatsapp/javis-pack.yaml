@@ -12,10 +12,13 @@
 #
 # 1.0.1 (2026-11-30): chỉ sửa điều kiện cài thành Javis từ 0.681.0, bản có cổng QR cho gói. 1.0.0 ghi 0.678.0, nhưng
 # 0.678.0 tới 0.681.0 phát hành trước khi cổng vào lõi nên thiếu nó.
+#
+# 1.0.2 (2026-11-30): ô chọn số trên form của kênh có nút Mở Kết nối (Javis 0.684.0 trở lên), giống thẻ Zalo cá nhân:
+# chưa quét QR thì bấm sang trang Kết nối. Javis cũ hơn bỏ qua nút đó.
 format: javis-pack
 spec: 1
 id: javis.whatsapp
-version: 1.0.1
+version: 1.0.2
 name: {vi: "WhatsApp cá nhân", en: "WhatsApp personal"}
 description: {vi: "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Needs Javis 0.681.0 or newer and Node.js 20+."}
 author: {name: Javis}

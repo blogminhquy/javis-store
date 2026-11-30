@@ -71,7 +71,7 @@ TOKEN_FORM = {
                         "personal card, and scan the QR code first. The bot answers customers from this very number "
                         "under your name, and WhatsApp may ban the number for it: use a spare one."},
          "options": {"url": "/ext/" + PLUGIN_SLUG + "/connections", "list": "connections", "value": "id",
-                     "label": "{label}", "auto_single": True,
+                     "label": "{label}", "auto_single": True, "open_connections": True,
                      "empty": {"vi": "Chưa có số nào, quét QR ở trang Kết nối",
                                "en": "No number yet, scan the QR code on Connections"}}},
     ],

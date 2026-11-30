@@ -5,10 +5,15 @@
 # (TikTok, WeChat, LINE, X...) thành một tài khoản kênh: tin khách vào Hộp thư, bot Javis trả lời, chủ trả lời tay từ
 # Hộp thư. Kênh tự hỏi Zernio vài giây một lần qua change feed của Zernio, nên không cần webhook hay tên miền công
 # khai. Plugin `zernio-inbox` chỉ có một đường cho nút Tải tài khoản trên form. Connector MCP đăng bài giữ nguyên.
+#
+# 1.2.0 (2026-11-30): form thêm tài khoản của kênh dùng lại kết nối Zernio đã có ở trang Kết nối (chọn trong ô Kết nối
+# Zernio), không phải dán API key lần nữa. Kênh chỉ lưu mã kết nối và đọc khoá của kết nối lúc dùng, nên đổi khoá ở trang
+# Kết nối là kênh đi theo; xoá kết nối thì kênh báo rõ. Dán API key riêng vẫn được như cũ. Javis 0.684.0 trở lên có thêm
+# nút Mở Kết nối cạnh ô chọn; bản cũ hơn bỏ qua nút đó, phần còn lại chạy như nhau.
 format: javis-pack
 spec: 1
 id: javis.zernio
-version: 1.1.0
+version: 1.2.0
 name: {vi: "Zernio: Đăng bài và nhắn tin đa kênh", en: "Zernio: Multi-channel posting and messaging"}
 description: {vi: "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách. Dán API key là xong, không cần tên miền. Kênh tin nhắn cần Javis 0.675.1 trở lên.", en: "Post across social networks through Zernio's official MCP (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers. Paste an API key, no domain needed. The messaging channel needs Javis 0.675.1 or newer."}
 author: {name: Javis}

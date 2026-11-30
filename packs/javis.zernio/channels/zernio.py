@@ -13,6 +13,11 @@ webhook and no public address are needed, so it works on a home machine too.
 What is sent where: only to https://zernio.com/api/v1, with the owner's Zernio API key in the Authorization header. The
 key never goes into a log or an error message.
 
+Where the key comes from (1.2.0): the Zernio connection already on the Connections page, picked on the form, or a key
+pasted on the form. A picked connection is stored by its id only and its key is read when used, so a key changed on the
+Connections page carries over and a removed connection stops the channel with a clear message. A pasted key is stored
+encrypted with the account, as before.
+
 API used (Zernio OpenAPI, https://zernio.com/openapi.json):
   GET  /v1/accounts                                                  the form's account list, and the key check
   GET  /v1/inbox/conversations?accountId=&updatedSince=&cursor=      chats written since the last look
@@ -44,6 +49,8 @@ from channels import KenhSpec
 
 CHANNEL = "zernio"
 PLUGIN_SLUG = "zernio-inbox"      # the pack's plugin: the account list of the form
+CONNECTOR = "zernio"              # the pack's Connections-page connector (connectors/zernio.json): its key is reused
+KEY_TTL = 10                      # seconds a connection's key is kept in memory between two reads
 
 # Zernio platform -> the network name Javis uses for logos and filters. Only platforms with direct messages in
 # Zernio's inbox are offered on the form.
@@ -72,17 +79,18 @@ MAX_DOWNLOAD_MB = 20
 SENT_MEMORY_S = 900
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:\-]{0,99}$")
+_CONN_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 SPEC = KenhSpec(
     id=CHANNEL, nhan="Zernio", kind="bot", mau="#EF3B1C",
-    lay_token=("Ở zernio.com, nối tài khoản TikTok, WeChat, LINE... rồi vào Settings, API Keys tạo một khoá. Dán khoá "
-               "vào ô dưới, bấm Tải tài khoản và chọn tài khoản cần nối."),
+    lay_token=("Chọn kết nối Zernio đã có ở trang Kết nối, hoặc dán API key tạo ở zernio.com (Settings, API Keys). "
+               "Rồi chọn tài khoản TikTok, WeChat, LINE... cần nối."),
     tom_tat=("Tin nhắn TikTok, WeChat, LINE, X... qua Zernio, cho những mạng Javis chưa có kênh riêng. Mỗi tài khoản "
              "Zernio một tài khoản, chỉ chat riêng."),
     nang_luc={"nhom": False, "gui_chu": True, "gui_file": True},
     en={
-        "lay_token": ("On zernio.com, connect your TikTok, WeChat, LINE... account, then create a key under Settings, "
-                      "API Keys. Paste it below, press Load accounts and pick the account to connect."),
+        "lay_token": ("Pick the Zernio connection already on the Connections page, or paste an API key made on "
+                      "zernio.com (Settings, API Keys). Then pick the TikTok, WeChat, LINE... account to connect."),
         "tom_tat": ("TikTok, WeChat, LINE, X... messages through Zernio, for networks Javis has no channel of its own "
                     "for. One Zernio account per account, private chats only."),
     },
@@ -92,7 +100,7 @@ SPEC = KenhSpec(
 )
 
 MAX_ACCOUNTS_PER_BOT = 50
-PUBLIC_META = ("network", "platform", "username")
+PUBLIC_META = ("network", "platform", "username", "connection_id")
 
 
 def _load_network_logos() -> dict:
@@ -110,7 +118,18 @@ NETWORK_LOGOS = _load_network_logos()
 
 TOKEN_FORM = {
     "fields": [
-        {"key": "api_key", "type": "password", "required": True,
+        {"key": "connection_id", "type": "select", "initial": "meta.connection_id",
+         "label": {"vi": "Kết nối Zernio", "en": "Zernio connection"},
+         "hint": {"vi": "Kết nối Zernio đã có ở trang Kết nối: kênh dùng lại khoá của nó, không phải dán lại. Đổi khoá ở "
+                        "trang Kết nối là kênh đi theo. Chưa có thì bấm Mở Kết nối để nối một lần, hoặc chọn Không dùng "
+                        "rồi dán API key bên dưới.",
+                  "en": "A Zernio connection already on the Connections page: the channel reuses its key, nothing to "
+                        "paste again. Change the key on the Connections page and the channel follows. None yet? Open "
+                        "Connections to connect it once, or pick None and paste an API key below."},
+         "options": {"url": "/ext/" + PLUGIN_SLUG + "/connections", "list": "connections", "value": "id",
+                     "label": "{label}", "auto_single": True, "open_connections": True,
+                     "empty": {"vi": "Không dùng, dán API key bên dưới", "en": "None, paste an API key below"}}},
+        {"key": "api_key", "type": "password", "required_unless": "connection_id", "hidden_when": "connection_id",
          "label": {"vi": "API key của Zernio", "en": "Zernio API key"},
          "hint": {"vi": "zernio.com, Settings, API Keys, tạo khoá mới. Khoá đọc được mọi tài khoản đã nối ở Zernio; "
                         "Javis chỉ dùng tài khoản bạn chọn bên dưới. Muốn gửi tin, workspace Zernio phải bật thanh toán "
@@ -120,10 +139,10 @@ TOKEN_FORM = {
                         "set up (10,000 sent messages a month are free)."}},
         {"key": "account_id", "type": "select", "required": True, "initial": "external_id",
          "label": {"vi": "Tài khoản", "en": "Account"},
-         "options": {"url": "/ext/" + PLUGIN_SLUG + "/accounts", "from": ["api_key"], "list": "accounts",
-                     "value": "id", "label": "{name}", "network": "network", "auto_single": True,
+         "options": {"url": "/ext/" + PLUGIN_SLUG + "/accounts", "from": ["connection_id", "api_key"],
+                     "list": "accounts", "value": "id", "label": "{name}", "network": "network", "auto_single": True,
                      "button": {"vi": "Tải tài khoản", "en": "Load accounts"},
-                     "empty": {"vi": "Dán API key rồi bấm Tải tài khoản", "en": "Paste the API key, then Load accounts"}}},
+                     "empty": {"vi": "Chọn tài khoản", "en": "Pick an account"}}},
     ],
 }
 
@@ -151,10 +170,15 @@ def split_credentials(raw) -> dict:
                 d = v if isinstance(v, dict) else {}
             except ValueError:
                 d = {}
-    return {"api_key": str(d.get("api_key") or "").strip(), "account_id": str(d.get("account_id") or "").strip()}
+    conn = str(d.get("connection_id") or "").strip()
+    return {"api_key": str(d.get("api_key") or "").strip(), "account_id": str(d.get("account_id") or "").strip(),
+            "connection_id": conn if _CONN_ID.match(conn) else ""}
 
 
 def dump_credentials(cr: dict) -> str:
+    """A picked connection is stored by its id only (its key is read when used); a pasted key is stored itself."""
+    if cr.get("connection_id"):
+        return json.dumps({"account_id": cr["account_id"], "connection_id": cr["connection_id"]}, sort_keys=True)
     return json.dumps({"account_id": cr["account_id"], "api_key": cr["api_key"]}, sort_keys=True)
 
 
@@ -168,7 +192,7 @@ def network_name(net: str) -> str:
 
 def _missing(cr: dict) -> list:
     out = []
-    if not cr["api_key"]:
+    if not cr["api_key"] and not cr.get("connection_id"):
         out.append("API key")
     if not cr["account_id"]:
         out.append(localefmt.chu("Tài khoản", "Account"))
@@ -179,9 +203,11 @@ def prepare_token(new: str, old=None) -> dict:
     """What the form sent -> the token stored. An edit that leaves the key box empty keeps the saved key; an edit
     cannot repoint the account to another Zernio account (connect it as its own account)."""
     cr = split_credentials(new)
-    before = split_credentials(old) if old is not None else {"api_key": "", "account_id": ""}
-    if not cr["api_key"] and before["api_key"]:
-        cr["api_key"] = before["api_key"]
+    before = split_credentials(old) if old is not None else {"api_key": "", "account_id": "", "connection_id": ""}
+    if not cr["api_key"] and not cr["connection_id"]:
+        cr["api_key"], cr["connection_id"] = before["api_key"], before["connection_id"]
+    if cr["connection_id"]:
+        cr["api_key"] = ""        # the connection's own key is read when used, never copied into the account
     thieu = _missing(cr)
     if thieu:
         return {"ok": False, "code": "missing_fields",
@@ -189,6 +215,8 @@ def prepare_token(new: str, old=None) -> dict:
     if not _ID.match(cr["account_id"]):
         return {"ok": False, "code": "invalid_account",
                 "error": localefmt.chu("Mã tài khoản Zernio không hợp lệ.", "The Zernio account id is not valid.")}
+    if cr["connection_id"] and not any(c["id"] == cr["connection_id"] for c in public_connections()):
+        return {"ok": False, "code": "connection_not_found", "error": localefmt.chu(*_CONN_GONE)}
     if before["account_id"] and before["account_id"] != cr["account_id"]:
         return {"ok": False, "code": "provider_identity_changed",
                 "error": localefmt.chu("Tài khoản này là tài khoản Zernio khác. Muốn nối tài khoản mới thì thêm một "
@@ -196,6 +224,60 @@ def prepare_token(new: str, old=None) -> dict:
                                        "This account is another Zernio account. To connect a new one, add a new "
                                        "account.")}
     return {"ok": True, "token": dump_credentials(cr)}
+
+
+# ---- Connection on the Connections page ---------------------------------------------------
+_CONN_GONE = ("Kết nối Zernio đã chọn không còn ở trang Kết nối (hoặc đang tắt). Mở Kết nối để nối lại, hoặc sửa tài "
+              "khoản này và dán API key.",
+              "The picked Zernio connection is no longer on the Connections page (or is turned off). Open Connections "
+              "to connect it again, or edit this account and paste an API key.")
+_KEYS: dict = {}        # connection id -> (key, time read)
+
+
+def _connections() -> list:
+    """Enabled Zernio connections of the Connections page that hold an API key (public shape: no secret)."""
+    try:
+        import mcp_store
+        return [c for c in mcp_store.list_connections() if c.get("connector_id") == CONNECTOR and c.get("enabled")
+                and "api_key" in (c.get("secret_keys") or [])]
+    except Exception as e:  # noqa: BLE001
+        print(f"[zernio] connections: {type(e).__name__}", file=sys.stderr)
+        return []
+
+
+def _secret_key(conn_id: str) -> str:
+    """The `api_key` field of one connection (connectors/zernio.json), decrypted. Only for calling Zernio here."""
+    try:
+        import mcp_store
+        return str((mcp_store.connection_secrets(conn_id) or {}).get("api_key") or "").strip()
+    except Exception as e:  # noqa: BLE001
+        print(f"[zernio] connection key: {type(e).__name__}", file=sys.stderr)
+        return ""
+
+
+def public_connections() -> list:
+    """What the form may see: id and the label the owner gave. Never a key."""
+    return [{"id": str(c["id"]), "label": str(c.get("label") or "Zernio")} for c in _connections()]
+
+
+def connection_key(conn_id: str, fresh: bool = False) -> str:
+    """The key of one Zernio connection, read when used (kept KEY_TTL seconds). Raises ZernioError when it is gone."""
+    conn_id = str(conn_id or "").strip()
+    hit = _KEYS.get(conn_id)
+    if hit and not fresh and time.time() - hit[1] < KEY_TTL:
+        return hit[0]
+    if any(str(c.get("id")) == conn_id for c in _connections()):
+        k = _secret_key(conn_id)
+        if k:
+            _KEYS[conn_id] = (k, time.time())
+            return k
+    _KEYS.pop(conn_id, None)
+    raise ZernioError(localefmt.chu(*_CONN_GONE), auth=True)
+
+
+def key_for(cr: dict) -> str:
+    """The key to call Zernio with: the picked connection's, else the pasted one."""
+    return connection_key(cr["connection_id"]) if cr.get("connection_id") else cr["api_key"]
 
 
 # ---- HTTP -------------------------------------------------------------------------------
@@ -280,7 +362,7 @@ async def check_account(cr: dict) -> dict:
         return {"ok": False, "code": "missing_fields",
                 "error": localefmt.chu("Còn thiếu: " + ", ".join(thieu), "Missing: " + ", ".join(thieu))}
     try:
-        accounts = await list_accounts(cr["api_key"])
+        accounts = await list_accounts(key_for(cr))
     except ZernioError as e:
         return {"ok": False, "code": "invalid_credentials" if e.auth else "provider_unavailable", "error": str(e)}
     a = next((x for x in accounts if x["id"] == cr["account_id"]), None)
@@ -298,7 +380,8 @@ async def verify_token(token: str) -> dict:
         return a
     return {"ok": True, "username": cr["account_id"], "bot_name": a["name"], "vao_duoc_nhom": False,
             "account_type": a["network"], "network": a["network"],
-            "meta": {"network": a["network"], "platform": a["platform"], "username": a["username"]}}
+            "meta": {"network": a["network"], "platform": a["platform"], "username": a["username"],
+                     "connection_id": cr["connection_id"]}}
 
 
 # ---- Account settings -------------------------------------------------------------------
@@ -456,6 +539,10 @@ class ZernioBot(HangLuot):
         self._state = None
         self._ups = {}             # chat id -> the updatedAt last read (in memory: a restart reads each chat once more)
 
+    def _key(self) -> str:
+        """The key for this call: the picked connection's current key, or the pasted one."""
+        return key_for(self._cr)
+
     # ---- State --------------------------------------------------------------------------
     def _state_file(self) -> Path:
         h = hashlib.sha1(self.zernio_account.encode("utf-8")).hexdigest()[:16]
@@ -519,7 +606,7 @@ class ZernioBot(HangLuot):
         """Every chat of this account written since `since`, oldest change first, and the next `since`."""
         chats, cursor, nxt = [], "", ""
         for _ in range(10):        # 10 pages of 100: a burst larger than that is read on the next look
-            got = await call_api(client, self._cr["api_key"], "GET", "/inbox/conversations",
+            got = await call_api(client, self._key(), "GET", "/inbox/conversations",
                                  {"accountId": self.zernio_account, "updatedSince": since, "limit": 100,
                                   "cursor": cursor})
             chats += [c for c in (got.get("data") or []) if isinstance(c, dict) and c.get("id")]
@@ -586,7 +673,7 @@ class ZernioBot(HangLuot):
         st = self._state
         cid = str(conv["id"])
         mark = st["marks"].get(cid, st["baseline"])
-        got = await call_api(client, self._cr["api_key"], "GET", f"/inbox/conversations/{quote(cid, safe='')}/messages",
+        got = await call_api(client, self._key(), "GET", f"/inbox/conversations/{quote(cid, safe='')}/messages",
                              {"accountId": self.zernio_account, "sortOrder": "desc", "limit": 20})
         msgs = [m for m in (got.get("messages") or []) if isinstance(m, dict) and m.get("id")]
         fresh = [m for m in msgs if message_time(m) > mark and str(m["id"]) not in st["seen_set"]]
@@ -658,7 +745,7 @@ class ZernioBot(HangLuot):
 
     async def _download(self, client, url: str, chat: str) -> Path:
         # Zernio's own media links (WhatsApp) need the key; platform CDN links must NOT get it.
-        headers = {"Authorization": f"Bearer {self._cr['api_key']}"} if url.startswith(_api_root()) else {}
+        headers = {"Authorization": f"Bearer {self._key()}"} if url.startswith(_api_root()) else {}
         r = await client.get(url, headers=headers, follow_redirects=True)
         r.raise_for_status()
         data = r.content
@@ -712,7 +799,7 @@ class ZernioBot(HangLuot):
         size = MAX_TEXT.get(self.network or "", MAX_TEXT_DEFAULT)
         try:
             for part in chunks(body, size):
-                out = await call_api(client, self._cr["api_key"], "POST",
+                out = await call_api(client, self._key(), "POST",
                                      f"/inbox/conversations/{quote(str(chat), safe='')}/messages",
                                      body={"accountId": self.zernio_account, "message": part})
                 _remember_sent(self.zernio_account, str(chat), str((out.get("data") or {}).get("messageId") or ""),
@@ -745,7 +832,7 @@ class ZernioBot(HangLuot):
             form["message"] = cap
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(90.0)) as c:
-                out = await call_api(c, self._cr["api_key"], "POST",
+                out = await call_api(c, self._key(), "POST",
                                      f"/inbox/conversations/{quote(str(chat), safe='')}/messages",
                                      files={"attachment": (p.name, p.read_bytes())}, data=form)
             _remember_sent(self.zernio_account, str(chat), str((out.get("data") or {}).get("messageId") or ""), cap)
