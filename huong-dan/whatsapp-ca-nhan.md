@@ -13,7 +13,7 @@ Từ đó:
 > Cần nhắn khách số lượng lớn thì dùng WhatsApp Business API chính thức có sẵn trong Javis
 > ([hướng dẫn](https://github.com/blogminhquy/javis-os/blob/main/docs/29-slack-whatsapp.md)).
 
-Cần Javis 0.678.0 trở lên và Node.js 20+ trên máy chạy Javis.
+Cần Javis 0.680.0 trở lên và Node.js 20+ trên máy chạy Javis.
 
 ## Cảnh báo
 

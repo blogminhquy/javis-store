@@ -31,7 +31,7 @@ SERVER = ROOT / "server"
 if not (SERVER / "channels" / "__init__.py").is_file():
     raise SystemExit(f"Javis OS checkout not found at {ROOT} (set JAVIS_OS_DIR)")
 if not (SERVER / "qr_login.py").is_file():
-    print(f"skip: {ROOT} has no QR gate for packs (server/qr_login.py, Javis OS 0.678.0)")
+    print(f"skip: {ROOT} has no QR gate for packs (server/qr_login.py, Javis OS 0.680.0)")
     sys.exit(0)
 sys.path.insert(0, str(SERVER))
 
