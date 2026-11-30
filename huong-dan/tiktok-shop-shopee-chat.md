@@ -27,7 +27,8 @@ sàn, bạn chỉ dán token của page là chạy (xem [hướng dẫn Pancake]
 
 ## TikTok Shop
 
-1. Trên **TikTok Shop Partner Center**, tạo app, xin quyền **Customer Service** và chờ duyệt.
+1. Trên **TikTok Shop Partner Center**, tạo app, xin quyền **Customer Service** và chờ duyệt. Làm
+   từng bước theo [hướng dẫn xin quyền app TikTok Shop](tiktok-shop-xin-quyen-app.md).
 2. Cài gói **TikTok Shop: Chat với người mua** ở Javis Store.
 3. Trong Javis, mở **Chatbot**, tab **Tài khoản bot**, bấm **Thêm tài khoản**, chọn **TikTok Shop**.
 4. Dán **App key**, **App secret** và **Service ID** (trang app trên Partner Center). Bấm **Tải shop**
@@ -40,7 +41,8 @@ sàn, bạn chỉ dán token của page là chạy (xem [hướng dẫn Pancake]
 ## Shopee
 
 1. Trên **Shopee Open Platform**, tạo app, chờ app lên Live, rồi **xin quyền SellerChat** và chờ
-   Shopee mở.
+   Shopee mở. Làm từng bước theo [hướng dẫn xin quyền SellerChat](shopee-xin-quyen-sellerchat.md),
+   và hỏi Account Manager của shop trước khi bắt đầu.
 2. Cài gói **Shopee: Chat với người mua** ở Javis Store.
 3. Trong Javis, mở **Chatbot**, tab **Tài khoản bot**, bấm **Thêm tài khoản**, chọn **Shopee**.
 4. Dán **Live Partner ID** và **Live Partner Key**. Bấm **Tải shop** một lần để Javis lưu app.
@@ -49,7 +51,7 @@ sàn, bạn chỉ dán token của page là chạy (xem [hướng dẫn Pancake]
    đồng ý. Trang báo "Đã cấp quyền".
 7. Quay lại form, bấm **Tải shop**, chọn shop, lưu, rồi tạo bot ở tab **Tạo chatbot**.
 
-App chưa được mở SellerChat thì bước lưu tài khoản báo rõ "Shopee chưa mở quyền SellerChat".
+App chưa được mở SellerChat thì bước lưu tài khoản báo rõ "App chưa được Shopee mở quyền SellerChat".
 
 ## Những điều nên biết trước
 
