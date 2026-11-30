@@ -1,0 +1,326 @@
+"""The Zernio inbox channel of javis.zernio (channels/zernio.py + plugins/zernio-inbox), on a real Javis OS.
+
+    JAVIS_OS_DIR=../javis-os python tests/javis.zernio/test_zernio_channel.py
+
+No network: a fake Zernio API on 127.0.0.1 stands in for zernio.com (JAVIS_ZERNIO_API, loopback only). The pack is
+copied into a temporary state dir and consented like the installer does, then checked through Javis's own routes and
+the transport itself:
+1. The channel loads from the pack, with its logo and its declared form (API key + account select with network).
+2. The plugin lists only accounts with direct messages, X named "x", and never echoes the key on a refusal.
+3. Accounts through POST /channels/accounts: a TikTok account, a WeChat one needs the duplicate acknowledgement
+   (WeChat has a core channel), an edit with an empty key keeps the saved key, an edit cannot repoint.
+4. The poller over the change feed: history is not answered, a new message is answered once and as one message,
+   Javis's own API send is ignored, a person on the shop's side (Zernio inbox or the phone) makes the bot step aside,
+   broadcasts and standby messages are ignored, a chat the feed returns again unchanged is not read again, a burst of
+   20 chats is read over two looks without loss, and a restart neither answers again nor misses the next message.
+5. Replying from the inbox (gui, send_file multipart), a revoked key stops the poller with a clear error.
+"""
+import asyncio
+import json
+import os
+import shutil
+import sys
+import tempfile
+import threading
+import time
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+STORE = Path(__file__).resolve().parents[2]
+PACK = STORE / "packs" / "javis.zernio"
+ROOT = Path(os.environ.get("JAVIS_OS_DIR") or (STORE.parent / "javis-os")).resolve()
+SERVER = ROOT / "server"
+if not (SERVER / "channels" / "__init__.py").is_file():
+    raise SystemExit(f"Javis OS checkout not found at {ROOT} (set JAVIS_OS_DIR)")
+sys.path.insert(0, str(SERVER))
+
+STATE = tempfile.mkdtemp(prefix="javis-zernio-channel-")
+os.environ["JAVIS_STATE_DIR"] = STATE
+
+fails = []
+
+
+def check(name, cond, extra=""):
+    print(("ok   " if cond else "FAIL ") + name + (("  [" + str(extra)[:500] + "]") if extra and not cond else ""))
+    if not cond:
+        fails.append(name)
+
+
+# ---- Fake Zernio ----------------------------------------------------------------------------------------------------
+KEY = "sk_live_SECRETKEY"
+TT, WC = "acc_tiktok_1", "acc_wechat_1"
+ACCOUNTS = [
+    {"_id": TT, "platform": "tiktok", "username": "shopnho", "isActive": True},
+    {"_id": WC, "platform": "wechat", "username": "shopcn", "isActive": True},
+    {"_id": "acc_x_1", "platform": "twitter", "username": "shopx", "isActive": True, "needsReconnection": True},
+    {"_id": "acc_yt_1", "platform": "youtube", "username": "shopyt", "isActive": True},     # no DMs: not offered
+]
+DB = {"convs": {}, "msgs": {}, "n": 0, "sent": [], "calls": []}
+T = [time.time()]
+
+
+def iso(t):
+    return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def add_msg(acc, conv, direction, text="", via=None, name="Mai", standby=False, attachments=None):
+    T[0] = max(T[0] + 0.01, time.time() + 0.01)
+    DB["n"] += 1
+    mid = f"pm{DB['n']}"
+    m = {"id": mid, "conversationId": conv, "accountId": acc, "platform": "tiktok", "message": text,
+         "senderId": "u-" + conv if direction == "incoming" else acc, "senderName": name if direction == "incoming"
+         else "shop", "direction": direction, "createdAt": iso(T[0]), "attachments": attachments or [],
+         "sentVia": via, "metadata": {"standby": True} if standby else {}}
+    DB["msgs"].setdefault(conv, []).append(m)
+    DB["convs"][conv] = {"id": conv, "platform": "tiktok", "accountId": acc, "participantId": "u-" + conv,
+                         "participantName": name, "updatedAt": iso(T[0]), "status": "active"}
+    return mid
+
+
+class Fake(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _json(self, code, obj, headers=None):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _route(self):
+        u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        DB["calls"].append((self.command, u.path, q))
+        if self.headers.get("Authorization") != f"Bearer {KEY}":
+            return self._json(401, {"error": {"code": "unauthorized", "message": "Invalid API key " + KEY[:4]}})
+        p = u.path
+        if p == "/api/v1/accounts":
+            plats = set((q.get("platforms") or "").split(","))
+            return self._json(200, {"accounts": [a for a in ACCOUNTS if a["platform"] in plats]})
+        if p == "/api/v1/inbox/conversations":
+            since = q.get("updatedSince") or ""
+            rows = sorted([c for c in DB["convs"].values() if c["accountId"] == q.get("accountId")
+                           and c["updatedAt"] >= since], key=lambda c: c["updatedAt"])
+            return self._json(200, {"data": rows, "pagination": {"hasMore": False, "nextCursor": None},
+                                    "sync": {"nextUpdatedSince": iso(time.time() - 60)}})
+        parts = p.strip("/").split("/")
+        if parts[:4] == ["api", "v1", "inbox", "conversations"] and len(parts) == 6 and parts[5] == "messages":
+            conv = parts[4]
+            if self.command == "GET":
+                ms = sorted(DB["msgs"].get(conv, []), key=lambda m: m["createdAt"], reverse=True)
+                return self._json(200, {"status": "success", "messages": ms[: int(q.get("limit") or 100)],
+                                        "pagination": {"hasMore": False, "nextCursor": None}})
+            n = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(n)
+            ctype = self.headers.get("Content-Type") or ""
+            if ctype.startswith("application/json"):
+                body = json.loads(raw or b"{}")
+            else:
+                body = {"multipart": True, "has_attachment": b'name="attachment"' in raw,
+                        "message": "Mẫu này ạ" if "Mẫu này ạ".encode() in raw else ""}
+            DB["sent"].append((conv, body))
+            mid = add_msg(body.get("accountId") or TT, conv, "outgoing", body.get("message") or "", via="api")
+            return self._json(200, {"success": True, "data": {"messageId": mid}})
+        return self._json(404, {"error": "not found"})
+
+    do_GET = _route
+    do_POST = _route
+
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{srv.server_address[1]}"
+os.environ["JAVIS_ZERNIO_API"] = BASE + "/api/v1"
+
+import main  # noqa: E402
+import packs  # noqa: E402
+import channels  # noqa: E402
+import channel_accounts  # noqa: E402
+from plugins_host import _digest_thu_muc  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+dest = Path(STATE) / "packs" / "javis.zernio"
+shutil.copytree(PACK, dest)
+packs.LEDGER.write_text(json.dumps({"javis.zernio": {"enabled": True, "code_digest": _digest_thu_muc(dest)}}))
+packs.invalidate()
+channels.reload_registry()
+
+s = channels.spec("zernio")
+check("1. pack channel loaded", s is not None and s.pack == "javis.zernio", channels.ids())
+m = channels.module("zernio")
+ui = {k["id"]: k for k in channels.cho_giao_dien()}.get("zernio") or {}
+check("1. logo survives the SVG filter", "<rect" in (ui.get("logo_svg") or ""), ui.get("logo_svg"))
+tf = ui.get("token_form") or {}
+fields = tf.get("fields") or []
+check("1. declared form: API key + account select", [f["key"] for f in fields] == ["api_key", "account_id"], fields)
+sel = fields[1] if len(fields) > 1 else {}
+check("1. the select loads from the plugin with the key and carries the network",
+      (sel.get("options") or {}).get("url") == "/ext/zernio-inbox/accounts"
+      and sel["options"].get("from") == ["api_key"] and sel["options"].get("network") == "network", sel)
+check("1. the key never goes into a webhook query", not tf.get("webhook_params"), tf.get("webhook_params"))
+check("1. text and file capabilities, no webhook", s.nl("tra_loi_tu_javis") and channels.can_send_file("zernio")
+      and not ui.get("webhook"))
+
+c = TestClient(main.app, base_url="http://127.0.0.1:8080")
+r = c.post("/ext/zernio-inbox/accounts", data={"api_key": KEY})
+j = r.json()
+nets = {a["id"]: a["network"] for a in j.get("accounts") or []}
+check("2. accounts with DMs only, X named x", r.status_code == 200 and nets == {TT: "tiktok", WC: "wechat",
+                                                                                "acc_x_1": "x"}, j)
+names = {a["id"]: a["name"] for a in j.get("accounts") or []}
+check("2. a label says which network, and when Zernio needs a reconnect", names.get(TT) == "@shopnho · TikTok"
+      and "@shopx · X" in names.get("acc_x_1", "") and len(names["acc_x_1"]) > len("@shopx · X"), names)
+r = c.post("/ext/zernio-inbox/accounts", data={"api_key": "sk_wrong_SECRET"})
+check("2. a refused key is a 400 that never echoes the key", r.status_code == 400 and "sk_wrong_SECRET" not in r.text
+      and KEY not in r.text, r.text)
+
+tok = json.dumps({"api_key": KEY, "account_id": TT})
+r = c.post("/channels/accounts", data={"channel": "zernio", "token": tok, "label": "TikTok shop"})
+j = r.json()
+check("3. TikTok account created", r.status_code == 200 and j.get("ok"), r.text)
+acc_id = j.get("id", "")
+meta = (j.get("account") or {}).get("meta") or {}
+check("3. public meta: network, platform, username", meta == {"network": "tiktok", "platform": "tiktok",
+                                                              "username": "shopnho"}, meta)
+r = c.post("/channels/accounts", data={"channel": "zernio", "token": json.dumps({"api_key": KEY, "account_id": WC}),
+                                       "label": "WeChat"})
+check("3. WeChat needs the duplicate acknowledgement (core WeChat channel)",
+      r.status_code == 400 and r.json().get("code") == "network_covered_by_core", r.text)
+r = c.post("/channels/accounts", data={"channel": "zernio", "token": json.dumps({"api_key": KEY, "account_id": WC}),
+                                       "label": "WeChat", "dup_ack": "wechat"})
+check("3. with the acknowledgement it is created", r.status_code == 200 and r.json().get("ok"), r.text)
+r = c.post(f"/channels/accounts/{acc_id}/update", data={"token": json.dumps({"account_id": TT})})
+check("3. an edit with an empty key keeps the saved key", r.status_code == 200
+      and m.split_credentials(channel_accounts.get_token(acc_id))["api_key"] == KEY, r.text)
+r = c.post(f"/channels/accounts/{acc_id}/update", data={"token": json.dumps({"api_key": KEY, "account_id": WC})})
+check("3. an edit cannot repoint the account", r.status_code == 400
+      and r.json().get("code") == "provider_identity_changed", r.text)
+r = c.post("/channels/accounts", data={"channel": "zernio", "token": json.dumps({"api_key": KEY, "account_id":
+                                                                                "acc_yt_1"}), "label": "YT"})
+check("3. an account without DMs is refused", r.status_code == 400, r.text)
+
+
+async def scenario():
+    import httpx
+    answers, events = [], []
+    reply_text = ["Dạ shop còn hàng ạ"]
+
+    async def answer(text, meta, progress):
+        answers.append((text, dict(meta)))
+        return {"text": reply_text[0], "files": []}
+
+    async def event(kind, payload):
+        events.append((kind, dict(payload)))
+
+    def bot():
+        return m.ZernioBot(tok, "", answer, event_fn=event, giau_trang_thai=True, account_id=acc_id,
+                           download_dir=lambda chat: Path(STATE) / "dl")
+
+    async def settle(b):
+        for _ in range(50):
+            live = [t for t in b._current.values() if t and not t.done()]
+            if not live:
+                return
+            await asyncio.gather(*live, return_exceptions=True)
+
+    add_msg(TT, "cv1", "incoming", "tin cũ hôm qua")
+    b = bot()
+    async with httpx.AsyncClient() as cl:
+        n = await b.poll_once(cl)
+        check("4. first look is history: nothing answered", n == 0 and not answers, answers)
+        add_msg(TT, "cv1", "incoming", "Còn size M không shop?")
+        n = await b.poll_once(cl)
+        await settle(b)
+        check("4. a new message is answered once", n == 1 and [a[0] for a in answers] == ["Còn size M không shop?"],
+              answers)
+        mt = answers[0][1] if answers else {}
+        check("4. the turn carries chat, sender and network", mt.get("chat_id") == "cv1" and mt.get("network") ==
+              "tiktok" and mt.get("user_name") == "Mai" and mt.get("user_id") == "u-cv1", mt)
+        check("4. the answer went out as ONE message to the right account",
+              [x[1] for x in DB["sent"]] == [{"accountId": TT, "message": "Dạ shop còn hàng ạ"}], DB["sent"])
+        reads = sum(1 for x in DB["calls"] if x[1].endswith("/cv1/messages") and x[0] == "GET")
+        await b.poll_once(cl)
+        reads2 = sum(1 for x in DB["calls"] if x[1].endswith("/cv1/messages") and x[0] == "GET")
+        check("4. Javis's own send is neither answered nor taken for staff", len(answers) == 1 and not events,
+              (answers, events))
+        await b.poll_once(cl)
+        reads3 = sum(1 for x in DB["calls"] if x[1].endswith("/cv1/messages") and x[0] == "GET")
+        check("4. a chat the trailing feed returns unchanged is not read again", reads3 == reads2,
+              (reads, reads2, reads3))
+        add_msg(TT, "cv1", "outgoing", "Chị chờ em xíu", via="human")
+        await b.poll_once(cl)
+        check("4. a reply typed in the Zernio inbox makes the bot step aside", events and events[-1][0] == "staff_sent"
+              and events[-1][1]["text"] == "Chị chờ em xíu" and events[-1][1]["account_id"] == acc_id, events)
+        add_msg(TT, "cv1", "outgoing", "gửi từ điện thoại", via=None)
+        await b.poll_once(cl)
+        check("4. a reply sent from the shop's phone counts as staff too", events[-1][1]["text"] == "gửi từ điện thoại",
+              events[-1:])
+        k = len(events)
+        add_msg(TT, "cv1", "outgoing", "Flash sale 12.12!", via="broadcast")
+        add_msg(TT, "cv1", "incoming", "standby msg", standby=True)
+        await b.poll_once(cl)
+        await settle(b)
+        check("4. broadcasts and standby messages are ignored", len(events) == k and len(answers) == 1,
+              (events[k:], answers[1:]))
+        for i in range(20):
+            add_msg(TT, f"burst{i}", "incoming", f"hỏi {i}", name=f"Khách {i}")
+        n1 = await b.poll_once(cl)
+        await settle(b)
+        n2 = await b.poll_once(cl)
+        await settle(b)
+        got = sorted(a[0] for a in answers if a[0].startswith("hỏi "))
+        check("4. a burst of 20 chats is read over two looks, each answered once", n1 == 15 and n2 == 5
+              and got == sorted(f"hỏi {i}" for i in range(20)), (n1, n2, len(got)))
+        b.stop()
+        b2 = bot()
+        n = await b2.poll_once(cl)
+        await settle(b2)
+        check("4. a restart answers nothing again", n == 0, n)
+        add_msg(TT, "cv1", "incoming", "Ship mấy ngày?")
+        n = await b2.poll_once(cl)
+        await settle(b2)
+        check("4. ...and does not miss the next message", n == 1 and answers[-1][0] == "Ship mấy ngày?", answers[-1:])
+        reply_text[0] = "x " * 900           # 1800 characters: TikTok caps a message at 1000 here
+        add_msg(TT, "cv1", "incoming", "dài")
+        before = len(DB["sent"])
+        await b2.poll_once(cl)
+        await settle(b2)
+        check("4. a long answer on TikTok is split under its cap", len(DB["sent"]) - before == 2
+              and all(len(x[1]["message"]) <= 1000 for x in DB["sent"][before:]), len(DB["sent"]) - before)
+        b2.stop()
+
+    tk = {"id": acc_id, "token": tok, "meta": {"network": "tiktok"}}
+    ok, err = await m.gui(tk, "cv1", "**Dạ** chị cho em xin mã đơn")
+    check("5. gui sends plain text from the inbox", ok and DB["sent"][-1][1] == {
+        "accountId": TT, "message": "Dạ chị cho em xin mã đơn"}, (ok, err, DB["sent"][-1:]))
+    img = Path(STATE) / "sp.png"
+    img.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 32)
+    ok, err = await m.send_file(tk, "cv1", str(img), "Mẫu này ạ")
+    check("5. send_file posts the file as multipart `attachment` with the caption", ok and DB["sent"][-1][1] == {
+        "multipart": True, "has_attachment": True, "message": "Mẫu này ạ"}, (ok, err, DB["sent"][-1:]))
+    bad = m.ZernioBot(json.dumps({"api_key": "sk_revoked_SECRET", "account_id": TT}), "", answer,
+                      giau_trang_thai=True, account_id=acc_id)
+    bad.start()
+    for _ in range(40):
+        await asyncio.sleep(0.05)
+        if bad.status == "error":
+            break
+    check("5. a revoked key puts the bot in error, key not shown", bad.status == "error" and bad.last_error
+          and "sk_revoked_SECRET" not in bad.last_error, (bad.status, bad.last_error))
+    bad.stop()
+
+
+asyncio.run(scenario())
+check("5. bearer tokens are redacted", "SECRET" not in m._redact("Authorization: Bearer sk_SECRET_x"))
+ok, why = m.clean_settings({"poll_seconds": 5})
+check("5. poll interval below Zernio's budget is refused", ok is None and why, (ok, why))
+srv.shutdown()
+print()
+print("FAILED: " + ", ".join(fails) if fails else "all ok")
+raise SystemExit(1 if fails else 0)

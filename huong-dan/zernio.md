@@ -66,6 +66,34 @@ ngay. Javis để mặc định Chỉ đọc; hãy nâng quyền khi bạn đã 
 - "Bài nào tuần trước được xem nhiều nhất? So với tuần trước nữa."
 - "Có bình luận nào chưa trả lời không? Gợi ý câu trả lời giúp mình."
 
+## Cho bot trả lời tin nhắn TikTok, WeChat, LINE... (từ gói 1.1.0)
+
+Gói Zernio còn mang một **kênh Hộp thư**: tin nhắn của các tài khoản đã nối trong Zernio vào thẳng
+Hộp thư của Javis, bot Javis trả lời khách, bạn trả lời tay ngay trong Hộp thư khi cần. Hợp nhất
+với những mạng Javis chưa có kênh riêng: **TikTok, LINE, X, Bluesky, Reddit, iMessage, SMS**.
+
+Javis tự hỏi Zernio vài giây một lần, nên **không cần tên miền, không cần webhook**. Cần Javis
+0.666.0 trở lên.
+
+1. Trong Javis, mở trang **Chatbot**, tab **Tài khoản bot**, bấm **Thêm tài khoản**, chọn **Zernio**.
+2. Dán API key (cùng key ở Bước 2 cũng được), bấm **Tải tài khoản**, chọn tài khoản cần nối.
+3. Lưu, rồi tạo bot (hoặc gắn vào bot có sẵn) ở tab **Tạo chatbot**.
+
+**Những điều nên biết trước:**
+
+- **TikTok:** phải là **tài khoản Business** (TikTok cá nhân không mở tin nhắn qua API; chuyển
+  sang Business trong app TikTok là miễn phí). Chỉ trả lời được người **nhắn trước**, tối đa **10
+  tin trong 48 giờ** kể từ tin cuối của khách, nên bot gửi mỗi câu trả lời thành một tin.
+- **WeChat:** Zernio chỉ nối **WeChat Official Account đã xác minh**, không nối WeChat cá nhân.
+  Javis cũng có sẵn kênh WeChat riêng; nối cả hai thì form sẽ cảnh báo để khách không bị trả lời
+  hai lần.
+- **Facebook, Instagram, Telegram, WhatsApp, Slack** đã có kênh riêng trong Javis, nên form cũng
+  cảnh báo trước khi nối lại qua Zernio.
+- **Gửi tin cần workspace Zernio bật thanh toán.** Mỗi tháng 10.000 tin gửi đi được miễn phí, sau
+  đó 1 USD cho 10.000 tin. Đọc tin thì không tính phí.
+- Workspace miễn phí của Zernio được gọi API 60 lần mỗi phút, nên Javis mặc định hỏi 15 giây một
+  lần. Muốn nhanh hơn hay chậm hơn thì chỉnh trong cài đặt của tài khoản kênh.
+
 ## Câu hỏi thường gặp
 
 **Có nhiều trang cùng một mạng (vd 3 fanpage) thì sao?**

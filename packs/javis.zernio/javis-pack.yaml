@@ -1,12 +1,21 @@
+# Gói Zernio.
+#
+# 1.1.0 (chủ kho, 30/11/2026): thêm KÊNH Zernio vào Hộp thư của Javis, đúng hướng đã chốt ở blogminhquy/javis-os#1633
+# (gói Store khai `provides.channels`, lõi không có dòng nào riêng cho Zernio). Mỗi tài khoản đã nối trong Zernio
+# (TikTok, WeChat, LINE, X...) thành một tài khoản kênh: tin khách vào Hộp thư, bot Javis trả lời, chủ trả lời tay từ
+# Hộp thư. Kênh tự hỏi Zernio vài giây một lần qua change feed của Zernio, nên không cần webhook hay tên miền công
+# khai. Plugin `zernio-inbox` chỉ có một đường cho nút Tải tài khoản trên form. Connector MCP đăng bài giữ nguyên.
 format: javis-pack
 spec: 1
 id: javis.zernio
-version: 1.0.0
-name: {vi: "Zernio: Đăng bài đa kênh", en: "Zernio: Multi-channel posting"}
-description: {vi: "Một câu lệnh, đăng khắp mạng xã hội: Javis soạn, lên lịch và đăng cùng lúc lên Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest và nhiều kênh khác qua MCP chính chủ của Zernio. Xem số liệu, giờ đăng tốt nhất, trả lời bình luận. Đăng ký miễn phí qua link của Javis, dán API key là xong.", en: "One command, every network: Javis writes, schedules and publishes to Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest and more through Zernio's official MCP. See analytics and best times to post, reply to comments. Sign up free through Javis's link and paste an API key."}
+version: 1.1.0
+name: {vi: "Zernio: Đăng bài và nhắn tin đa kênh", en: "Zernio: Multi-channel posting and messaging"}
+description: {vi: "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách. Dán API key là xong, không cần tên miền. Kênh tin nhắn cần Javis 0.666.0 trở lên.", en: "Post across social networks through Zernio's official MCP (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers. Paste an API key, no domain needed. The messaging channel needs Javis 0.666.0 or newer."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/zernio.md"
-compat: {app: ">=0.55.27"}
+compat: {app: ">=0.666.0"}
 provides:
   connectors: [connectors/zernio.json]
+  channels: [channels/zernio.py]
+  plugins: [plugins/zernio-inbox]

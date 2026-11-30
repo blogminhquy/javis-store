@@ -1,7 +1,7 @@
 {
   "format": "javis-pack-index",
   "format_version": 1,
-  "updated": "2026-11-26",
+  "updated": "2026-11-30",
   "store": {
     "name": "Kho cài đặt Javis",
     "url": "https://github.com/blogminhquy/javis-store"
@@ -145,12 +145,14 @@
       "id": "javis.pancake-chat",
       "kind": "connector",
       "name": {
-        "vi": "Pancake hội thoại"
+        "vi": "Pancake hội thoại",
+        "en": "Pancake chat"
       },
       "description": {
-        "vi": "Hộp thư fanpage trên Pancake (pages.fm): đọc hội thoại, tin nhắn, bình luận, khách hàng, thẻ và thống kê nhân viên; gắn thẻ, phân công, ghi chú khách, trả lời khách bằng chữ hoặc ảnh. Mỗi page một kết nối, dán Page ID và Page Access Token là xong."
+        "vi": "Đưa hộp thư Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, không cần tên miền. Kèm một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong.",
+        "en": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... inboxes of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed. Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token."
       },
-      "version": "1.1.1",
+      "version": "1.2.0",
       "author": {
         "name": "Javis"
       },
@@ -160,18 +162,24 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-11-13",
-      "homepage": "https://github.com/blogminhquy/javis-store/tree/main/packs/javis.pancake-chat",
+      "updated": "2026-11-30",
+      "homepage": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/pancake-inbox.md",
       "icon": "packs/javis.pancake-chat/assets/pancake-chat.png",
       "provides": {
         "connectors": [
           "pancake-chat"
+        ],
+        "channels": [
+          "pancake"
+        ],
+        "plugins": [
+          "pancake-inbox"
         ]
       },
       "download": {
-        "url": "dist/javis-pancake-chat-1.1.1.zip",
-        "sha256": "38b03d805a01a6a4d39be0468877a3cd0a6fc2a684802b711c2ee85970ee036f",
-        "size": 27335
+        "url": "dist/javis-pancake-chat-1.2.0.zip",
+        "sha256": "4885ea05fdcc2214eacebbe62af4a3cf51a28ba54932586c44dc53275302ba0e",
+        "size": 42319
       }
     },
     {
@@ -1186,14 +1194,14 @@
       "id": "javis.zernio",
       "kind": "connector",
       "name": {
-        "vi": "Zernio: Đăng bài đa kênh",
-        "en": "Zernio: Multi-channel posting"
+        "vi": "Zernio: Đăng bài và nhắn tin đa kênh",
+        "en": "Zernio: Multi-channel posting and messaging"
       },
       "description": {
-        "vi": "Một câu lệnh, đăng khắp mạng xã hội: Javis soạn, lên lịch và đăng cùng lúc lên Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest và nhiều kênh khác qua MCP chính chủ của Zernio. Xem số liệu, giờ đăng tốt nhất, trả lời bình luận. Đăng ký miễn phí qua link của Javis, dán API key là xong.",
-        "en": "One command, every network: Javis writes, schedules and publishes to Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest and more through Zernio's official MCP. See analytics and best times to post, reply to comments. Sign up free through Javis's link and paste an API key."
+        "vi": "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio, và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách, không cần tên miền. Xem số liệu, giờ đăng tốt nhất, trả lời bình luận. Đăng ký miễn phí qua link của Javis, dán API key là xong.",
+        "en": "Post across social networks through Zernio's official MCP, and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers, no domain needed. See analytics and best times to post, reply to comments. Sign up free through Javis's link and paste an API key."
       },
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": {
         "name": "Javis"
       },
@@ -1201,20 +1209,26 @@
       "category_label": {
         "vi": "Mạng xã hội"
       },
-      "tier": "data",
+      "tier": "code",
       "verified": true,
-      "updated": "2026-10-29",
+      "updated": "2026-11-30",
       "homepage": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/zernio.md",
       "icon": "packs/javis.zernio/assets/zernio.png",
       "provides": {
         "connectors": [
           "zernio"
+        ],
+        "channels": [
+          "zernio"
+        ],
+        "plugins": [
+          "zernio-inbox"
         ]
       },
       "download": {
-        "url": "dist/javis-zernio-1.0.0.zip",
-        "sha256": "6d0cf4c4041f11666afd6dbe9b118c43bd88684fd308c22d6f162a321a936db4",
-        "size": 11317
+        "url": "dist/javis-zernio-1.1.0.zip",
+        "sha256": "29d271694064b135354497dec0e966a3b863e7647499cf6883829ea9e591947a",
+        "size": 25824
       }
     },
     {
