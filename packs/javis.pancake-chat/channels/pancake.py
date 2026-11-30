@@ -573,15 +573,21 @@ class PancakeBot(HangLuot):
         answered: Javis's own replies, a staff member's (the bot steps aside), and the page's automatic messages."""
         f = m.get("from") if isinstance(m.get("from"), dict) else {}
         mid = str(m.get("id") or "")
-        if _was_sent_by_javis(self.page_id, chat, mid, message_words(m)):
+        if mid and mid in _SENT_IDS:
             return "javis"
-        if f.get("ai_generated") or f.get("is_automated"):
+        staff = bool(f.get("admin_id") or f.get("uid") or f.get("admin_name"))
+        automatic = bool(f.get("ai_generated") or f.get("is_automated"))
+        if not (staff or automatic or str(f.get("id") or "") == self.page_id):
+            # The customer. Checked BEFORE the text match below: a customer who answers "Dạ" right after the bot said
+            # "Dạ" must still be heard.
+            return "customer"
+        if _was_sent_by_javis(self.page_id, chat, "", message_words(m)):
+            return "javis"
+        if automatic:
             return "automatic"
-        if f.get("admin_id") or f.get("uid") or f.get("admin_name"):
+        if staff:
             return "staff"
-        if str(f.get("id") or "") == self.page_id:
-            return "automatic"       # the page itself with no staff behind it: an auto-reply or another app
-        return "customer"
+        return "automatic"       # the page itself with no staff behind it: an auto-reply or another app
 
     async def _message_text(self, client, m: dict, chat: str) -> str:
         parts = []

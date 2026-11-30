@@ -253,6 +253,12 @@ async def scenario():
         reads3 = sum(1 for x in DB["calls"] if x[1].endswith("/cv1/messages") and x[0] == "GET")
         check("4. a chat the trailing feed returns unchanged is not read again", reads3 == reads2,
               (reads, reads2, reads3))
+        add_msg(TT, "cv1", "incoming", "Dạ shop còn hàng ạ")
+        await b.poll_once(cl)
+        await settle(b)
+        check("4. a customer who repeats the bot's words is still heard", len(answers) == 2
+              and answers[-1][0] == "Dạ shop còn hàng ạ", answers[-1:])
+        answers.pop()
         add_msg(TT, "cv1", "outgoing", "Chị chờ em xíu", via="human")
         await b.poll_once(cl)
         check("4. a reply typed in the Zernio inbox makes the bot step aside", events and events[-1][0] == "staff_sent"

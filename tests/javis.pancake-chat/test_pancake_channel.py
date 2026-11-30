@@ -263,6 +263,12 @@ async def scenario():
         n = await b.poll_once(cl)
         check("5. Javis's own reply is not answered nor taken for staff", n == 0 and len(answers) == 1 and not events,
               (answers, events))
+        add_msg(SHOP, "c1", {"id": "cus-1", "name": "Chị Hoa"}, "Dạ em chào chị, shop còn hàng ạ")
+        await b.poll_once(cl)
+        await settle(b)
+        check("5. a customer who repeats the bot's words is still heard", len(answers) == 2
+              and answers[-1][0] == "Dạ em chào chị, shop còn hàng ạ", answers[-1:])
+        answers.pop()
         add_msg(SHOP, "c1", {"id": SHOP, "admin_id": "a1", "admin_name": "Lan"}, "Chị chờ em check kho nhé")
         await b.poll_once(cl)
         check("5. a staff reply goes to the inbox as staff, not answered", len(answers) == 1 and events
