@@ -10,11 +10,11 @@ spec: 1
 id: javis.zernio
 version: 1.1.0
 name: {vi: "Zernio: Đăng bài và nhắn tin đa kênh", en: "Zernio: Multi-channel posting and messaging"}
-description: {vi: "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách. Dán API key là xong, không cần tên miền. Kênh tin nhắn cần Javis 0.666.0 trở lên.", en: "Post across social networks through Zernio's official MCP (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers. Paste an API key, no domain needed. The messaging channel needs Javis 0.666.0 or newer."}
+description: {vi: "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách. Dán API key là xong, không cần tên miền. Kênh tin nhắn cần Javis 0.675.1 trở lên.", en: "Post across social networks through Zernio's official MCP (Facebook, Instagram, TikTok, YouTube, LinkedIn, X, Threads, Pinterest...), and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers. Paste an API key, no domain needed. The messaging channel needs Javis 0.675.1 or newer."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/zernio.md"
-compat: {app: ">=0.666.0"}
+compat: {app: ">=0.675.1"}
 provides:
   connectors: [connectors/zernio.json]
   channels: [channels/zernio.py]

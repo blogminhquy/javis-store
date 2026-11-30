@@ -178,7 +178,7 @@
       },
       "download": {
         "url": "dist/javis-pancake-chat-1.2.0.zip",
-        "sha256": "ab3bfc0169e50c8bf92f9efc729da187949f635348448208c348056b36cc98aa",
+        "sha256": "029754e430849c41660494d11036fa6cedae936cf80d1e7d32fa52df0fd43d01",
         "size": 42422
       }
     },
@@ -1227,7 +1227,7 @@
       },
       "download": {
         "url": "dist/javis-zernio-1.1.0.zip",
-        "sha256": "29d271694064b135354497dec0e966a3b863e7647499cf6883829ea9e591947a",
+        "sha256": "49eae94fb8e177b9069311347e2c9fbe696d4dec85f647cd64594d5da06983b1",
         "size": 25824
       }
     },

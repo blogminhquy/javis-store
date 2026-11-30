@@ -73,7 +73,7 @@ Hộp thư của Javis, bot Javis trả lời khách, bạn trả lời tay ngay
 với những mạng Javis chưa có kênh riêng: **TikTok, LINE, X, Bluesky, Reddit, iMessage, SMS**.
 
 Javis tự hỏi Zernio vài giây một lần, nên **không cần tên miền, không cần webhook**. Cần Javis
-0.666.0 trở lên.
+0.675.1 trở lên.
 
 1. Trong Javis, mở trang **Chatbot**, tab **Tài khoản bot**, bấm **Thêm tài khoản**, chọn **Zernio**.
 2. Dán API key (cùng key ở Bước 2 cũng được), bấm **Tải tài khoản**, chọn tài khoản cần nối.

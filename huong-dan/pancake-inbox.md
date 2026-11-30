@@ -6,7 +6,7 @@ trên Pancake vào thẳng **Hộp thư của Javis**: bot Javis trả lời kh�
 Javis khi cần, nhân viên vẫn chat trên Pancake như cũ.
 
 Javis tự hỏi Pancake vài giây một lần, nên **không cần tên miền** và **không tốn thêm suất webhook**
-trong gói Pancake. Cần Javis 0.666.0 trở lên.
+trong gói Pancake. Cần Javis 0.675.1 trở lên.
 
 ## Nối được những gì
 

@@ -11,11 +11,11 @@ spec: 1
 id: javis.pancake-chat
 version: 1.2.0
 name: {vi: "Pancake hội thoại", en: "Pancake chat"}
-description: {vi: "Đưa hộp thư Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, và một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong. Cần Javis 0.666.0 trở lên.", en: "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... inboxes of Pancake (pages.fm) into the Javis inbox so a bot answers customers, plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token. Needs Javis 0.666.0 or newer."}
+description: {vi: "Đưa hộp thư Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, và một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong. Cần Javis 0.675.1 trở lên.", en: "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... inboxes of Pancake (pages.fm) into the Javis inbox so a bot answers customers, plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token. Needs Javis 0.675.1 or newer."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/pancake-inbox.md"
-compat: {app: ">=0.666.0"}
+compat: {app: ">=0.675.1"}
 provides:
   connectors: [connectors/pancake-chat.json]
   channels: [channels/pancake.py]
