@@ -1305,8 +1305,8 @@
       },
       "download": {
         "url": "dist/javis-zernio-1.2.0.zip",
-        "sha256": "c77e86acaf0077acb31cf660be76259359ddfac78a6e49ae64ce158575c64536",
-        "size": 30394
+        "sha256": "1d2146be37dc0915f48acdcd4361d349ef08377d713c3ab25d9ee1bdffda783a",
+        "size": 30393
       }
     },
     {
@@ -2831,8 +2831,8 @@
       },
       "download": {
         "url": "dist/javis-whatsapp-1.0.2.zip",
-        "sha256": "808dab73e8e35c275ec102d9a08dc987d1acf1c5ad8180f61582563c5cb5ec7d",
-        "size": 31606
+        "sha256": "dc2619786a55a28c5e1dd3b17efa71078281a59652d7452d07504e49d01019b9",
+        "size": 31607
       }
     },
     {
