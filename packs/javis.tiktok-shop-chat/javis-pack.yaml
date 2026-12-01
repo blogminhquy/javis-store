@@ -1,0 +1,20 @@
+# Gói TikTok Shop: chat với người mua.
+#
+# 1.0.0 (chủ kho, 30/11/2026): KÊNH TikTok Shop trong Hộp thư của Javis, nối thẳng API Partner của TikTok Shop (mô-đun
+# chăm sóc khách), không qua bên thứ ba. Cần một app trên TikTok Shop Partner Center đã được TikTok Shop duyệt quyền
+# Customer Service, và chủ shop cấp quyền cho app một lần. Token được mã hoá bằng khoá của Javis và tự làm mới. Kênh tự
+# hỏi TikTok Shop vài giây một lần, nên không cần đăng ký webhook; chỉ bước cấp quyền cần Javis mở được bằng địa chỉ
+# https (TikTok Shop chuyển chủ shop về địa chỉ đó). Plugin `tiktok-shop-inbox` lo bước cấp quyền.
+format: javis-pack
+spec: 1
+id: javis.tiktok-shop-chat
+version: 1.0.0
+name: {vi: "TikTok Shop: Chat với người mua", en: "TikTok Shop: Buyer chat"}
+description: {vi: "Đưa chat của người mua TikTok Shop vào Hộp thư của Javis để bot trả lời và bạn trả lời tay, nối thẳng API của TikTok Shop. Cần app trên TikTok Shop Partner Center được duyệt quyền Customer Service và Javis có địa chỉ https. Cần Javis 0.675.1 trở lên.", en: "Brings TikTok Shop buyers' chats into the Javis inbox so a bot answers and you reply by hand, straight through TikTok Shop's API. Needs a TikTok Shop Partner Center app approved for Customer Service and Javis on an https address. Needs Javis 0.675.1 or newer."}
+author: {name: Javis}
+license: MIT
+homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/tiktok-shop-shopee-chat.md"
+compat: {app: ">=0.675.1"}
+provides:
+  channels: [channels/tiktok_shop.py]
+  plugins: [plugins/tiktok-shop-inbox]
