@@ -18,12 +18,12 @@
 format: javis-pack
 spec: 1
 id: javis.whatsapp
-version: 1.0.2
+version: 1.0.3
 name: {vi: "WhatsApp cá nhân", en: "WhatsApp personal"}
 description: {vi: "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Needs Javis 0.681.0 or newer and Node.js 20+."}
 author: {name: Javis}
 license: MIT
-homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/whatsapp-ca-nhan.md"
+homepage: "https://git.javisos.com/javis-store/blob/huong-dan/whatsapp-ca-nhan.md"
 # The QR sign-in for packs (auth.login) arrives in Javis OS 0.681.0. An older Javis refuses the connector with a
 # readable reason instead of half-working.
 compat: {app: ">=0.681.0"}

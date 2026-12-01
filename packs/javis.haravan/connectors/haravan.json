@@ -9,7 +9,7 @@
   "command": "npx",
   "args": [
     "-y",
-    "--package=https://raw.githubusercontent.com/blogminhquy/javis-store/main/mcp/haravan-mcp-0.1.0-c915ce0.tgz",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/haravan-mcp-0.1.0-c915ce0.tgz",
     "haravan-mcp",
     "mcp",
     "--tools",

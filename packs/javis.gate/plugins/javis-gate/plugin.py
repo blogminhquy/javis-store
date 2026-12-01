@@ -94,7 +94,7 @@ GHI_LAN_DUNG_S = 600                # "dùng lần cuối" của khoá ghi xuố
 
 _KHOA = threading.Lock()
 
-HUONG_DAN = ("https://github.com/blogminhquy/javis-store/blob/main/packs/"
+HUONG_DAN = ("https://git.javisos.com/javis-store/blob/packs/"
              "javis.gate/docs/HUONG-DAN.md")
 
 

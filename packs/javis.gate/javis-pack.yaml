@@ -15,7 +15,7 @@ format: javis-pack
 spec: 1
 
 id: javis.gate
-version: 2.2.3
+version: 2.2.4
 replaces:
   - javis.javis-trong-chatgpt
 
@@ -29,7 +29,7 @@ description:
 author:
   name: Javis
 license: MIT
-homepage: https://github.com/blogminhquy/javis-store/tree/main/packs/javis.gate
+homepage: https://git.javisos.com/javis-store/tree/packs/javis.gate
 
 # 0.440.0 mở bốn tool chat cho cửa Gate (`mcp_hub.tra_loi_jsonrpc(gate=...)`) và cơ chế đổi mã gói
 # (`replaces`). Bản cũ hơn thì gói bị tắt kèm lý do đọc được.

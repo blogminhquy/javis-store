@@ -18,7 +18,7 @@
       }
     ],
     "guide": "Làm 1 lần, khoảng 2 phút:\n1. Chưa có tài khoản thì đăng ký Zernio qua link của Javis: https://zernio.link/JavisOS (có gói miễn phí). Trong Zernio, kết nối các trang mạng xã hội bạn muốn đăng (Facebook, Instagram, TikTok...).\n2. Vào zernio.com/dashboard/api-keys, tạo một API key mới rồi copy key dạng sk_...\n3. Dán key vào đây, bấm Kết nối.\n\nXong là nhờ Javis ngay trong chat, vd 'đăng bài này lên Facebook và Instagram lúc 8 giờ tối mai'. Muốn Javis đăng thật thì nâng kết nối này lên Toàn quyền; mức Chỉ đọc chỉ xem tài khoản, bài và số liệu.",
-    "guide_url": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/zernio.md",
+    "guide_url": "https://git.javisos.com/javis-store/blob/huong-dan/zernio.md",
     "steps": [
       {
         "text": "Chưa có tài khoản Zernio? Đăng ký miễn phí qua link của Javis, rồi kết nối các trang mạng xã hội bạn muốn đăng ngay trong Zernio.",
@@ -32,7 +32,7 @@
       },
       {
         "text": "Dán key vào ô bên dưới rồi bấm Kết nối. Muốn Javis đăng bài thật thì nâng kết nối lên Toàn quyền.",
-        "link": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/zernio.md",
+        "link": "https://git.javisos.com/javis-store/blob/huong-dan/zernio.md",
         "link_label": "Xem hướng dẫn đầy đủ"
       }
     ]

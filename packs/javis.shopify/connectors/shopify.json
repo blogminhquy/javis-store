@@ -21,7 +21,7 @@
         "label": "URL hồ sơ agent UCP (nâng cao - không rõ thì để nguyên)",
         "placeholder": "Ví dụ: https://trang-cua-ban.com/ucp-agent-profile.json",
         "optional": true,
-        "default": "https://raw.githubusercontent.com/blogminhquy/javis-os/main/system/ucp-agent-profile.json"
+        "default": "https://git.javisos.com/javis-os/raw/system/ucp-agent-profile.json"
       }
     ],
     "guide": "Chỉ cần địa chỉ cửa hàng, KHÔNG cần API key và không cần bạn là chủ shop - endpoint này công khai.\n\n1. Lấy địa chỉ cửa hàng: tên miền riêng (vd shop-cua-ban.com) hoặc dạng ...myshopify.com đều được.\n2. Dán vào ô dưới rồi bấm Kết nối. Gõ kiểu nào cũng được (thiếu https://, thừa gạch chéo, dán nguyên URL đang mở) - Javis tự cắt về đúng tên miền.\n\nÔ thứ hai đã điền sẵn, cứ để nguyên. Đó là hồ sơ khai báo Javis biết làm gì, phía Shopify tải về để thoả thuận năng lực; mỗi lời gọi Javis tự đính kèm, bạn không phải làm gì.\n\nLƯU Ý: cửa hàng phải bật kênh bán cho agent (Shopify bật sẵn cho phần lớn shop). Shop nào tắt thì Test sẽ báo không kết nối được - đó là thiết lập bên Shopify, không phải lỗi Javis.",
