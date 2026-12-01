@@ -11,7 +11,7 @@ Từ đó:
 > **Đây là đường KHÔNG chính thức.** Gói chạy trên [Baileys](https://github.com/WhiskeySockets/Baileys), thư viện của
 > cộng đồng giả làm WhatsApp Web. WhatsApp có thể khoá số bạn dùng với nó. Đọc hết mục **Cảnh báo** trước khi cài.
 > Cần nhắn khách số lượng lớn thì dùng WhatsApp Business API chính thức có sẵn trong Javis
-> ([hướng dẫn](https://github.com/blogminhquy/javis-os/blob/main/docs/29-slack-whatsapp.md)).
+> ([hướng dẫn](https://git.javisos.com/javis-os/blob/docs/29-slack-whatsapp.md)).
 
 Cần Javis 0.681.0 trở lên và Node.js 20+ trên máy chạy Javis.
 
@@ -126,6 +126,6 @@ Làm cả hai bước. Chỉ xoá trong Javis thì thiết bị vẫn còn trên
 ## Về mã nguồn
 
 CLI `javis-whatsapp` do Kho tự viết, mã ở
-[`mcp-nguon/javis-whatsapp`](https://github.com/blogminhquy/javis-store/tree/main/mcp-nguon/javis-whatsapp). Chỉ nói
+[`mcp-nguon/javis-whatsapp`](https://git.javisos.com/javis-store/tree/mcp-nguon/javis-whatsapp). Chỉ nói
 chuyện với WhatsApp. Thư viện duy nhất là `@whiskeysockets/baileys` ghim đúng một bản; `npm-shrinkwrap.json` ghim cả cây
 thư viện con kèm dấu vân tay, nên máy nào cài cũng đúng bộ mã đã được đọc.

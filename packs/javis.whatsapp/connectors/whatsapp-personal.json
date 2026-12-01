@@ -10,7 +10,7 @@
   "args": [
     "-y",
     "--prefer-offline",
-    "--package=https://raw.githubusercontent.com/blogminhquy/javis-store/main/mcp/javis-whatsapp-1.0.0.tgz",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.0.tgz",
     "javis-whatsapp",
     "mcp"
   ],
@@ -25,7 +25,7 @@
       "args": [
         "-y",
         "--prefer-offline",
-        "--package=https://raw.githubusercontent.com/blogminhquy/javis-store/main/mcp/javis-whatsapp-1.0.0.tgz",
+        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.0.tgz",
         "javis-whatsapp",
         "login",
         "--json"
@@ -34,7 +34,7 @@
     },
     "fields": [],
     "guide": "Cần Node.js 20+. Bấm Hiện mã QR, rồi trên điện thoại mở WhatsApp, vào Thiết bị được liên kết, chọn Liên kết thiết bị và quét mã. Lần đầu Javis tải thư viện, mất khoảng một phút.",
-    "guide_url": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/whatsapp-ca-nhan.md",
+    "guide_url": "https://git.javisos.com/javis-store/blob/huong-dan/whatsapp-ca-nhan.md",
     "warnings": [
       "Không chính thức. Kết nối này chạy trên Baileys, thư viện của cộng đồng giả làm WhatsApp Web. WhatsApp và Meta không làm, không duyệt và không cho phép nó; điều khoản của WhatsApp cấm ứng dụng không chính thức và nhắn tin tự động.",
       "Số có thể bị khoá tạm hoặc khoá hẳn, không báo trước, kháng nghị thường không được. Dùng một số phụ, đừng dùng số chính hay số đang bán hàng.",
