@@ -17,11 +17,13 @@ truyền `session_id`) lấy tên phiên, rồi `set_session_title` đổi thàn
   cũ), dán `sha256` vào `index.json`, chạy `python tools/kiem-tra.py`.
 - Gói có mã thì chạy test của nó trên bản Javis OS: `JAVIS_OS_DIR=../javis-os python tests/<id>/test_*.py`.
 - Không dùng ký tự gạch ngang dài (em dash) trong mọi tệp.
+- **Không trích lời chủ kho** (chủ kho chốt 30/11/2026) trong mã, tài liệu, commit, PR, bình luận: viết luật bằng lời
+  trung tính của mình, kèm ngày nếu cần. Chi tiết ở `docs/quy-uoc-dev.md` của Javis OS, mục "Không trích lời chủ repo".
 
 ## Thiết kế trang của gói
 
-Chủ kho 15/11/2026: "lưu lại phong cách thiết kế, lần sau làm theo cho anh đỡ phải nhắc". Phong cách đầy đủ, gom từ mọi
-lần chủ đã sửa giao diện, ở `docs/dev/design-style.md` của repo Javis OS
+Chủ kho chốt 15/11/2026: các luật thiết kế đã chốt nằm chung một file để phiên sau làm theo. Phong cách đầy đủ ở
+`docs/dev/design-style.md` của repo Javis OS
 (https://github.com/blogminhquy/javis-os/blob/main/docs/dev/design-style.md). Đọc nó trước khi vẽ trang HTML cho một
 gói, và chạy mục 0 "Kiểm trước khi gửi" trước khi báo xong. Mấy điểm chính:
 

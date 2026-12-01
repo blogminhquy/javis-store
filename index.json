@@ -2795,6 +2795,47 @@
       }
     },
     {
+      "id": "javis.whatsapp",
+      "kind": "connector",
+      "name": {
+        "vi": "WhatsApp cá nhân",
+        "en": "WhatsApp personal"
+      },
+      "description": {
+        "vi": "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Đọc cảnh báo trước khi cài.",
+        "en": "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Read the warnings before installing."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "nhan-tin",
+      "category_label": {
+        "vi": "Nhắn tin"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-11-30",
+      "homepage": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/whatsapp-ca-nhan.md",
+      "icon": "packs/javis.whatsapp/assets/whatsapp.png",
+      "provides": {
+        "connectors": [
+          "whatsapp-personal"
+        ],
+        "channels": [
+          "whatsapp_personal"
+        ],
+        "plugins": [
+          "whatsapp-inbox"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-whatsapp-1.0.0.zip",
+        "sha256": "015a7402aed6bb7b28195dbfe1cdf38da721ef7c7086b8fcf36d3ac920bdec44",
+        "size": 31422
+      }
+    },
+    {
       "id": "javis.ecc-marketing",
       "kind": "skill",
       "name": {

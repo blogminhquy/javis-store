@@ -1,0 +1,131 @@
+# WhatsApp cá nhân: quét QR như Zalo
+
+Gói **WhatsApp cá nhân** (`javis.whatsapp`) đưa số WhatsApp của chính bạn vào Javis, như Zalo cá nhân: quét mã QR
+bằng WhatsApp trên điện thoại, máy chạy Javis thành một **thiết bị liên kết** (giống mở WhatsApp Web trên máy tính).
+Từ đó:
+
+- **Chăm sóc khách:** khách nhắn vào là hiện trong **Hộp thư** của Javis, bot trả lời bằng chính số của bạn, bạn tiếp
+  quản bất cứ lúc nào (trả lời từ Hộp thư hay ngay trên điện thoại thì bot nhường).
+- **Trợ lý Javis:** đọc tin mới, tìm và đọc cuộc chat, gửi tin khi bạn bảo.
+
+> **Đây là đường KHÔNG chính thức.** Gói chạy trên [Baileys](https://github.com/WhiskeySockets/Baileys), thư viện của
+> cộng đồng giả làm WhatsApp Web. WhatsApp có thể khoá số bạn dùng với nó. Đọc hết mục **Cảnh báo** trước khi cài.
+> Cần nhắn khách số lượng lớn thì dùng WhatsApp Business API chính thức có sẵn trong Javis
+> ([hướng dẫn](https://github.com/blogminhquy/javis-os/blob/main/docs/29-slack-whatsapp.md)).
+
+Cần Javis 0.678.0 trở lên và Node.js 20+ trên máy chạy Javis.
+
+## Cảnh báo
+
+1. **Không chính thức.** WhatsApp và Meta không làm, không duyệt và không cho phép Baileys. Điều khoản của WhatsApp
+   cấm ứng dụng không chính thức và nhắn tin tự động.
+2. **Số có thể bị khoá tạm hoặc khoá hẳn,** không báo trước, kháng nghị thường không được. Dùng một **số phụ**, đừng
+   dùng số chính hay số đang bán hàng.
+3. **Dễ bị khoá nhất khi:** số mới đăng ký, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị
+   nhiều người chặn hoặc báo cáo.
+4. **Không dùng để quảng cáo hay nhắn hàng loạt.**
+5. **Phiên đăng nhập là toàn quyền tài khoản.** Thư mục phiên trên máy chạy Javis đọc được mọi tin và gửi tin thay bạn.
+   Ai lấy được máy đó hay bản sao lưu của nó là lấy được WhatsApp của bạn. Tin nhắn được giải mã và lưu trên máy đó
+   (300 tin gần nhất mỗi cuộc chat).
+6. **Tin của người khác** (khách, bạn bè, nhóm) đi vào máy chạy Javis, và vào mô hình AI bạn chọn mỗi khi Javis đọc.
+7. **Thiết bị liên kết:** quét xong, mục Thiết bị được liên kết trên điện thoại có thêm một thiết bị. Thôi dùng hoặc
+   thấy lạ thì đăng xuất nó ngay trên điện thoại, rồi xoá kết nối trong Javis.
+8. **14 ngày:** điện thoại phải mở WhatsApp có mạng ít nhất 14 ngày một lần, nếu không WhatsApp tự đăng xuất thiết bị
+   liên kết.
+9. **Có thể hỏng bất chợt** khi WhatsApp đổi giao thức, tới khi thư viện có bản vá. Javis chỉ đọc được tin từ lúc
+   liên kết, cộng phần lịch sử WhatsApp gửi kèm khi quét.
+10. **Chỉ cài từ Kho Javis.** Năm 2025 trên npm có bản Baileys giả mạo (`lotusbail`, hơn 56.000 lượt tải) lấy trộm tin
+    và cài thiết bị của kẻ gian vào tài khoản người dùng. Gói này ghim đúng bản thư viện đã được đọc, kèm dấu vân tay
+    của từng gói con.
+11. **Bắt đầu ở mức Chỉ đọc** cho trợ lý Javis; muốn trợ lý gửi tin thì nâng kết nối lên Toàn quyền ở trang Kết nối.
+    Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.
+12. **Bot tự trả lời khách bằng số cá nhân** chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ
+    đọc tin. Bot chỉ trả lời người tự nhắn tới (không nhắn trước, không vào nhóm), tối đa 20 tin trả lời mỗi phút; bạn
+    trả lời tay trên điện thoại thì bot nhường. Duyệt kỹ chỉ dẫn của bot trước khi bật.
+
+Màn quét QR trong Javis hiện đúng danh sách này (nút (i) cạnh câu cảnh báo), và phải tích "đã đọc" mới hiện mã.
+
+## Javis tự hãm để giảm rủi ro
+
+- Tối đa **6 tin mỗi phút** khi tự nhắn, **20 tin mỗi phút** khi trả lời người vừa nhắn trong 24 giờ (chăm sóc khách),
+  **300 tin mỗi ngày**, cách nhau ít nhất 3 giây.
+- Nhắn **người chưa từng nhắn số này** thì phải được bạn bảo rõ, và tối đa **5 người mới mỗi ngày**.
+- Mỗi lần chỉ gửi cho **một** cuộc chat. Trước khi gửi hiện "đang soạn tin..." vài giây như người thật.
+- Gửi ảnh hay file chỉ đi từ thư mục outbox của tài khoản (Javis chép file vào đó trước), nên không file nào khác trên
+  máy bị gửi ra ngoài được.
+- Không bật trạng thái "đang online", nên điện thoại vẫn nhận thông báo như thường.
+- Bị WhatsApp đăng xuất hay từ chối (403) thì dừng hẳn, không tự kết nối lại liên tục.
+
+Các phanh này giảm rủi ro chứ **không bảo đảm** số không bị khoá: luật chống spam của WhatsApp không công bố và thay
+đổi theo thời gian.
+
+## Cài và quét
+
+1. Javis: **Kho cài đặt**, tìm **WhatsApp cá nhân**, đọc màn đồng ý rồi cài.
+2. **Kết nối**, chọn thẻ **WhatsApp cá nhân**, bấm **Kết nối**.
+3. Đọc cảnh báo trong nút (i), tích ô đã đọc, bấm hiện mã QR. Lần đầu Javis tải thư viện, mất khoảng một phút.
+4. Điện thoại: mở WhatsApp, vào **Thiết bị được liên kết**, chọn **Liên kết thiết bị**, quét mã.
+5. Chờ Javis báo đã đăng nhập (vài giây đồng bộ lịch sử). Xong.
+
+Muốn trợ lý Javis gửi tin khi bạn bảo: trang Kết nối, bấm vào tài khoản WhatsApp, đổi mức quyền sang **Toàn quyền**.
+
+## Chăm sóc khách qua Hộp thư
+
+1. Quét QR như trên.
+2. Javis: trang **Chatbot**, tab **Tài khoản bot**, thêm tài khoản, chọn kênh **WhatsApp cá nhân**, chọn số vừa quét.
+3. Tạo bot (hoặc mở bot có sẵn), gắn tài khoản đó vào, viết chỉ dẫn cho bot, bật bot.
+
+Từ lúc đó:
+
+- Tin khách nhắn **riêng** vào số này hiện trong Hộp thư, bot trả lời. Lần đầu bật, bot không trả lời tin cũ.
+- Ảnh, file, tin thoại khách gửi (tới 16 MB) được tải về cho bot xem; tin thoại được chép thành chữ nếu đã có key
+  Groq ở trang Models.
+- Bạn trả lời từ Hộp thư hay từ điện thoại đều được; bạn vừa trả lời tay thì bot nhường cuộc chat đó.
+- Bot gửi được ảnh và file (ví dụ ảnh sản phẩm) theo chỉ dẫn của bạn.
+- Tin trong nhóm thì bot để yên (bản này chưa làm nhóm).
+
+Bot và trợ lý dùng chung một kết nối tới WhatsApp, nên số này vẫn chỉ là một thiết bị liên kết.
+
+## Javis làm được gì
+
+| Việc | Tool |
+|---|---|
+| Xem đã kết nối chưa, số nào, đã gửi bao nhiêu hôm nay | `whatsapp_status` |
+| Danh sách cuộc chat gần đây, số tin chưa đọc | `whatsapp_list_chats` |
+| Tìm cuộc chat theo tên hay số | `whatsapp_search_chats` |
+| Đọc một cuộc chat | `whatsapp_get_messages` |
+| Tin mới trên mọi cuộc chat trong N phút | `whatsapp_get_new_messages` |
+| Số này có WhatsApp không | `whatsapp_check_number` |
+| Đánh dấu đã đọc | `whatsapp_mark_read` |
+| Gửi một tin chữ | `whatsapp_send_message` |
+| Gửi một ảnh hay file (từ thư mục outbox) | `whatsapp_send_file` |
+| Tin mới theo số thứ tự (kênh Hộp thư dùng) | `whatsapp_get_updates` |
+
+Thử nhắn Javis: "Đọc tin WhatsApp mới trong một giờ qua", "Tìm cuộc chat WhatsApp với Lan".
+
+**Chưa có ở bản 1.0.0:** bot trả lời trong nhóm.
+
+## Thôi dùng
+
+1. Trên điện thoại: WhatsApp, **Thiết bị được liên kết**, chọn thiết bị Javis, **Đăng xuất**.
+2. Trong Javis: trang Kết nối, xoá kết nối WhatsApp. Javis xoá thư mục phiên và các tin đã lưu trên máy.
+
+Làm cả hai bước. Chỉ xoá trong Javis thì thiết bị vẫn còn trên điện thoại cho tới khi bạn đăng xuất nó ở đó.
+
+## Khắc phục sự cố
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Báo cần Node.js | Cài Node.js 20 trở lên trên máy chạy Javis (nodejs.org), rồi thử lại. |
+| Không hiện mã, báo không tới được WhatsApp | Máy chạy Javis cần ra được internet tới web.whatsapp.com. |
+| Mã hết hạn | Bấm lại để lấy mã mới, quét trong vòng vài chục giây. |
+| `whatsapp_status` báo `logged_out` | Thiết bị đã bị đăng xuất (bạn gỡ trên điện thoại, hoặc điện thoại không online 14 ngày). Xoá kết nối, quét lại. |
+| `whatsapp_status` báo `forbidden` | WhatsApp từ chối số này, có thể đã bị hạn chế hoặc khoá. Mở WhatsApp trên điện thoại xem thông báo. Đừng kết nối lại liên tục. |
+| `whatsapp_status` báo `busy` | Một tiến trình khác đang giữ phiên (thường là bản cũ sau khi Javis khởi động lại). Javis tự thử lại mỗi 10 giây. |
+
+## Về mã nguồn
+
+CLI `javis-whatsapp` do Kho tự viết, mã ở
+[`mcp-nguon/javis-whatsapp`](https://github.com/blogminhquy/javis-store/tree/main/mcp-nguon/javis-whatsapp). Chỉ nói
+chuyện với WhatsApp. Thư viện duy nhất là `@whiskeysockets/baileys` ghim đúng một bản; `npm-shrinkwrap.json` ghim cả cây
+thư viện con kèm dấu vân tay, nên máy nào cài cũng đúng bộ mã đã được đọc.
