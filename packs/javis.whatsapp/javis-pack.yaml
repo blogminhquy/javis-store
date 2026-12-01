@@ -9,18 +9,21 @@
 # trả lời, chủ trả lời tay từ Hộp thư hay từ điện thoại thì bot nhường), và plugin `whatsapp-inbox` (một route cho
 # ô chọn tài khoản trên form của kênh). Kênh đọc tin qua chính phiên MCP của kết nối, nên mỗi số vẫn chỉ một kết nối
 # tới WhatsApp. Chưa có: nhóm.
+#
+# 1.0.1 (2026-11-30): chỉ sửa điều kiện cài thành Javis từ 0.681.0, bản có cổng QR cho gói. 1.0.0 ghi 0.678.0, nhưng
+# 0.678.0 tới 0.681.0 phát hành trước khi cổng vào lõi nên thiếu nó.
 format: javis-pack
 spec: 1
 id: javis.whatsapp
-version: 1.0.0
+version: 1.0.1
 name: {vi: "WhatsApp cá nhân", en: "WhatsApp personal"}
-description: {vi: "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Cần Javis 0.678.0 trở lên và Node.js 20+.", en: "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Needs Javis 0.678.0 or newer and Node.js 20+."}
+description: {vi: "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Needs Javis 0.681.0 or newer and Node.js 20+."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/whatsapp-ca-nhan.md"
-# The QR sign-in for packs (auth.login) arrives in Javis OS 0.678.0. An older Javis refuses the connector with a
+# The QR sign-in for packs (auth.login) arrives in Javis OS 0.681.0. An older Javis refuses the connector with a
 # readable reason instead of half-working.
-compat: {app: ">=0.678.0"}
+compat: {app: ">=0.681.0"}
 provides:
   connectors: [connectors/whatsapp-personal.json]
   channels: [channels/whatsapp_personal.py]

@@ -229,7 +229,7 @@ for tm in thu_muc_goi:
             check(f"{ten}/{cid}: khai tool nguy hiểm thì phải có câu cảnh báo `risk`",
                   bool(str(con.get("risk") or "").strip()))
 
-        # Đăng nhập QR khai bằng gói (Javis OS 0.678.0, `server/qr_login.py`): đúng hình Javis chạy được, và
+        # Đăng nhập QR khai bằng gói (Javis OS 0.681.0, `server/qr_login.py`): đúng hình Javis chạy được, và
         # người dùng phải đọc được cảnh báo trước khi quét, vì QR là trao trọn một tài khoản cá nhân.
         auth_con = con.get("auth") or {}
         if str(auth_con.get("type") or "") == "qr":
@@ -244,8 +244,8 @@ for tm in thu_muc_goi:
             check(f"{ten}/{cid}: câu `risk` của đăng nhập QR ngắn (tới 100 ký tự, nó đứng ngoài nút (i))",
                   0 < len(str(con.get("risk") or "")) <= 100, len(str(con.get("risk") or "")))
             moc = re.search(r">=\s*v?(\d+)\.(\d+)\.(\d+)", str((man.get("compat") or {}).get("app") or ""))
-            check(f"{ten}/{cid}: đăng nhập QR cần compat.app từ 0.678.0 (bản cũ hơn không có cổng QR cho gói)",
-                  bool(moc) and tuple(int(x) for x in moc.groups()) >= (0, 678, 0), (man.get("compat") or {}).get("app"))
+            check(f"{ten}/{cid}: đăng nhập QR cần compat.app từ 0.681.0 (bản cũ hơn không có cổng QR cho gói)",
+                  bool(moc) and tuple(int(x) for x in moc.groups()) >= (0, 681, 0), (man.get("compat") or {}).get("app"))
 
         # 7. Bản chính thức: xem `ban_chinh_thuc.py`.
         for l in loi_ban(con):

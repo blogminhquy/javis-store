@@ -2805,7 +2805,7 @@
         "vi": "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Đọc cảnh báo trước khi cài.",
         "en": "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Read the warnings before installing."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Javis"
       },
@@ -2830,9 +2830,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-whatsapp-1.0.0.zip",
-        "sha256": "015a7402aed6bb7b28195dbfe1cdf38da721ef7c7086b8fcf36d3ac920bdec44",
-        "size": 31422
+        "url": "dist/javis-whatsapp-1.0.1.zip",
+        "sha256": "7abc6a3d8bdc7e78a6eb0a716526ea0a15ec05e320bbc36a4271e89f7212ba14",
+        "size": 31514
       }
     },
     {

@@ -7,7 +7,7 @@ No WhatsApp connection anywhere. Checks:
    CLI really has (send is danger, mark read is write, the rest read), every Vietnamese warning has its English
    counterpart, and the risk line is short enough to stand outside the (i) button.
 2. The CLI package: one dependency at an exact version, npm-shrinkwrap.json inside the package and current.
-3. On Javis OS with the QR gate (server/qr_login.py, 0.678.0): the pack, copied into a temporary state dir and
+3. On Javis OS with the QR gate (server/qr_login.py, 0.681.0): the pack, copied into a temporary state dir and
    consented like the installer does, loads its connector, starts read-only, and the dashboard gets the warnings.
 4. When npm can reach the registry: the locked tree installs with `npm ci`, the CLI's own tests pass (store, message
    text, sending brakes, on fake messages and a fake socket), and the MCP answers initialize and tools/list.
@@ -79,7 +79,7 @@ check("tests are not shipped to users", not [n for n in names if "/test/" in n])
 
 # ---- 3. on Javis OS ------------------------------------------------------------------------------------------------
 if not (SERVER / "qr_login.py").is_file():
-    print(f"skip Javis OS part: {ROOT} has no QR gate (server/qr_login.py, Javis OS 0.678.0)")
+    print(f"skip Javis OS part: {ROOT} has no QR gate (server/qr_login.py, Javis OS 0.681.0)")
 else:
     STATE = tempfile.mkdtemp(prefix="javis-whatsapp-pack-")
     os.environ["JAVIS_STATE_DIR"] = STATE
