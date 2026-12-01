@@ -1279,7 +1279,7 @@
         "vi": "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio, và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách, không cần tên miền. Xem số liệu, giờ đăng tốt nhất, trả lời bình luận. Đăng ký miễn phí qua link của Javis, dán API key là xong.",
         "en": "Post across social networks through Zernio's official MCP, and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers, no domain needed. See analytics and best times to post, reply to comments. Sign up free through Javis's link and paste an API key."
       },
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": {
         "name": "Javis"
       },
@@ -1304,9 +1304,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-zernio-1.1.0.zip",
-        "sha256": "10da4712e5136a7a23ffe3b671929511dc4eb1b82d0f3852a1982677fae750cb",
-        "size": 28503
+        "url": "dist/javis-zernio-1.2.0.zip",
+        "sha256": "c77e86acaf0077acb31cf660be76259359ddfac78a6e49ae64ce158575c64536",
+        "size": 30394
       }
     },
     {
@@ -2805,7 +2805,7 @@
         "vi": "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Đọc cảnh báo trước khi cài.",
         "en": "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Read the warnings before installing."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Javis"
       },
@@ -2830,9 +2830,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-whatsapp-1.0.1.zip",
-        "sha256": "7abc6a3d8bdc7e78a6eb0a716526ea0a15ec05e320bbc36a4271e89f7212ba14",
-        "size": 31514
+        "url": "dist/javis-whatsapp-1.0.2.zip",
+        "sha256": "808dab73e8e35c275ec102d9a08dc987d1acf1c5ad8180f61582563c5cb5ec7d",
+        "size": 31606
       }
     },
     {
