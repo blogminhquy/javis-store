@@ -11,7 +11,7 @@
     "type": "oauth",
     "fields": [],
     "guide": "Bấm Kết nối rồi đăng nhập tài khoản Mineflow và chọn tổ chức (organization) muốn cấp quyền.\n\nJavis tự đăng ký ứng dụng theo chuẩn OAuth của Mineflow, không cần tạo app hay dán key. Mỗi lần kết nối chỉ thao tác trên đúng MỘT tổ chức Mineflow; có nhiều tổ chức thì kết nối thêm tài khoản.\n\nNgười dùng Javis có ưu đãi riêng khi đăng ký Mineflow (3 tháng gói Pro và các gói setup Zalo OA, ZNS, Mini App): xem trang hướng dẫn.",
-    "guide_url": "https://github.com/blogminhquy/javis-store/blob/main/huong-dan/mineflow.md"
+    "guide_url": "https://git.javisos.com/javis-store/blob/huong-dan/mineflow.md"
   },
   "tool_meta": {
     "read": [

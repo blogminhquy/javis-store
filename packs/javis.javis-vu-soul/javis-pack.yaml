@@ -1,7 +1,7 @@
 format: javis-pack
 spec: 1
 id: javis.javis-vu-soul
-version: 1.1.0
+version: 1.1.1
 replaces:
   - javis.linh-hon-javis-vu
 name:
@@ -17,7 +17,7 @@ description:
     and Vu starts the shift.'
 author: {name: Nguyễn Minh Quý}
 license: MIT
-homepage: "https://github.com/blogminhquy/javis-store"
+homepage: "https://git.javisos.com/javis-store"
 compat: {app: ">=0.440.0"}
 provides:
   agents: [javis-vu]

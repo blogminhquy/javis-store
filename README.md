@@ -1,6 +1,6 @@
 # Kho cài đặt Javis
 
-Trợ lý, kỹ năng, quy trình, công cụ và kết nối làm sẵn cho [Javis OS](https://github.com/blogminhquy/javis-os).
+Trợ lý, kỹ năng, quy trình, công cụ và kết nối làm sẵn cho [Javis OS](https://git.javisos.com/javis-os).
 
 Javis đọc thẳng `index.json` trong repo này, nên **thêm một mục ở đây là mọi máy đang chạy Javis
 thấy ngay** - không phải chờ bản cập nhật nào cả. Đó là toàn bộ lý do kho tách ra thành một repo
@@ -59,7 +59,7 @@ mục trong `index.json`. Mọi gói đều **được người phát hành kho 
 ## Định dạng
 
 Định dạng `index.json` và cách viết một gói: xem
-[docs/dev/pack-store-index.md](https://github.com/blogminhquy/javis-os/blob/main/docs/dev/pack-store-index.md)
+[docs/dev/pack-store-index.md](https://git.javisos.com/javis-os/blob/docs/dev/pack-store-index.md)
 trong repo Javis OS.
 
 ## Danh bạ tên gói thuê bao
