@@ -19,6 +19,10 @@ Gói 1.4.0 (chủ dự án 26/10/2026: "thêm vào để javis có quyền đổ
 không được báo và tên Zalo của họ không đổi, nên hai tool đổi tên ở mức `safe` chứ không phải `full`: không gửi gì cho ai, và bỏ đi
 là về tên cũ.
 
+Gói 2.0.2 (issue #2061 của Javis OS, 01/12/2026: một tin riêng đi tới người chỉ CHỨA cái tên chủ đưa): mỗi người tìm theo tên
+có `match` (exact: trùng cả tên, words: trùng trọn chữ như tên gọi, partial: chỉ một mẩu chữ như "Quy" trong "Quỳnh"), xếp từ
+khớp nhất, và `best` là người duy nhất được nhắn mà không phải hỏi lại. Không có ai như vậy thì `best` rỗng và `note` bảo hỏi lại.
+
 Duyệt người xin vào NHÓM không nằm ở đây: MCP chuẩn của kết nối Zalo đã có `zalo_list_join_requests` và
 `zalo_review_join_requests`.
 """
@@ -26,6 +30,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from typing import Any, Optional, Tuple
 
 import zalo_cli
@@ -158,6 +163,41 @@ def _nguoi(u: Any) -> dict:
             "name": str(u.get("displayName") or u.get("display_name") or u.get("zaloName") or u.get("zalo_name") or "")}
 
 
+_MATCH_RANK = {"exact": 0, "words": 1, "partial": 2}
+
+
+def _plain_name(s: Any) -> str:
+    """Tên để so: chữ thường, bỏ dấu tiếng Việt (đ thành d), dấu câu và khoảng trắng dồn thành một dấu cách."""
+    s = unicodedata.normalize("NFD", str(s or ""))
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn").replace("đ", "d").replace("Đ", "D").lower()
+    return " ".join(re.sub(r"[\W_]+", " ", s).split())
+
+
+def name_match(query: Any, *names: Any) -> str:
+    """Mức khớp mạnh nhất của `query` với một trong các tên: "exact", "words", "partial", hoặc "" khi không khớp."""
+    q, best = _plain_name(query), ""
+    for raw in names:
+        n = _plain_name(raw)
+        if not q or not n:
+            continue
+        m = "exact" if n == q else "words" if f" {q} " in f" {n} " else "partial" if q in n else ""
+        if m and (not best or _MATCH_RANK[m] < _MATCH_RANK[best]):
+            best = m
+    return best
+
+
+def pick_best(people: list) -> Optional[dict]:
+    """Người duy nhất được nhắn mà không phải hỏi: người duy nhất trùng cả tên, hoặc khi không ai trùng cả tên thì người duy
+    nhất trùng trọn chữ. Một mẩu chữ không bao giờ đủ. None khi không có ai như vậy."""
+    for level in ("exact", "words"):
+        at = [p for p in people if p.get("match") == level]
+        if len(at) == 1:
+            return at[0]
+        if at:
+            return None
+    return None
+
+
 async def _search_friends(args, ctx):
     args = args or {}
     conn, why = _ready(args)
@@ -169,11 +209,26 @@ async def _search_friends(args, ctx):
     ok, data, err = await zalo_cli.run_cli(conn, ["friend", "search"], [name])
     if not ok:
         return f"ERROR: không tìm được trong danh sách bạn bè. {err}"
-    ds = [p for p in (_nguoi(u) for u in (data if isinstance(data, list) else [])) if p["user_id"]]
+    ds = []
+    for u in (data if isinstance(data, list) else []):
+        p = _nguoi(u)
+        if p["user_id"]:
+            u = u if isinstance(u, dict) else {}
+            # Tự chấm ở đây, không chờ javis-zalo: CLI cũ (trước 1.15.0) không trả `match`. CLI đã lọc nên ai cũng khớp ít
+            # nhất một mẩu; "partial" là chốt chặn khi cách chuẩn hoá hai bên lệch nhau.
+            p["match"] = name_match(name, u.get("displayName"), u.get("zaloName"), p["name"]) or "partial"
+            ds.append(p)
+    ds.sort(key=lambda p: _MATCH_RANK[p["match"]])
+    best = pick_best(ds)
+    if not ds:
+        note = "Không có bạn bè nào có tên này. Người chưa kết bạn thì tìm bằng zalo_find_user (số điện thoại hoặc username)."
+    elif not best:
+        note = ("Không có ai khớp hẳn tên này. Hỏi lại người dùng muốn nhắn ai (tên và user_id) trước khi gửi, đừng lấy người "
+                "đầu danh sách.")
+    else:
+        note = ""
     return _done(account=conn["label"], name=name, count=len(ds), friends=ds[:MAX_LIST],
-                 truncated=len(ds) > MAX_LIST,
-                 note="" if ds else "Không có bạn bè nào có tên này. Người chưa kết bạn thì tìm bằng zalo_find_user "
-                                    "(số điện thoại hoặc username).")
+                 truncated=len(ds) > MAX_LIST, best=best, note=note)
 
 
 async def _incoming(args, ctx):
@@ -414,7 +469,9 @@ def register(ctx):
         name="zalo_search_friends",
         description=(
             "Tìm theo TÊN trong danh sách bạn bè Zalo của tài khoản đã kết nối, trả user_id (dùng làm threadId để nhắn) "
-            "và tên. Chỉ đọc. Người chưa là bạn thì dùng zalo_find_user."
+            "và tên. Mỗi người có match: exact (trùng cả tên), words (trùng trọn chữ, như tên gọi), partial (chỉ một mẩu "
+            "chữ). best là người duy nhất được nhắn mà không phải hỏi; best rỗng thì hỏi lại người dùng muốn nhắn ai, "
+            "đừng lấy người đầu danh sách. Chỉ đọc. Người chưa là bạn thì dùng zalo_find_user."
         ),
         handler=_search_friends, min_mode="readonly", check_fn=zalo_cli.check,
         schema={"type": "object", "properties": {
