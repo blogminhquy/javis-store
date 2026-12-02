@@ -126,7 +126,30 @@ fake_world(out=json.dumps([{"userId": "501", "displayName": "Lan Anh", "zaloName
                            {"userId": "502", "displayName": "Lan Phương"}]))
 r = json.loads(call(P._search_friends, {"name": "Lan"}))
 check("tìm bạn theo tên: gọi friend search đúng tên", cli_args() == ["friend", "search", "Lan"], cli_args())
-check("tìm bạn theo tên: trả user_id và tên từng người", r["count"] == 2 and r["friends"][0] == {"user_id": "501", "name": "Lan Anh"}, r)
+check("tìm bạn theo tên: trả user_id, tên và mức khớp từng người",
+      r["count"] == 2 and r["friends"][0] == {"user_id": "501", "name": "Lan Anh", "match": "words"}, r)
+check("hai người cùng trọn chữ 'Lan': không ai được chọn sẵn, bảo hỏi lại", r["best"] is None and "Hỏi lại" in r["note"], r)
+
+# Issue #2061 của Javis OS: một mẩu tên không bao giờ đứng trên người trùng trọn chữ, và không bao giờ được chọn sẵn.
+fake_world(out=json.dumps([{"userId": "511", "displayName": "Quỳnh"},
+                           {"userId": "512", "displayName": "Nguyễn Minh Quý"},
+                           {"userId": "513", "displayName": "Lan", "zaloName": "Quý Lan"}]))
+r = json.loads(call(P._search_friends, {"name": "Quý"}))
+check("#2061: trùng trọn chữ xếp trên một mẩu chữ", [f["match"] for f in r["friends"]] == ["words", "words", "partial"]
+      and r["friends"][2]["user_id"] == "511", r["friends"])
+check("#2061: hai người trùng trọn chữ: không chọn sẵn ai", r["best"] is None and r["note"], r)
+fake_world(out=json.dumps([{"userId": "511", "displayName": "Quỳnh"}, {"userId": "512", "displayName": "Nguyễn Minh Quý"}]))
+r = json.loads(call(P._search_friends, {"name": "quy"}))
+check("#2061: một người trùng trọn chữ là best, dù gõ không dấu", r["best"] == {"user_id": "512", "name": "Nguyễn Minh Quý",
+      "match": "words"} and r["note"] == "", r)
+fake_world(out=json.dumps([{"userId": "511", "displayName": "Quỳnh"}]))
+r = json.loads(call(P._search_friends, {"name": "Quy"}))
+check("#2061: chỉ có một mẩu chữ khớp: không chọn, bảo hỏi lại", r["best"] is None and "Hỏi lại" in r["note"], r)
+fake_world(out=json.dumps([{"userId": "514", "displayName": "Quý"}, {"userId": "512", "displayName": "Nguyễn Minh Quý"}]))
+r = json.loads(call(P._search_friends, {"name": "Quý"}))
+check("#2061: người duy nhất trùng cả tên là best", r["best"]["user_id"] == "514" and r["best"]["match"] == "exact", r)
+check("#2061: so tên bỏ dấu, chữ hoa, dấu câu", P.name_match("Đặng  quý.", "dang Quy") == "exact"
+      and P.name_match("minh quy", "Nguyễn Minh Quý") == "words" and P.name_match("x", "") == "")
 fake_world(out="[]")
 r = json.loads(call(P._search_friends, {"name": "Không ai"}))
 check("không bạn nào khớp: chỉ sang zalo_find_user", r["count"] == 0 and "zalo_find_user" in r["note"], r)
