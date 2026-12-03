@@ -1,0 +1,152 @@
+{
+  "id": "google-flow",
+  "name": "Google Flow",
+  "icon": "assets/google-flow.png",
+  "category": "Sáng tạo",
+  "description": "Quản lý dự án video AI trên Google Flow (Veo, Omni): xem credit, liệt kê và tạo, đổi tên, xoá dự án, xem video và ảnh trong dự án, chờ video dựng xong, tải về máy chạy Javis, đưa vào hoặc lấy ra khỏi Thùng rác. Chạy được trên máy chủ, dùng credit gói Google AI sẵn có. LƯU Ý: Flow chưa có API chính chủ nên phải mượn PHIÊN ĐĂNG NHẬP trình duyệt (cookie Google). Kết nối này không tự bấm tạo video: lệnh tạo vẫn gửi từ trang Flow.",
+  "status": "beta",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-google-flow-1.0.0.tgz",
+    "javis-google-flow"
+  ],
+  "ngoai_le_ban_chinh_thuc": "MCP do kho tự viết (mcp-nguon/javis-google-flow): Google chưa có API hay MCP chính chủ cho Flow, và các MCP cộng đồng hoặc cần cửa sổ Chrome có màn hình, hoặc tự lấy token reCAPTCHA để gửi lệnh tạo video. Không có bản npm nào để đi theo. Xem tools/mcp_dong_goi.py.",
+  "requires": {
+    "node": ">=18"
+  },
+  "auth": {
+    "type": "apikey",
+    "fields": [
+      {
+        "key": "cookies",
+        "label": "Cookie của flow.google.com (dán toàn bộ nội dung xuất từ Cookie-Editor)",
+        "placeholder": "Ví dụ: [{\"domain\":\".google.com\",\"name\":\"SID\",\"value\":\"...\"}, ...]",
+        "env": "GOOGLE_FLOW_COOKIES",
+        "multiline": true
+      },
+      {
+        "key": "user_agent",
+        "label": "User-Agent của trình duyệt đã đăng nhập (không bắt buộc)",
+        "placeholder": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ...",
+        "env": "GOOGLE_FLOW_USER_AGENT",
+        "optional": true
+      }
+    ],
+    "guide": "Google Flow chưa có API chính thức, nên Javis phải mượn PHIÊN ĐĂNG NHẬP trình duyệt của bạn.\n\nCẢNH BÁO: chuỗi dán vào đây là cookie phiên Google, tương đương đang đăng nhập CẢ tài khoản Google (Gmail, Drive...), không phải quyền giới hạn riêng cho Flow. Nên dùng một tài khoản Google phụ chỉ để làm video.\n\nLàm 1 lần, trên máy cá nhân:\n1. Cài tiện ích Cookie-Editor cho Chrome hoặc Edge.\n2. Mở flow.google.com, đăng nhập đúng tài khoản có gói Google AI.\n3. Bấm biểu tượng Cookie-Editor, chọn Export rồi JSON.\n4. Dán vào ô trên rồi bấm Kết nối.\n\nPhiên hết hạn thì xuất lại cookie và dán chuỗi mới. Google có thể bắt xác minh khi phiên được dùng từ một địa chỉ mạng khác (Javis chạy trên máy chủ): khi đó hãy xác minh trên trình duyệt của bạn rồi xuất lại.\n\nMuốn đấu nhiều tài khoản Google thì thêm mỗi tài khoản một kết nối.",
+    "guide_url": "https://git.javisos.com/javis-store/blob/huong-dan/google-flow.md",
+    "setup": {
+      "links": [
+        {
+          "label": "Mở Google Flow",
+          "url": "https://flow.google.com/"
+        },
+        {
+          "label": "Cài Cookie-Editor",
+          "url": "https://github.com/Moustachauve/cookie-editor"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "text": "CẢNH BÁO: đây là cookie phiên Google (tương đương đang đăng nhập cả tài khoản). Nên dùng tài khoản Google phụ."
+      },
+      {
+        "text": "Mở flow.google.com trên trình duyệt của bạn và đăng nhập.",
+        "link": "https://flow.google.com/",
+        "link_label": "Mở Google Flow"
+      },
+      {
+        "text": "Bấm Cookie-Editor, chọn Export rồi JSON.",
+        "link": "https://github.com/Moustachauve/cookie-editor",
+        "link_label": "Cài Cookie-Editor"
+      },
+      {
+        "text": "Dán vào ô bên dưới rồi bấm Kết nối."
+      }
+    ]
+  },
+  "validate": {
+    "tool": "flow_status",
+    "args": {}
+  },
+  "tool_meta": {
+    "read": [
+      "flow_status",
+      "flow_models",
+      "flow_projects_list",
+      "flow_project_get",
+      "flow_media_list",
+      "flow_media_get",
+      "flow_media_wait"
+    ],
+    "write": [
+      "flow_project_create",
+      "flow_project_rename",
+      "flow_media_download",
+      "flow_media_restore"
+    ],
+    "danger": [
+      "flow_media_trash",
+      "flow_project_delete",
+      "*delete*",
+      "*trash*",
+      "*generate*",
+      "*submit*",
+      "*upload*"
+    ]
+  },
+  "ghi_da_can_nhac": [
+    "flow_media_restore"
+  ],
+  "default_perm": "readonly",
+  "purge_warning": "Xoá kết nối này là mất cookie Google đã dán. Muốn dùng lại phải xuất cookie từ trình duyệt một lần nữa. Dự án và video trên Flow không bị ảnh hưởng.",
+  "risk": "Kết nối này dùng COOKIE PHIÊN Google, tương đương đang đăng nhập cả tài khoản Google của bạn, không phải quyền giới hạn như Gmail hay Lịch. Nên dùng tài khoản Google phụ.\n\nMức Chỉ đọc (mặc định): xem credit, model, dự án, video và ảnh trong dự án, chờ video dựng xong. Không đổi gì.\n\nMức Ghi nháp: thêm tạo dự án, đổi tên dự án, tải video hoặc ảnh về máy chạy Javis, lấy lại thứ đang nằm trong Thùng rác của Flow. Không tốn credit.\n\nMức Toàn quyền: thêm đưa video hoặc ảnh vào Thùng rác của Flow (lấy lại được) và XOÁ HẲN dự án cùng mọi thứ trong đó (không lấy lại được). Javis phải nêu đúng tên dự án mới xoá được.\n\nKết nối này không gửi lệnh tạo video, tải tệp lên hay xuất 1080p, nên tự nó không tiêu credit.\n\nĐây là MCP KHÔNG chính thức, chạy trên giao thức nội bộ của Flow. Google có thể đổi giao thức làm kết nối gãy, bắt xác minh, hoặc hạn chế tài khoản dùng tự động.",
+  "rate_limit": {
+    "calls_per_min": 20
+  },
+  "i18n": {
+    "en": {
+      "name": "Google Flow",
+      "description": "Manage AI video projects on Google Flow (Veo, Omni): credit balance, list, create, rename and delete projects, see the videos and images in a project, wait for a render, download to the machine running Javis, move to or out of Trash. Runs on a server and uses the credits of your Google AI plan. NOTE: Flow has no official API, so this borrows your browser SIGN-IN (Google cookies). It does not press Generate: a generation is still submitted from the Flow page.",
+      "guide": "Google Flow has no official API, so Javis borrows your browser SIGN-IN.\n\nWARNING: what you paste here is your Google session cookies, the same as being signed in to the WHOLE Google account (Gmail, Drive...), not a permission limited to Flow. Use a spare Google account kept for video work.\n\nDo this once, on your own computer:\n1. Install the Cookie-Editor extension for Chrome or Edge.\n2. Open flow.google.com and sign in to the account with the Google AI plan.\n3. Click Cookie-Editor, choose Export, then JSON.\n4. Paste it into the box above and press Connect.\n\nWhen the session expires, export the cookies again and paste the new text. Google may ask you to verify when the session is used from another network address (Javis on a server): verify in your own browser, then export again.\n\nFor several Google accounts, add one connection per account.",
+      "risk": "This connection uses Google SESSION COOKIES, the same as being signed in to your whole Google account, not a limited permission like Gmail or Calendar. Use a spare Google account.\n\nRead only (default): credits, models, projects, the videos and images in a project, waiting for a render. Changes nothing.\n\nDraft: adds creating and renaming projects, downloading a video or image to the machine running Javis, and restoring from Flow's Trash. Costs no credits.\n\nFull access: adds moving a video or image to Flow's Trash (restorable) and PERMANENTLY deleting a project with everything in it. Javis must name the project by its exact title to delete it.\n\nThis connection does not submit generations, upload files or export 1080p, so by itself it spends no credits.\n\nThis MCP is UNOFFICIAL and runs on Flow's internal protocol. Google can change it and break the connection, ask you to verify, or restrict an account used by automation.",
+      "fields": {
+        "cookies": {
+          "label": "Cookies of flow.google.com (paste the whole Cookie-Editor export)",
+          "placeholder": "Example: [{\"domain\":\".google.com\",\"name\":\"SID\",\"value\":\"...\"}, ...]"
+        },
+        "user_agent": {
+          "label": "User-Agent of the signed-in browser (optional)"
+        }
+      },
+      "steps": [
+        {
+          "text": "WARNING: these are Google session cookies (the same as being signed in to the whole account). Use a spare Google account."
+        },
+        {
+          "text": "Open flow.google.com in your own browser and sign in.",
+          "link_label": "Open Google Flow"
+        },
+        {
+          "text": "Click Cookie-Editor, choose Export, then JSON.",
+          "link_label": "Install Cookie-Editor"
+        },
+        {
+          "text": "Paste it into the box below and press Connect."
+        }
+      ],
+      "setup": {
+        "links": [
+          {
+            "label": "Open Google Flow"
+          },
+          {
+            "label": "Install Cookie-Editor"
+          }
+        ]
+      }
+    }
+  }
+}

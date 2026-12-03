@@ -1,0 +1,19 @@
+# Gói Google Flow.
+#
+# 1.0.0 (2026-12-03): kết nối quản lý dự án và media trên flow.google.com bằng MCP kho tự viết
+# (mcp-nguon/javis-google-flow). Flow chưa có API chính chủ, nên kết nối mượn cookie phiên Google như gói
+# javis.notebooklm. MCP chỉ gửi các lệnh mà trang Flow gửi KHÔNG kèm token reCAPTCHA (đọc, tạo / đổi tên / xoá dự
+# án, Thùng rác) và tải tệp từ link đã ký. Lệnh tạo video, tải tệp lên và xuất 1080p mang token reCAPTCHA của
+# trang nên cố ý không có ở đây: xem huong-dan/google-flow.md.
+format: javis-pack
+spec: 1
+id: javis.google-flow
+version: 1.0.0
+name: {vi: "Google Flow", en: "Google Flow"}
+description: {vi: "Quản lý dự án video AI trên Google Flow (Veo, Omni): xem credit, liệt kê và tạo, đổi tên, xoá dự án, xem video và ảnh trong dự án, chờ video dựng xong, tải về máy chạy Javis, đưa vào hoặc lấy ra khỏi Thùng rác. Chạy được trên máy chủ. LƯU Ý: Flow chưa có API chính chủ nên phải mượn PHIÊN ĐĂNG NHẬP trình duyệt (cookie Google), và lệnh tạo video vẫn gửi từ trang Flow.", en: "Manage AI video projects on Google Flow (Veo, Omni): credit balance, list, create, rename and delete projects, see the videos and images in a project, wait for a render, download to the machine running Javis, move to or out of Trash. Runs on a server. NOTE: Flow has no official API, so this borrows your browser SIGN-IN (Google cookies), and a generation is still submitted from the Flow page."}
+author: {name: Javis}
+license: MIT
+homepage: "https://git.javisos.com/javis-store/blob/huong-dan/google-flow.md"
+compat: {app: ">=0.55.27"}
+provides:
+  connectors: [connectors/google-flow.json]

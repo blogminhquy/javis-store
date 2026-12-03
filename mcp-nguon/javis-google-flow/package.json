@@ -1,0 +1,11 @@
+{
+  "name": "javis-google-flow",
+  "version": "1.0.0",
+  "description": "MCP server for one Google account's Flow projects (flow.google.com): projects, media, Trash, downloads. Unofficial. Built for the Javis store.",
+  "license": "MIT",
+  "author": "Javis",
+  "type": "commonjs",
+  "bin": { "javis-google-flow": "index.js" },
+  "files": ["index.js", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" }
+}
