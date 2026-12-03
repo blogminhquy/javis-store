@@ -1,7 +1,7 @@
 {
   "format": "javis-pack-index",
   "format_version": 1,
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "store": {
     "name": "Kho cài đặt Javis",
     "url": "https://git.javisos.com/javis-store"
@@ -1097,6 +1097,42 @@
         "url": "dist/javis-higgsfield-1.0.0.zip",
         "sha256": "5021689623f95050febad984bfc6b9b1f1a8c0978ea1ea775b48ef63ae194584",
         "size": 91932
+      }
+    },
+    {
+      "id": "javis.google-flow",
+      "kind": "connector",
+      "name": {
+        "vi": "Google Flow",
+        "en": "Google Flow"
+      },
+      "description": {
+        "vi": "Quản lý dự án video AI trên Google Flow (Veo, Omni): xem credit, liệt kê và tạo, đổi tên, xoá dự án, xem video và ảnh trong dự án, chờ video dựng xong, tải về máy chạy Javis, đưa vào hoặc lấy ra khỏi Thùng rác. Chạy được trên máy chủ. LƯU Ý: Flow chưa có API chính chủ nên phải mượn PHIÊN ĐĂNG NHẬP trình duyệt (cookie Google), và lệnh tạo video vẫn gửi từ trang Flow.",
+        "en": "Manage AI video projects on Google Flow (Veo, Omni): credit balance, list, create, rename and delete projects, see the videos and images in a project, wait for a render, download to the machine running Javis, move to or out of Trash. Runs on a server. NOTE: Flow has no official API, so this borrows your browser SIGN-IN (Google cookies), and a generation is still submitted from the Flow page."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "sang-tao",
+      "category_label": {
+        "vi": "Sáng tạo",
+        "en": "Creative"
+      },
+      "tier": "code",
+      "verified": false,
+      "updated": "2026-12-03",
+      "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/google-flow.md",
+      "icon": "packs/javis.google-flow/assets/google-flow.png",
+      "provides": {
+        "connectors": [
+          "google-flow"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-google-flow-1.0.0.zip",
+        "sha256": "0e1c42412ee81465ee42f1110fabbf6d42505c53dec0ae6d44b0b6b17e52cf98",
+        "size": 5801
       }
     },
     {
