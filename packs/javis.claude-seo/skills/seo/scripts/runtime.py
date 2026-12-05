@@ -32,26 +32,32 @@ MAX_PYTHON = (3, 14)
 LOCK_STALE_SECONDS = 30 * 60
 SCRIPT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*\.py$")
 EXTENSION_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-MANUAL_EXTENSION_SKILLS = {"banana": "seo-image-gen"}
+MANUAL_EXTENSION_SKILLS = {
+    "banana": "seo-image-gen",
+    "profound": "seo-profound",
+    "seranking": "seo-seranking",
+}
 ALLOWED_CORE_SCRIPTS = frozenset(
     {
         "agent_ux_check.py", "agentic_check.py", "agentic_fix.py", "analyze_visual.py", "backlinks_auth.py",
         "bing_webmaster.py", "capture_screenshot.py", "commoncrawl_graph.py",
         "content_humanize.py", "content_quality.py", "content_verify.py",
-        "crux_history.py", "dataforseo_costs.py", "dataforseo_merchant.py",
+        "crawl_site.py", "crux_history.py", "dataforseo_costs.py", "dataforseo_merchant.py",
         "dataforseo_normalize.py", "domain_history.py", "drift_baseline.py",
         "drift_compare.py", "drift_history.py", "drift_report.py", "fetch_page.py",
         "ga4_report.py", "gbp_deprecation_lint.py", "google_auth.py",
         "google_report.py", "gsc_inspect.py", "gsc_query.py", "indexing_notify.py",
-        "indexnow_submit.py", "iptc_ai_label.py", "keyword_planner.py",
+        "indexnow_submit.py", "iptc_ai_label.py", "keyword_discover.py", "keyword_planner.py",
         "keywordseverywhere_api.py",
         "lcp_subparts.py", "lighthouse_agentic.py", "matomo_auth.py", "matomo_report.py", "metadata_template.py",
-        "moz_api.py", "nlp_analyze.py", "pagespeed_check.py",
+        "moz_api.py", "nlp_analyze.py", "page_checks.py", "pagespeed_check.py",
         "parasite_risk.py", "parse_html.py", "preload_check.py", "render_page.py",
         "portability_check.py", "consistency_check.py",
         "schema_ecommerce_validate.py", "schema_generate.py", "seo_updates.py",
-        "sitemap_discovery.py", "sync_flow.py", "ucp_check.py", "unlighthouse_run.py",
-        "url_safety.py", "validate_backlink_report.py", "verify_backlinks.py",
+        "shopify_crawl.py", "shopify_env.py",
+        "sitemap_discovery.py", "sync_flow.py", "transport_check.py", "ucp_check.py",
+        "unlighthouse_run.py",
+        "url_safety.py", "validate_audit_data.py", "validate_backlink_report.py", "verify_backlinks.py",
         "youtube_search.py",
     }
 )
@@ -212,11 +218,40 @@ def _status(root: Path) -> dict[str, Any]:
     }
 
 
+# dyld's own default fallback list. Setting DYLD_FALLBACK_LIBRARY_PATH
+# replaces it, so it is kept at the end.
+_DYLD_DEFAULT_FALLBACK = ("~/lib", "/usr/local/lib", "/usr/lib")
+# Homebrew prefixes (Apple silicon, Intel). WeasyPrint dlopens Pango, GObject
+# and HarfBuzz by bare name, and Homebrew's lib directory is not on dyld's
+# search path.
+_HOMEBREW_LIB_DIRS = ("/opt/homebrew/lib", "/usr/local/lib")
+
+
+def _darwin_library_fallback(current: str | None) -> str | None:
+    """Return a DYLD_FALLBACK_LIBRARY_PATH that also covers Homebrew.
+
+    The launcher runs through /usr/bin/env bash, which SIP protects, so any
+    DYLD_* variable the user exported is stripped before Python starts. The
+    PDF report then fails to load WeasyPrint even with Pango installed.
+    Returns None when nothing needs to change.
+    """
+    existing = [part for part in (current or "").split(":") if part]
+    base = existing or [os.path.expanduser(p) for p in _DYLD_DEFAULT_FALLBACK]
+    extra = [d for d in _HOMEBREW_LIB_DIRS if os.path.isdir(d) and d not in base]
+    if not extra:
+        return None
+    return ":".join(extra + base)
+
+
 def _safe_env(status: dict[str, Any]) -> dict[str, str]:
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     env["PLAYWRIGHT_BROWSERS_PATH"] = str(status["data_dir"] / "ms-playwright")
+    if sys.platform == "darwin":
+        fallback = _darwin_library_fallback(env.get("DYLD_FALLBACK_LIBRARY_PATH"))
+        if fallback:
+            env["DYLD_FALLBACK_LIBRARY_PATH"] = fallback
     return env
 
 
@@ -290,6 +325,23 @@ class SetupLock:
         self.path.unlink(missing_ok=True)
 
 
+def _replace_with_retry(source: Path, target: Path, attempts: int = 8) -> None:
+    """Swap a directory into place, tolerating Windows handle-release lag.
+
+    Right after pip or Playwright writes a venv, Windows (often Defender) can
+    hold handles in it briefly, so the rename fails with WinError 5 and then
+    succeeds about a second later.
+    """
+    for attempt in range(attempts):
+        try:
+            source.replace(target)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.25 * (attempt + 1))
+
+
 def command_setup(args: argparse.Namespace) -> int:
     if not _python_supported():
         print(_python_range_message(), file=sys.stderr)
@@ -351,9 +403,9 @@ def command_setup(args: argparse.Namespace) -> int:
             )
             shutil.rmtree(backup, ignore_errors=True)
             if final_venv.exists():
-                final_venv.replace(backup)
+                _replace_with_retry(final_venv, backup)
                 previous_moved = True
-            staged.replace(final_venv)
+            _replace_with_retry(staged, final_venv)
             swapped = True
             state = dict(status["expected"])
             state["browser_ready"] = browser_ready
@@ -368,7 +420,7 @@ def command_setup(args: argparse.Namespace) -> int:
             if swapped:
                 shutil.rmtree(final_venv, ignore_errors=True)
             if previous_moved and had_previous and backup.exists():
-                backup.replace(final_venv)
+                _replace_with_retry(backup, final_venv)
         print(f"Claude SEO setup failed: {_redact(str(exc))}", file=sys.stderr)
         return 1
     if browser_ready or args.skip_browser:

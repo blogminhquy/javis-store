@@ -2172,7 +2172,7 @@
         "vi": "Bộ skill quy trình làm việc nổi nhất cho dân lập trình (obra/superpowers): brainstorm trước khi code, viết và thực thi plan, TDD, gỡ lỗi có hệ thống, review code hai chiều, git worktree, kiểm chứng trước khi báo xong.",
         "en": "The most popular workflow skills for developers (obra/superpowers): brainstorm before coding, write and execute plans, TDD, systematic debugging, both sides of code review, git worktrees, verify before claiming done."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Jesse Vincent",
         "url": "https://github.com/obra/superpowers"
@@ -2184,15 +2184,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.superpowers",
       "source": "https://github.com/obra/superpowers",
       "license": "MIT",
       "upstream": {
         "repo": "obra/superpowers",
         "ref": "main",
-        "commit": "2ce8aa15d05bd57213e6f746f953aafb7ded7a8b",
-        "synced": "2026-10-28"
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -2214,9 +2214,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-superpowers-1.0.1.zip",
-        "sha256": "31946f9fe7ed8715c280cd4a7524663c9b15de9d9b9b085d747d6caeee03d176",
-        "size": 197647
+        "url": "dist/javis-superpowers-1.0.2.zip",
+        "sha256": "3b603be7e067ab607d4f18663af0a7bb45a30aad183deb36f83549378c0151a1",
+        "size": 195454
       }
     },
     {
@@ -3285,7 +3285,7 @@
         "vi": "Skill của Lemomo dựng phim ngắn hoàn toàn bằng code theo 59 phong cách (sơn dầu, màu nước, ukiyo-e, ảnh vệ tinh...): kịch bản, hình, nhạc, lồng tiếng. Cần Node 20+, ffmpeg, Python 3.11+; chạy tốt nhất với Claude.",
         "en": "Lemomo's skill for short films made entirely in code in 59 styles (oil paint, watercolor, ukiyo-e, satellite...): story, picture, score, narration. Needs Node 20+, ffmpeg, Python 3.11+; tuned for Claude."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Lemomo",
         "url": "https://github.com/lemomo-ai/lemo-opuscar"
@@ -3297,15 +3297,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.lemo-opuscar",
       "source": "https://github.com/lemomo-ai/lemo-opuscar",
       "license": "MIT",
       "upstream": {
         "repo": "lemomo-ai/lemo-opuscar",
         "ref": "main",
-        "commit": "413a6bd6d78ebd3bdd5abaec9538a26867f890df",
-        "synced": "2026-10-28"
+        "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3313,9 +3313,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-lemo-opuscar-1.0.0.zip",
-        "sha256": "0b7e1de517752f601a8ca09b5395f4f7fe2923d580e899aeccb3d893d12e28d8",
-        "size": 6934
+        "url": "dist/javis-lemo-opuscar-1.0.1.zip",
+        "sha256": "5dcf45d64ce19de8e180fc72744cf4c4fb5496064f50b82f08429d7f3a488269",
+        "size": 10972
       }
     },
     {
@@ -3329,7 +3329,7 @@
         "vi": "Bộ skill chính chủ của Remotion (remotion.dev): tạo dự án video bằng React, hoạt hình, chữ và hiệu ứng, phụ đề, bản đồ, xem trước và xuất video. Theo repo gốc, cập nhật mỗi khi Remotion sửa skill.",
         "en": "Remotion's official skills (remotion.dev): create React video projects, animation, type and effects, captions, maps, preview and render. Follows the source repo and updates whenever Remotion changes its skills."
       },
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": {
         "name": "Remotion",
         "url": "https://github.com/remotion-dev/skills"
@@ -3341,15 +3341,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-11-11",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.remotion",
       "source": "https://github.com/remotion-dev/skills",
       "license": "Remotion License",
       "upstream": {
         "repo": "remotion-dev/skills",
         "ref": "main",
-        "commit": "1fc074b74b95cfecf7b1e419132f2cfe23dafebe",
-        "synced": "2026-11-11"
+        "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3357,6 +3357,7 @@
           "remotion-captions",
           "remotion-create",
           "remotion-docs",
+          "remotion-elements",
           "remotion-interactivity",
           "remotion-license",
           "remotion-maps",
@@ -3369,9 +3370,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-remotion-1.0.4.zip",
-        "sha256": "3bb604a11fb6c9dafeb5b1f27065af253416498d3c7c8fa05d7d947438440160",
-        "size": 884550
+        "url": "dist/javis-remotion-1.0.5.zip",
+        "sha256": "11d6ec13672886cd3c45e9ee6b9f3a9a86bb6dec1e34538863c2965e35e50a3e",
+        "size": 416995
       }
     },
     {
@@ -3515,7 +3516,7 @@
         "vi": "12 skill chính chủ Anthropic (anthropics/skills): thiết kế giao diện đẹp, poster và ảnh nghệ thuật, nhận diện thương hiệu, bộ theme, văn bản nội bộ, dựng trang web, kiểm thử web, viết MCP và tự tạo skill mới.",
         "en": "12 official Anthropic skills (anthropics/skills): polished front-end design, posters and generative art, brand guidelines, theme sets, internal comms, web artifacts, web app testing, building MCP servers and creating new skills."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Anthropic",
         "url": "https://github.com/anthropics/skills"
@@ -3527,15 +3528,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-10-29",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.anthropic-skills",
       "source": "https://github.com/anthropics/skills",
       "license": "Apache-2.0",
       "upstream": {
         "repo": "anthropics/skills",
         "ref": "main",
-        "commit": "ca45fc496a3436251f191354091d557da31c15b5",
-        "synced": "2026-10-29"
+        "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3554,9 +3555,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-anthropic-skills-1.0.1.zip",
-        "sha256": "27033e346e8f7cde732223a7f38edbbf8a6b35302783c8b6b61085c23372a7dc",
-        "size": 3737143
+        "url": "dist/javis-anthropic-skills-1.0.2.zip",
+        "sha256": "3cec816e5a4e8437e69c8efd2be5d56151fc91fa7267af5f1311bae27cdfec51",
+        "size": 3951005
       }
     },
     {
@@ -3657,7 +3658,7 @@
         "vi": "12 skill của GitNexus: dựng đồ thị phụ thuộc của cả codebase rồi dùng nó để khám phá mã, gỡ lỗi, đánh giá tác động trước khi sửa, refactor, review PR. Cần chạy npx gitnexus analyze. Giấy phép chỉ cho dùng phi thương mại.",
         "en": "12 GitNexus skills: index the whole codebase into a dependency graph and use it to explore code, debug, check impact before an edit, refactor and review PRs. Needs npx gitnexus analyze. Licensed for noncommercial use only."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "Abhigyan Patwari",
         "url": "https://github.com/abhigyanpatwari/GitNexus"
@@ -3669,15 +3670,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-11-05",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.gitnexus",
       "source": "https://github.com/abhigyanpatwari/GitNexus",
       "license": "PolyForm-Noncommercial-1.0.0",
       "upstream": {
         "repo": "abhigyanpatwari/GitNexus",
         "ref": "main",
-        "commit": "fb85794c621f89217ceb7fc9e708459e4f21ba77",
-        "synced": "2026-11-05"
+        "commit": "607ec1ef09aa1c7ac11c8521e5e2f87705cd7be8",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3696,9 +3697,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-gitnexus-1.0.2.zip",
-        "sha256": "308c9757a58f58953386d80dfbb93ba4307088f5bb11a17fb4f0a069ce012dc3",
-        "size": 150025
+        "url": "dist/javis-gitnexus-1.0.3.zip",
+        "sha256": "4b505d4cfea0082402be77ee84d548d7b827a0d455f0e1d82d1a05436057b608",
+        "size": 154620
       }
     },
     {
@@ -3712,7 +3713,7 @@
         "vi": "Skill sửa văn bản cho bớt mùi AI: nhận ra và gỡ các dấu hiệu quen thuộc (từ sáo rỗng, câu ba vế, kết luận chung chung) để bài viết đọc như người thật viết. Dùng tốt nhất với nội dung tiếng Anh.",
         "en": "Edits text so it stops sounding like AI: spots and removes the familiar tells (stock words, rule of three, vague wrap-ups) so the piece reads as written by a person. Works best on English."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Siqi Chen",
         "url": "https://github.com/blader/humanizer"
@@ -3724,15 +3725,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.humanizer",
       "source": "https://github.com/blader/humanizer",
       "license": "MIT",
       "upstream": {
         "repo": "blader/humanizer",
         "ref": "main",
-        "commit": "0ef9fe5bc3572734fd3ae6c448fe00a30cd5dcf0",
-        "synced": "2026-10-28"
+        "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3740,9 +3741,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-humanizer-1.0.0.zip",
-        "sha256": "a1b621385d0ae105d5d3654c31c7b9a0676d293fe7e4a08e50821e63b80a7fa7",
-        "size": 28082
+        "url": "dist/javis-humanizer-1.0.1.zip",
+        "sha256": "6a566208322945a1804be2604683e047e4b9f300c8a5986927ff433649542e61",
+        "size": 30780
       }
     },
     {
@@ -3756,7 +3757,7 @@
         "vi": "Bộ skill của HeyGen để AI làm video bằng HTML: lên ý tưởng, dựng cảnh, hoạt hình, slideshow, lấy thiết kế từ Figma, chuyển dự án Remotion sang, rồi xuất video. Cần Node 22+ và ffmpeg.",
         "en": "HeyGen's skills for making video in HTML: plan, build scenes, animate, slideshows, pull designs from Figma, migrate Remotion projects, then render. Needs Node 22+ and ffmpeg."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "HeyGen",
         "url": "https://github.com/heygen-com/hyperframes"
@@ -3768,15 +3769,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.hyperframes",
       "source": "https://github.com/heygen-com/hyperframes",
       "license": "Apache-2.0",
       "upstream": {
         "repo": "heygen-com/hyperframes",
         "ref": "main",
-        "commit": "7758d9b8fd507384573eb56ba84cc62fb20444c6",
-        "synced": "2026-10-28"
+        "commit": "49b1df378a268fd2187d4c5513a8406db31e1cf1",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3786,13 +3787,15 @@
           "hyperframes-registry",
           "media-use",
           "remotion-to-hyperframes",
-          "slideshow"
+          "reverse-any-video",
+          "slideshow",
+          "style-sampling"
         ]
       },
       "download": {
-        "url": "dist/javis-hyperframes-1.0.0.zip",
-        "sha256": "0752ec2c49cd594b5e61cacb15a65c4182a90c68264cdecb541f56ae76f263ad",
-        "size": 2077750
+        "url": "dist/javis-hyperframes-1.0.1.zip",
+        "sha256": "288f204f0f996b93732ccdfbce0c7ff7ecc1215553633ed7e5f8197648879aa6",
+        "size": 2226174
       }
     },
     {
@@ -3806,7 +3809,7 @@
         "vi": "52 skill marketing của Corey Haines, repo marketing nhiều sao nhất: viết copy, tối ưu chuyển đổi, SEO và SEO cho AI, quảng cáo, email, định giá, ra mắt sản phẩm, giới thiệu bạn bè, đo lường, chống rời bỏ.",
         "en": "Corey Haines's 52 marketing skills, the most-starred marketing repo: copywriting, conversion, SEO and AI search, ads, email, pricing, launches, referrals, analytics and churn prevention."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Corey Haines",
         "url": "https://github.com/coreyhaines31/marketingskills"
@@ -3818,15 +3821,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-10-30",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.marketingskills",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "license": "MIT",
       "upstream": {
         "repo": "coreyhaines31/marketingskills",
         "ref": "main",
-        "commit": "820ad2c1c0ac4cc350158bd7912c753681a7d173",
-        "synced": "2026-10-30"
+        "commit": "7f27586ad939437a79600c5643278073cdbc089d",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3873,6 +3876,7 @@
           "prospecting",
           "public-relations",
           "referrals",
+          "reverse-engineer-marketing",
           "revops",
           "sales-enablement",
           "schema",
@@ -3885,9 +3889,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-marketingskills-1.0.1.zip",
-        "sha256": "67f8b7e94666753ed98541a3aac3189da4836cf50142a45c1d74d61875ae6857",
-        "size": 1691426
+        "url": "dist/javis-marketingskills-1.0.2.zip",
+        "sha256": "787195c938a8e2ecf73dcf33d01aa25d2f44387141cc8ef0e34586b24be7ff09",
+        "size": 1931681
       }
     },
     {
@@ -3901,7 +3905,7 @@
         "vi": "Bộ skill của Matt Pocock: thiết kế codebase, chẩn đoán lỗi, TDD, viết spec và chia ticket, review code, nguyên mẫu nhanh, cùng các skill làm việc như hỏi vặn ý tưởng (grill-me), bàn giao, viết cho AI agent.",
         "en": "Matt Pocock's skills: codebase design, diagnosing bugs, TDD, writing specs and splitting tickets, code review, quick prototypes, plus working skills such as grill-me, handoffs and writing for agents."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "Matt Pocock",
         "url": "https://github.com/mattpocock/skills"
@@ -3913,15 +3917,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-10-30",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.mattpocock",
       "source": "https://github.com/mattpocock/skills",
       "license": "MIT",
       "upstream": {
         "repo": "mattpocock/skills",
         "ref": "main",
-        "commit": "a496f5513d4a4cf889bc48e189e579f4b0bdf6aa",
-        "synced": "2026-10-30"
+        "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3955,9 +3959,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-mattpocock-1.0.2.zip",
-        "sha256": "f4d0959259f69de481951438c9c447693d570a16fb1c1cb0558afd4add2f8adb",
-        "size": 113505
+        "url": "dist/javis-mattpocock-1.0.3.zip",
+        "sha256": "7688912778b7bc223e6dd87a851780cc3106faebc9b18ff1ce1b4dcf450ca03d",
+        "size": 113659
       }
     },
     {
@@ -3971,7 +3975,7 @@
         "vi": "Skill của REA (Reverse Engineer Anything), repo AI đang nổi nhất GitHub: phân tích app Electron/JavaScript, tệp chạy, firmware và trang web khi không có mã nguồn, so sánh phiên bản, dịch ngược. Cần cài công cụ rea (npm rea-agents).",
         "en": "The REA (Reverse Engineer Anything) skill, GitHub's top trending AI repo: analyse Electron/JavaScript apps, binaries, firmware and web apps without their source, compare versions, decompile. Needs the rea tool (npm rea-agents)."
       },
-      "version": "1.0.10",
+      "version": "1.0.11",
       "author": {
         "name": "morluto",
         "url": "https://github.com/morluto/rea"
@@ -3983,15 +3987,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-11-09",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.rea",
       "source": "https://github.com/morluto/rea",
       "license": "MIT",
       "upstream": {
         "repo": "morluto/rea",
         "ref": "main",
-        "commit": "dda2d4029548f820bf5621b3bc1dd1ce381446a2",
-        "synced": "2026-11-09"
+        "commit": "f15a2ddeeab05360a859afe941e7a9db221b743c",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -3999,9 +4003,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-rea-1.0.10.zip",
-        "sha256": "1226db392e4f94e4fa1a78c3cd640cf2c2f7a4f6eeab9513fefd036ac0e60d08",
-        "size": 75918
+        "url": "dist/javis-rea-1.0.11.zip",
+        "sha256": "c6f06bb96d4a459c70f252ba94022fd1b6e7dbfc46d6768400e004f040533c1a",
+        "size": 101890
       }
     },
     {
@@ -4015,7 +4019,7 @@
         "vi": "Bộ skill thiết kế giao diện nổi nhất: kho phong cách, bảng màu, cặp font và quy tắc UX để AI dựng trang web, landing page, banner, slide và hệ thống thiết kế đẹp ngay lần đầu. Cần Python 3.",
         "en": "The most popular interface design skills: a library of styles, palettes, font pairings and UX rules so the AI builds websites, landing pages, banners, slides and design systems that look right first time. Needs Python 3."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Next Level Builder",
         "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
@@ -4027,15 +4031,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.ui-ux-pro-max",
       "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
       "license": "MIT",
       "upstream": {
         "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
         "ref": "main",
-        "commit": "28b3b8dee8c976df4fa3e94aed4e092ad43fcb03",
-        "synced": "2026-10-28"
+        "commit": "81926e821c58e2fd2072db285ff21ae68c19d01f",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -4049,9 +4053,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-ui-ux-pro-max-1.0.0.zip",
-        "sha256": "257be9a6a34a1318ba0f9a4b6ac94337fc2686ff43c281299fce41ef74ba485b",
-        "size": 3552640
+        "url": "dist/javis-ui-ux-pro-max-1.0.1.zip",
+        "sha256": "b8eee5f1df42a242892011c7a880d1fda62ce888f2eda325d0f1e286c742e240",
+        "size": 3631058
       }
     },
     {
@@ -4065,7 +4069,7 @@
         "vi": "Skill chính chủ của Vercel: thực hành tốt nhất cho React và Next.js, React Native, hiệu ứng chuyển trang, nguyên tắc thiết kế giao diện web, viết nội dung rõ ràng, và triển khai lên Vercel.",
         "en": "Vercel's official skills: React and Next.js best practices, React Native, view transitions, web interface design guidelines, clear writing, and deploying to Vercel."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Vercel",
         "url": "https://github.com/vercel-labs/agent-skills"
@@ -4077,15 +4081,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.vercel-skills",
       "source": "https://github.com/vercel-labs/agent-skills",
       "license": "MIT",
       "upstream": {
         "repo": "vercel-labs/agent-skills",
         "ref": "main",
-        "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
-        "synced": "2026-10-28"
+        "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -4101,9 +4105,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-vercel-skills-1.0.0.zip",
-        "sha256": "5fe757668b3553f0e66ef30aa091a4d6ce959c57aa51e55407609e58ef4aee75",
-        "size": 554257
+        "url": "dist/javis-vercel-skills-1.0.1.zip",
+        "sha256": "a94aa808d6760facaea86abac611bdd3afac141c3961c5712822acb60981e716",
+        "size": 558717
       }
     },
     {
@@ -4162,7 +4166,7 @@
         "vi": "Skill lập kế hoạch kiểu Manus: việc dài được chia thành kế hoạch, ghi chú và tiến độ trong tệp markdown, nên AI không quên mục tiêu giữa chừng và làm tiếp được sau khi gián đoạn.",
         "en": "Manus-style planning: long tasks keep their plan, findings and progress in markdown files, so the AI does not lose the goal halfway and can pick up after an interruption."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Ahmad Othman Adi",
         "url": "https://github.com/OthmanAdi/planning-with-files"
@@ -4174,15 +4178,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.planning-with-files",
       "source": "https://github.com/OthmanAdi/planning-with-files",
       "license": "MIT",
       "upstream": {
         "repo": "OthmanAdi/planning-with-files",
         "ref": "master",
-        "commit": "dcdfb278de53fdb69b2067ea173dbb1de45345a3",
-        "synced": "2026-10-28"
+        "commit": "d2ad4277f0adc69f4b69444e53411e989ee4f997",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -4190,9 +4194,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-planning-with-files-1.0.0.zip",
-        "sha256": "92fdc2ab824e2a9956b0122b9a24e8d280c14195fc1e753d4a7de8bbcf8f71d4",
-        "size": 161956
+        "url": "dist/javis-planning-with-files-1.0.1.zip",
+        "sha256": "93781edc933917d344d2d77f15fe401101a2165840909d1d5402f9108419d7a2",
+        "size": 202991
       }
     },
     {
@@ -4329,7 +4333,7 @@
         "vi": "Trọn bộ agency-agents, hơn 280 agent chuyên gia theo 18 nhóm: lập trình, thiết kế, marketing, quảng cáo, bán hàng, tài chính, bảo mật, làm game, bản đồ GIS, chuyên gia ngành. Mỗi agent có tính cách, quy trình và đầu ra rõ ràng. Muốn cài lẻ từng agent thì tìm ở tab Agent.",
         "en": "The full agency-agents set, 280+ expert agents in 18 divisions: engineering, design, marketing, paid media, sales, finance, security, game development, GIS, industry specialists. Each has a personality, process and clear deliverables. To install one at a time, see the Agents tab."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "msitarzewski",
         "url": "https://github.com/msitarzewski/agency-agents"
@@ -4341,15 +4345,15 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-11-09",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.agency-agents",
       "source": "https://github.com/msitarzewski/agency-agents",
       "license": "MIT",
       "upstream": {
         "repo": "msitarzewski/agency-agents",
         "ref": "main",
-        "commit": "8ae6164602c95ca78828b148b9052460ee426885",
-        "synced": "2026-11-09"
+        "commit": "dca2ec4dfad654e7e0b355786aa79566ecdeb7d1",
+        "synced": "2026-12-05"
       },
       "provides": {
         "agents": [
@@ -4639,9 +4643,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-agency-agents-1.0.2.zip",
-        "sha256": "c9d85a919df4ad48eed5b6d0479928d67eb2cac95d154b06f4d463ea10e6bf30",
-        "size": 1768157
+        "url": "dist/javis-agency-agents-1.0.3.zip",
+        "sha256": "8403cc74087466a82db1cbcbb9f4e071cd7e56422ae045d65e5ab39859055b4b",
+        "size": 1768513
       }
     },
     {
@@ -6293,7 +6297,7 @@
         "vi": "Thiết kế schema, tối ưu truy vấn, chiến lược index và tinh chỉnh hiệu năng cho PostgreSQL, MySQL và các nền tảng mới như Supabase, PlanetScale.",
         "en": "Expert database specialist focusing on schema design, query optimization, indexing strategies, and performance tuning for PostgreSQL, MySQL, and modern databases like Supabase and PlanetScale."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "msitarzewski",
         "url": "https://github.com/msitarzewski/agency-agents"
@@ -6305,7 +6309,7 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-10-29",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.agency.engineering-database-optimizer",
       "source": "https://github.com/msitarzewski/agency-agents/blob/main/engineering/engineering-database-optimizer.md",
       "license": "MIT",
@@ -6316,9 +6320,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-agency-engineering-database-optimizer-1.0.0.zip",
-        "sha256": "0ebdcca1370825608fe29aa03cbf2bcca79c028e7e86fc3fcbc08915f75780c0",
-        "size": 5068
+        "url": "dist/javis-agency-engineering-database-optimizer-1.0.1.zip",
+        "sha256": "ae350d910a8df4bcbbcf68e38e0d0f4ec80e27b22715e07d7a5e8341f513eae3",
+        "size": 5394
       }
     },
     {
@@ -13664,7 +13668,7 @@
         "vi": "Bảo mật phòng thủ: quét mọi lần nộp code tìm khoá bí mật và dữ liệu nhạy cảm trước tiên, rồi triển khai hoặc soát các lớp kiểm soát bảo mật theo chuẩn của tổ chức.",
         "en": "Defensive application security specialist who scans every code submission for secrets and sensitive data exposure before anything else, then implements or audits security controls following the organization's security standard - covering authentication, authorization, tokens, cookies, HTTP..."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "msitarzewski",
         "url": "https://github.com/msitarzewski/agency-agents"
@@ -13676,7 +13680,7 @@
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-11-06",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.agency.security-senior-secops",
       "source": "https://github.com/msitarzewski/agency-agents/blob/main/security/security-senior-secops.md",
       "license": "MIT",
@@ -13687,9 +13691,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-agency-security-senior-secops-1.0.1.zip",
-        "sha256": "6d5f61c0695fae4e4b82cf2a7db79c54077b21749c93453fd0c5081c13a2c094",
-        "size": 14868
+        "url": "dist/javis-agency-security-senior-secops-1.0.2.zip",
+        "sha256": "07cad47ac8f44240114df18a6dabbe7f4d88939e5bed5a83c493e76bfa393ba5",
+        "size": 14899
       }
     },
     {
@@ -15692,7 +15696,7 @@
         "vi": "24 skill SEO của Claude SEO: kiểm tra cả website, phân tích từng trang, SEO kỹ thuật và Core Web Vitals, schema, sitemap, nội dung E-E-A-T, SEO địa phương, thương mại điện tử, backlink, SEO cho AI (GEO). Cần Python 3.11 trở lên.",
         "en": "24 Claude SEO skills: full site audits, single-page analysis, technical SEO and Core Web Vitals, schema, sitemaps, E-E-A-T content, local SEO, ecommerce, backlinks and AI search (GEO). Needs Python 3.11 or newer."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "AgriciDaniel",
         "url": "https://github.com/AgriciDaniel/claude-seo"
@@ -15704,15 +15708,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-11-06",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.claude-seo",
       "source": "https://github.com/AgriciDaniel/claude-seo",
       "license": "MIT",
       "upstream": {
         "repo": "AgriciDaniel/claude-seo",
         "ref": "main",
-        "commit": "6be93f45064ffbadced572b5d5c95f55fd263af0",
-        "synced": "2026-11-06"
+        "commit": "b209a0976b2bf5b1363c537c2505a53c2680316f",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -15720,6 +15724,7 @@
           "seo-agentic",
           "seo-audit",
           "seo-backlinks",
+          "seo-bing",
           "seo-cluster",
           "seo-competitor-pages",
           "seo-content",
@@ -15735,17 +15740,19 @@
           "seo-maps",
           "seo-page",
           "seo-plan",
+          "seo-posthog",
           "seo-programmatic",
           "seo-schema",
+          "seo-shopify",
           "seo-sitemap",
           "seo-sxo",
           "seo-technical"
         ]
       },
       "download": {
-        "url": "dist/javis-claude-seo-1.0.2.zip",
-        "sha256": "27533246873c23ab3b510e461c1aee3e6dbf619c68b9911e8d07a0da7af3171c",
-        "size": 676402
+        "url": "dist/javis-claude-seo-1.0.3.zip",
+        "sha256": "e96f3d08b8b56785deb0b6e9b78481acef9b3e82f94060b613a30bbbeda1d39d",
+        "size": 961938
       }
     },
     {
@@ -15798,7 +15805,7 @@
         "vi": "Skill chính chủ của Scrapling, thư viện cào web hơn 100 nghìn sao: dạy AI viết mã cào đúng API mới nhất, từ tải một trang, vượt chống bot (Cloudflare), chạy JavaScript, tới spider cào cả site có tạm dừng và chạy tiếp. Cần Python 3.10 trở lên. Dùng tốt nhất với bộ não có shell.",
         "en": "The official skill for Scrapling, the 100k-star web scraping library: teaches the AI to write scrapers against the current API, from a single fetch, anti-bot bypass (Cloudflare) and JavaScript rendering to full-site spiders with pause and resume. Needs Python 3.10+. Works best on an engine with a shell."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Karim Shoair (D4Vinci)",
         "url": "https://github.com/D4Vinci/Scrapling"
@@ -15810,15 +15817,15 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-11-12",
+      "updated": "2026-12-05",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.scrapling-skill",
       "source": "https://github.com/D4Vinci/Scrapling",
       "license": "BSD-3-Clause",
       "upstream": {
         "repo": "D4Vinci/Scrapling",
         "ref": "main",
-        "commit": "bb223f2f5fc8f743772751a5ce283ef7851ca6be",
-        "synced": "2026-11-12"
+        "commit": "6c61f60fc4bed0e3c673cc425bb5cd29671f39a1",
+        "synced": "2026-12-05"
       },
       "provides": {
         "skills": [
@@ -15826,9 +15833,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-scrapling-skill-1.0.0.zip",
-        "sha256": "61783c20f774029b045559c5a301d1e6e2f857262deeba0df2d5905477897f9f",
-        "size": 100478
+        "url": "dist/javis-scrapling-skill-1.0.1.zip",
+        "sha256": "e936265a2ce0817249243a52a1b5d5bff6392c0795b74bb8bf617dc58029dc7d",
+        "size": 100753
       }
     },
     {

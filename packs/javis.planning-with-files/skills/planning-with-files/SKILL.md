@@ -28,7 +28,7 @@ hooks:
         - type: command
           command: "[ -n \"${CLAUDE_PLUGIN_ROOT:-}\" ] && exit 0; SH=\"${CLAUDE_SKILL_DIR}/scripts/skill-hook.sh\"; [ -f \"$SH\" ] || SH=$(ls \"$HOME/.claude/skills/planning-with-files/scripts/skill-hook.sh\" \"$HOME/.claude/plugins/marketplaces/planning-with-files/scripts/skill-hook.sh\" 2>/dev/null | head -1); [ -n \"$SH\" ] && [ -f \"$SH\" ] && sh \"$SH\" --event=precompact; exit 0"
 metadata:
-  version: "3.25.2"
+  version: "3.29.4"
 ---
 
 # Planning with Files
@@ -133,8 +133,9 @@ This prevents visual/multimodal information from being lost.
 Before major decisions, read the plan file. This keeps goals in your attention window.
 
 ### 4. Update After Act
-After completing any phase:
-- Mark phase status: `in_progress` → `complete`
+As work progresses, update the plan:
+- Check each item (`[x]`) after verifying its result. Leave unfinished or unverified items unchecked (`[ ]`).
+- Set the phase to `complete` only when its work is verified and no checklist items remain open. If a step is skipped or deferred, record why in a plain note outside the checklist and link any follow-up.
 - Log any errors encountered
 - Note files created/modified
 
@@ -248,9 +249,13 @@ Helper scripts for automation:
 
 ### List saved plans
 
+For agent-readable paths and state, add `--json` (PowerShell: `-Json`) to the listing command. This optional read-only mode includes root files, selection uncertainty and bounded paging. See [the inventory schema and worker handoff](plan-inventory.md). It never runs during ordinary activation.
+
 To find a task before resuming it, run `sh "<skill-dir>/scripts/set-active-plan.sh" --list` or, in Windows PowerShell, `& "<skill-dir>/scripts/set-active-plan.ps1" -List`. Replace `<skill-dir>` with this installed skill directory and keep your current directory at the project root.
 
 This read-only command lists named plans and phase progress under the current directory's `.planning/`. `[active]` marks the shared default pointer; it does not bind a session. Concurrent tasks still require each host's `PLAN_ID` or separate worktrees.
+
+When hooks report that multiple plans are available, or every phase of a named plan is complete, run the listing command and tell the user which plans look finished. Archive only the plans the user approves: `--archive <id>` (PowerShell: `-Archive <id>`) previews the move to `.planning/.archive/`, `--yes` (`-Yes`) applies it, and `--restore <id>` (`-Restore <id>`) moves it back. Never archive on age or completion alone.
 
 ### Parallel task workflow
 
@@ -310,9 +315,9 @@ Both slash commands carry `disable-model-invocation: true`, so invoke them expli
 
 ### PreCompact hook (auto)
 
-Both supported routes register a `PreCompact` hook with matcher `"*"`. It fires for manual and automatic compaction after the relevant hook route is active. With a selected plan, it prints a diagnostic reminder and the recorded `Plan-SHA256` when present. It stays silent without a plan and never blocks compaction.
+Both supported routes register a `PreCompact` hook with matcher `"*"`. It fires for manual and automatic compaction after the relevant hook route is active. With a selected plan, it prints a progress reminder and the recorded `Plan-SHA256` when present. It stays silent without a plan and never blocks compaction.
 
-Claude Code does not support `additionalContext` for PreCompact. Successful stdout from this event is diagnostic output, so the hook cannot make the model flush progress before compaction. Keep progress current during the task and recover from the selected files on the next prompt. The recorded digest can be compared with the plan bytes; it does not establish human approval.
+The current [Claude Code hook reference](https://code.claude.com/docs/en/hooks#precompact-output) describes successful PreCompact stdout as instructions for the compaction summary. This hook does not write planning files or start a separate tool-writing turn, so its reminder does not guarantee that unsaved progress reaches disk. Keep progress current during the task and recover from the selected files after compaction. The recorded digest can be compared with the plan bytes; it does not establish human approval.
 
 ### `/plan-goal` slash command
 
@@ -429,8 +434,8 @@ The Stop gate blocks ONLY when all of these hold. Any single failure allows the 
 1. Mode is gated (the `.mode` file contains `gate`).
 2. An `in_progress` phase exists (not merely COMPLETE < TOTAL).
 3. `stop_hook_active` is false on the Stop hook stdin (already inside a forced continuation means allow stop).
-4. Block count is below the cap (default 20, `PWF_GATE_CAP` to override, reset at init-session).
-5. The ledger progressed since the previous block (a stall means allow stop).
+4. Block count is below the cap (default 20, `PWF_GATE_CAP` to override, reset at init-session). The cap counts blocks within the current phase: a phase that completed since the previous block starts a fresh budget.
+5. The progress fingerprint changed since the previous block. It combines completed and in-progress phase counts, `progress.md` lines, and total worker-ledger lines; an unchanged fingerprint allows the stop.
 
 The block reason is a fixed template plus the phase NAME only. Plan body text never enters the reason. Outside gated mode the wording is always advisory, never imperative (PR #180 lesson: imperative text in a `reason` field becomes a continuation command).
 
@@ -450,16 +455,16 @@ Hosts without a blocking Stop hook still get autonomous mode (low recitation + l
 
 The gate carries its own guards so a runaway loop cannot run unbounded, independent of any undocumented host behavior:
 
-- Persistent block counter in `.planning/<id>/.stop_blocks`, reset at init-session. Without the reset, a previous run's count would let the next run stop instantly.
-- Cap (default 20) on consecutive blocks. At the cap, the gate allows the stop.
-- Stall detection: no new ledger line since the previous block means the model is not progressing, so the gate allows the stop.
+- Persistent block counter in `.planning/<id>/.stop_blocks`, reset at init-session and restarted by a completed phase. Without the reset, a previous run's count would let the next run stop instantly; without the per-phase restart, the cap becomes a lifetime total that ends a long plan (issue #376).
+- Cap (default 20) on consecutive blocks within a phase. At the cap, the gate allows the stop.
+- Stall detection: the fingerprint combines completed and in-progress phase counts, `progress.md` lines, and total worker-ledger lines. An unchanged fingerprint means the model is not progressing, so the gate allows the stop.
 - `stop_hook_active` and the host block cap are backstops, not the primary guard. The counter and stall detector are deterministic and do not depend on undocumented platform fields.
 
 ### Ledger contract summary
 
 In autonomous and gated mode the raw `progress.md` tail injection is replaced by a synthesized summary from `scripts/ledger-summary.sh`. The summary reports tick count, phase complete/total, the in_progress phase heading, and the last event type per agent. No free text from disk reaches the model context, and the block carries no timestamps, so it is KV-cache stable by construction.
 
-The machine ledger lives at `.planning/<id>/ledger-<agent>.jsonl`, append-only, one JSON object per line. Workers append to their own ledger; the orchestrator owns `task_plan.md`. The gate's stall detector reads the ledger (a semantic signal) rather than `progress.md` mtime (which moves on any touch). See `scripts/ledger-append.sh` and `scripts/ledger-summary.sh`.
+The machine ledger lives at `.planning/<id>/ledger-<agent>.jsonl`, append-only, one JSON object per line. Workers append to their own ledger; the orchestrator owns `task_plan.md`. The gate's stall detector compares phase counts, `progress.md` lines, and total worker-ledger lines rather than file mtimes. See `scripts/ledger-append.sh` and `scripts/ledger-summary.sh`.
 
 ### Trying it
 
@@ -486,7 +491,7 @@ This skill uses PreToolUse and UserPromptSubmit hooks to inject plan context. Ho
 - Activated hooks place selected project planning data into model context. External material copied into planning files remains untrusted.
 - Automatic recovery and bare `session-catchup.py` do not inspect host session stores. Explicit `--metadata` reads same-project local session records and emits aggregate counts only; explicit `--replay` may emit bounded nonce-framed excerpts.
 - The shipped catchup path contains no network request or upload operation. Hook output may still become part of a request made by the host agent to its configured model provider.
-- Default Stop behavior is advisory. Optional gated mode can request continuation only through a capable host. It evaluates mode, phase status, Stop-hook state, block count, and ledger progress; it never executes commands declared in Markdown.
+- Default Stop behavior is advisory. Optional gated mode can request continuation only through a capable host. It evaluates mode, Stop-hook state, the phase-scoped block count, and the gate progress fingerprint; it never executes commands declared in Markdown.
 
 ### Two layers of defense
 
