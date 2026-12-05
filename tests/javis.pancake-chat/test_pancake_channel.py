@@ -35,6 +35,11 @@ sys.path.insert(0, str(SERVER))
 
 STATE = tempfile.mkdtemp(prefix="javis-pancake-channel-")
 os.environ["JAVIS_STATE_DIR"] = STATE
+# Javis OS 2026-12-04 (#2108): a live bot waits a random few seconds before it sends, on top of waiting for the customer
+# to finish typing. Part 7 drives a live bot and gives the reply 15 seconds, so the random wait made it fail about one
+# run in two. Javis OS's own tests skip that wait the same way (tests/python/_paths.py); this test checks the reply,
+# not the wait. Set before chatbot_runtime is imported: it reads the flag once.
+os.environ["JAVIS_NO_REPLY_DELAY"] = "1"
 
 fails = []
 
