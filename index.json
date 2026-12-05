@@ -1,7 +1,7 @@
 {
   "format": "javis-pack-index",
   "format_version": 1,
-  "updated": "2026-12-01",
+  "updated": "2026-12-05",
   "store": {
     "name": "Kho cài đặt Javis",
     "url": "https://git.javisos.com/javis-store"
@@ -15829,6 +15829,83 @@
         "url": "dist/javis-scrapling-skill-1.0.0.zip",
         "sha256": "61783c20f774029b045559c5a301d1e6e2f857262deeba0df2d5905477897f9f",
         "size": 100478
+      }
+    },
+    {
+      "id": "javis.claude-ads",
+      "kind": "skill",
+      "name": {
+        "vi": "Paid Ads (Claude Ads): Kiểm tra và tối ưu quảng cáo",
+        "en": "Paid Ads (Claude Ads): Audit and optimise paid ads"
+      },
+      "description": {
+        "vi": "34 skill quảng cáo của Claude Ads: kiểm tra tài khoản trên 12 nền tảng (Google, Meta, TikTok...), tìm chỗ đốt tiền, tính ROAS và điểm hoà vốn, lên ngân sách, viết nội dung quảng cáo, soát trang đích. Mặc định chỉ đọc, không tự sửa tài khoản. Cần Python 3.11 trở lên.",
+        "en": "34 Claude Ads skills: audit ad accounts on 12 platforms (Google, Meta, TikTok...), find wasted spend, compute ROAS and break-even, plan budgets, write ad copy, review landing pages. Read-only by default, never changes your accounts on its own. Needs Python 3.11 or newer."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "AgriciDaniel",
+        "url": "https://github.com/AgriciDaniel/claude-ads"
+      },
+      "category": "marketing",
+      "category_label": {
+        "vi": "Marketing",
+        "en": "Marketing"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-12-05",
+      "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.claude-ads",
+      "source": "https://github.com/AgriciDaniel/claude-ads",
+      "license": "MIT",
+      "upstream": {
+        "repo": "AgriciDaniel/claude-ads",
+        "ref": "main",
+        "commit": "660b53340df3a0fb58347d3b4ea5bd4feff3145b",
+        "synced": "2026-12-05"
+      },
+      "provides": {
+        "skills": [
+          "paid-ads",
+          "ads-amazon",
+          "ads-apple",
+          "ads-attribution",
+          "ads-audit",
+          "ads-budget",
+          "ads-competitor",
+          "ads-create",
+          "ads-creative",
+          "ads-dna",
+          "ads-generate",
+          "ads-google",
+          "ads-landing",
+          "ads-launch",
+          "ads-linkedin",
+          "ads-math",
+          "ads-meta",
+          "ads-microsoft",
+          "ads-monitor",
+          "ads-optimize",
+          "ads-photoshoot",
+          "ads-pinterest",
+          "ads-plan",
+          "ads-reddit",
+          "ads-report",
+          "ads-research",
+          "ads-server-side-tracking",
+          "ads-setup",
+          "ads-snapchat",
+          "ads-test",
+          "ads-tiktok",
+          "ads-validate",
+          "ads-x",
+          "ads-youtube"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-claude-ads-1.0.0.zip",
+        "sha256": "20a856a8161409cb439ae479033fcd885f87fcc12075423576634a6988e2cc84",
+        "size": 572071
       }
     }
   ]

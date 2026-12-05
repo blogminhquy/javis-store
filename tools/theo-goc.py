@@ -64,6 +64,11 @@ Bộ cài tay của chính tác giả gặp đúng chuyện này và viết lạ
 làm y vậy ở `javis_use_skill`. Đây là ngoại lệ DUY NHẤT của luật "không sửa byte nào", nên mọi
 cặp thay được ghi vào `docs/NGUON.md` cho người đọc gói thấy. Tệp mã không bao giờ bị thay.
 
+`thay` cũng dùng khi `doi_ten` đổi tên một skill mà skill khác trỏ tới bằng đường dẫn (claude-ads, 05/12/2026:
+skill gốc `ads` trùng tên skill của javis.marketingskills nên vào gói là `paid-ads`, và skill con viết
+`../ads/references/`). Lý do khi ấy khác chuyện biến của plugin, nên cấu hình khai thêm `thay_vi_sao` ở gốc: một câu
+NGUON.md in thay cho câu giải thích mặc định. Không khai thì NGUON.md giữ nguyên câu cũ (gói đang có không lên bản).
+
 Khi nào cần người duyệt
 -----------------------
 Kho có luật mọi gói đều được đọc trước khi trộn. Đồng bộ tự động không phá luật đó, nó chia hai:
@@ -193,6 +198,11 @@ def doc_cau_hinh(pid: str) -> dict:
                 raise LoiDongBo(f"{pid}: mục `agents` cần `nhan` có vi và en")
             if m.get("category") not in (c.get("nhom_kho") or {}):
                 raise LoiDongBo(f"{pid}: category {m.get('category')!r} chưa khai trong `nhom_kho`")
+    if "thay_vi_sao" in c:
+        v = c["thay_vi_sao"]
+        if not (isinstance(v, str) and v.strip() and "\n" not in v and len(v) <= 400 and not _GACH_DAI.search(v)
+                and any(m.get("thay") for m in chep)):
+            raise LoiDongBo(f"{pid}: `thay_vi_sao` là một câu (tối đa 400 ký tự, không gạch dài), chỉ khai khi có `thay`")
     if not _TIEN_TO_RE.match(str(c.get("tien_to") or "")):
         raise LoiDongBo(f"{pid}: `tien_to` chỉ gồm chữ thường, số, gạch nối, tối đa 16 ký tự")
     for cat, nhan in (c.get("nhom_kho") or {}).items():
@@ -532,11 +542,14 @@ def _nguon_md(c: dict, tu_dau: dict, tt: dict = None) -> str:
                  "| Trong gói | Gốc ở repo |", "|---|---|"]
         dong += [f"| `skills/{k['vao']}` | `{k['tu']}` |" for k in kem]
     thay = [t for m in c["chep"] for t in m.get("thay") or []]
-    if thay:
+    if thay and c.get("thay_vi_sao"):
+        dong += ["", f"Chữ duy nhất gói viết lại, trong tệp `.md`. {c['thay_vi_sao'].strip().rstrip('.:')}:", "",
+                 "| Gốc | Trong gói |", "|---|---|"]
+    elif thay:
         dong += ["", "Chữ duy nhất gói viết lại, trong tệp `.md` (giống bộ cài tay của tác giả). Javis không đặt",
                  "`CLAUDE_PLUGIN_ROOT` như plugin Claude Code, còn `CLAUDE_SKILL_DIR` là thư mục skill đang nạp:", "",
                  "| Gốc | Trong gói |", "|---|---|"]
-        dong += [f"| `{t['tu']}` | `{t['thanh']}` |" for t in thay]
+    dong += [f"| `{t['tu']}` | `{t['thanh']}` |" for t in thay]
     return "\n".join(dong) + "\n"
 
 

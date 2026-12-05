@@ -327,6 +327,40 @@ class TheoGoc(unittest.TestCase):
         with self.assertRaises(self.tg.LoiDongBo):
             self.dong_bo()
 
+    def test_thay_theo_doi_ten(self):
+        # claude-ads (05/12/2026): skill gốc trùng tên skill gói khác nên `doi_ten`, và skill con trỏ tới nó bằng
+        # `../ads/`. `thay` viết lại đường dẫn; `thay_vi_sao` thay câu giải thích về biến plugin trong NGUON.md.
+        (self.up / "skills" / "ads" / "references").mkdir(parents=True)
+        (self.up / "skills" / "ads" / "SKILL.md").write_text("---\nname: ads\ndescription: Gốc\n---\nGốc.\n",
+                                                             encoding="utf-8")
+        (self.up / "skills" / "ads" / "references" / "a.md").write_text("tham chiếu\n", encoding="utf-8")
+        (self.up / "skills" / "viet-thu" / "SKILL.md").write_text(
+            "---\nname: viet-thu\ndescription: Viết thư\n---\nĐọc `../ads/references/a.md`.\n", encoding="utf-8")
+        self.commit("skill gốc và skill con")
+        p = self.kho / "theo-goc" / "javis.thu.json"
+        c = json.loads(p.read_text(encoding="utf-8"))
+        c["chep"] = [{"tu": "skills", "den": "skills", "doi_ten": {"ads": "paid-ads"},
+                      "thay": [{"tu": "../ads/", "thanh": "../paid-ads/"}]}]
+        c["thay_vi_sao"] = "Skill gốc đổi tên thư mục nên đường dẫn đổi theo"
+        p.write_text(json.dumps(c), encoding="utf-8")
+        self.dong_bo()
+        goi = self.kho / "packs" / "javis.thu" / "skills"
+        con = goi / "viet-thu" / "SKILL.md"
+        self.assertIn("`../paid-ads/references/a.md`", con.read_text(encoding="utf-8"))
+        self.assertTrue((con.parent / "../paid-ads/references/a.md").resolve().is_file(), "đường dẫn mới có đích")
+        nguon = (self.kho / "packs" / "javis.thu" / "docs" / "NGUON.md").read_text(encoding="utf-8")
+        self.assertIn("trong tệp `.md`. Skill gốc đổi tên thư mục nên đường dẫn đổi theo:", nguon)
+        self.assertIn("| `../ads/` | `../paid-ads/` |", nguon)
+        self.assertNotIn("CLAUDE_PLUGIN_ROOT", nguon, "lý do riêng thay cho câu về biến plugin")
+        # Câu lý do sai dạng, hay khai mà không có `thay`, thì từ chối.
+        for sai in ("", "hai\ndòng", "có gạch " + chr(0x2014) + " dài", "x" * 401, 1):
+            p.write_text(json.dumps(dict(c, thay_vi_sao=sai)), encoding="utf-8")
+            with self.assertRaises(self.tg.LoiDongBo, msg=repr(sai)):
+                self.dong_bo()
+        p.write_text(json.dumps(dict(c, chep=[{"tu": "skills", "den": "skills"}])), encoding="utf-8")
+        with self.assertRaises(self.tg.LoiDongBo):
+            self.dong_bo()
+
     def test_thay_sai_bi_tu_choi(self):
         for thay in ("chuoi", [{"tu": "", "thanh": "a"}], [{"tu": "a", "thanh": "a"}], [{"tu": "a"}],
                      [{"tu": "a", "thanh": "b\nc"}], [{"tu": "a", "thanh": 1}], [{"tu": "a", "thanh": "b", "x": 1}]):
