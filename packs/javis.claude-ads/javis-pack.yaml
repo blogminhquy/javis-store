@@ -1,0 +1,15 @@
+format: javis-pack
+spec: 1
+id: javis.claude-ads
+version: 1.0.0
+name: {vi: "Paid Ads (Claude Ads): Kiểm tra và tối ưu quảng cáo", en: "Paid Ads (Claude Ads): Audit and optimise paid ads"}
+description: {vi: "34 skill quảng cáo của Claude Ads: kiểm tra tài khoản trên 12 nền tảng (Google, Meta, TikTok...), tìm chỗ đốt tiền, tính ROAS và điểm hoà vốn, lên ngân sách, viết nội dung quảng cáo, soát trang đích. Mặc định chỉ đọc, không tự sửa tài khoản. Cần Python 3.11 trở lên.",
+              en: "34 Claude Ads skills: audit ad accounts on 12 platforms (Google, Meta, TikTok...), find wasted spend, compute ROAS and break-even, plan budgets, write ad copy, review landing pages. Read-only by default, never changes your accounts on its own. Needs Python 3.11 or newer."}
+author: {name: "AgriciDaniel", url: "https://github.com/AgriciDaniel/claude-ads"}
+license: MIT
+homepage: "https://github.com/AgriciDaniel/claude-ads"
+compat: {app: ">=0.370.0"}
+# Gói theo repo gốc: thư mục skills/ do tools/theo-goc.py chép nguyên văn, đừng sửa tay.
+upstream: {repo: "AgriciDaniel/claude-ads", ref: "main"}
+provides:
+  skills: [paid-ads, ads-amazon, ads-apple, ads-attribution, ads-audit, ads-budget, ads-competitor, ads-create, ads-creative, ads-dna, ads-generate, ads-google, ads-landing, ads-launch, ads-linkedin, ads-math, ads-meta, ads-microsoft, ads-monitor, ads-optimize, ads-photoshoot, ads-pinterest, ads-plan, ads-reddit, ads-report, ads-research, ads-server-side-tracking, ads-setup, ads-snapchat, ads-test, ads-tiktok, ads-validate, ads-x, ads-youtube]

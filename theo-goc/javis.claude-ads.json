@@ -1,0 +1,62 @@
+{
+  "_doc": "Paid Ads (tên cũ Claude Ads) của AgriciDaniel, cùng tác giả với javis.claude-seo. Skill chép nguyên văn từ plugins/paid-ads/skills/. Gốc plugin plugins/paid-ads/ còn có scripts/, claude_ads_core/ (lõi Python, chỉ dùng thư viện chuẩn), control-plane/ và requirements.lock: `kem` đặt cả bốn vào skill gốc ở ĐÚNG vị trí tương đối như trong plugin, nên skill gốc đóng vai gốc plugin. Nhờ vậy lệnh tác giả ghi `PYTHONPATH=<plugin_root> python3 -m claude_ads_core` chạy được khi <plugin_root> là thư mục skill gốc (dòng Base directory Javis in kèm skill có tệp riêng, từ 0.370.0), script tự tìm lõi qua thư mục cha của scripts/, và lõi tự tìm control-plane/ (policy_root.py), không cần cài gì thêm. Skill gốc `ads` đổi tên thư mục thành `paid-ads` (tên plugin v3 của tác giả) vì javis.marketingskills đã có skill `ads`: brain có sẵn skill đó thì Javis đặt tên khác cho skill mới, và các skill con trỏ `../ads/references/` sẽ đọc nhầm sang skill của gói kia. `thay` viết lại đúng tiền tố đường dẫn đó theo tên mới. Không chép agents/ của plugin (hai worker của Claude Code; skill gốc tự chạy tuần tự trên host không có subagent, đúng như tác giả ghi), mods/ (Cockpit, mod riêng của Claude Code), install.sh và tests/.",
+  "repo": "AgriciDaniel/claude-ads",
+  "ref": "main",
+  "chep": [
+    {
+      "tu": "plugins/paid-ads/skills",
+      "den": "skills",
+      "doi_ten": {
+        "ads": "paid-ads"
+      },
+      "kem": [
+        {
+          "tu": "plugins/paid-ads/scripts",
+          "vao": "paid-ads/scripts"
+        },
+        {
+          "tu": "plugins/paid-ads/claude_ads_core",
+          "vao": "paid-ads/claude_ads_core"
+        },
+        {
+          "tu": "plugins/paid-ads/control-plane",
+          "vao": "paid-ads/control-plane"
+        },
+        {
+          "tu": "plugins/paid-ads/requirements.lock",
+          "vao": "paid-ads/requirements.lock"
+        }
+      ],
+      "thay": [
+        {
+          "tu": "../ads/",
+          "thanh": "../paid-ads/"
+        }
+      ]
+    }
+  ],
+  "thay_vi_sao": "Skill gốc `ads` nằm trong gói với tên thư mục `paid-ads` (javis.marketingskills đã có skill `ads`), nên đường dẫn từ skill con sang nó đổi theo",
+  "giay_phep": [
+    "LICENSE",
+    "LICENSE.md",
+    "LICENSE.txt"
+  ],
+  "goi": {
+    "name": {
+      "vi": "Paid Ads (Claude Ads): Kiểm tra và tối ưu quảng cáo",
+      "en": "Paid Ads (Claude Ads): Audit and optimise paid ads"
+    },
+    "description": {
+      "vi": "34 skill quảng cáo của Claude Ads: kiểm tra tài khoản trên 12 nền tảng (Google, Meta, TikTok...), tìm chỗ đốt tiền, tính ROAS và điểm hoà vốn, lên ngân sách, viết nội dung quảng cáo, soát trang đích. Mặc định chỉ đọc, không tự sửa tài khoản. Cần Python 3.11 trở lên.",
+      "en": "34 Claude Ads skills: audit ad accounts on 12 platforms (Google, Meta, TikTok...), find wasted spend, compute ROAS and break-even, plan budgets, write ad copy, review landing pages. Read-only by default, never changes your accounts on its own. Needs Python 3.11 or newer."
+    },
+    "author": "AgriciDaniel",
+    "category": "marketing",
+    "category_label": {
+      "vi": "Marketing",
+      "en": "Marketing"
+    },
+    "license": "MIT",
+    "compat": ">=0.370.0"
+  }
+}
