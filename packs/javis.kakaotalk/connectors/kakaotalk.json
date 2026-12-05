@@ -1,0 +1,90 @@
+{
+  "id": "kakaotalk",
+  "name": "KakaoTalk PC",
+  "icon": "assets/kakaotalk.png",
+  "category": "Nhắn tin",
+  "description": "Cho Javis lái KakaoTalk PC trên máy Windows của bạn: xem phòng chat đang mở, đọc tin, lấy link đã chia sẻ, gửi tin, gửi ảnh, gửi một tin cho nhiều phòng, canh từ khoá trong một phòng. Chỉ chạy khi Javis cài thẳng trên Windows và KakaoTalk PC đang mở, đã đăng nhập, giao diện tiếng Hàn. MCP cộng đồng, không chính thức: trong lúc làm nó mượn chuột, bàn phím và clipboard của máy.",
+  "status": "beta",
+  "transport": "stdio",
+  "command": "uvx",
+  "args": [
+    "--with",
+    "mcp~=1.3",
+    "--from",
+    "https://github.com/kronenz/kakaotalk-mcp/archive/7b41dd9da473e7a9e2f4b07ec27bdf3289fcc5fb.zip",
+    "kakaotalk-mcp"
+  ],
+  "ngoai_le_ban_chinh_thuc": "kakaotalk-mcp (của kronenz) chưa phát hành bản nào lên PyPI: README ghi `uvx kakaotalk-mcp` nhưng PyPI không có gói đó (soát 05/12/2026), nên chỉ có đường GitHub. Kho ghim đúng commit của tag v0.2.0 (7b41dd9) đã đọc mã, tải dạng tệp nén nên máy không cần git. `--with mcp~=1.3` giữ thư viện mcp ở 1.x: bản gốc chỉ khai mcp>=1.3.0, mà mcp 2.x đã bỏ `mcp.server.fastmcp` nên MCP chết ngay lúc import. Bên đó lên PyPI thì đổi về `kakaotalk-mcp@latest`. Chi tiết ở docs/NGUON.md của gói.",
+  "requires": {
+    "uv": true
+  },
+  "auth": {
+    "type": "none",
+    "fields": [],
+    "guide": "Kết nối này lái app KakaoTalk PC đang chạy trên máy bạn, như có người ngồi bấm hộ. Không cần API key hay mật khẩu: nó dùng luôn phiên KakaoTalk bạn đã đăng nhập.\n\nCần đủ bốn điều:\n1. Javis cài thẳng trên máy Windows 10 hoặc 11. Javis chạy bằng Docker, trên VPS, Linux hay macOS thì kết nối này không chạy.\n2. KakaoTalk PC đang mở, đã đăng nhập, để giao diện tiếng Hàn. MCP tìm cửa sổ chính theo tên 카카오톡 và chỉ đọc được giờ kiểu 오전/오후.\n3. Mở sẵn cửa sổ phòng chat muốn đọc hay gửi (bấm đúp vào phòng). Tên phòng phải khớp đúng tiêu đề cửa sổ.\n4. Màn hình máy đang mở khoá trong lúc Javis làm việc.\n\nBấm Kết nối. Lần đầu uvx tải MCP từ GitHub và cài thư viện, mất chừng một phút.\n\nTrong lúc Javis đọc hay gửi, KakaoTalk nhảy lên trước màn hình, chuột tự di chuyển và clipboard bị ghi đè. Đừng gõ phím cùng lúc. Canh từ khoá thì cứ vài giây lặp lại một lần, nên nhớ bảo Javis dừng canh.\n\nKết nối bắt đầu ở mức Chỉ đọc. Muốn Javis gửi tin thì nâng lên Toàn quyền trên trang Kết nối.",
+    "guide_url": "https://github.com/kronenz/kakaotalk-mcp#readme",
+    "setup": {
+      "links": [
+        {
+          "label": "Mã nguồn MCP",
+          "url": "https://github.com/kronenz/kakaotalk-mcp"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "text": "Dùng Javis bản cài thẳng trên Windows 10 hoặc 11. Docker, VPS, Linux, macOS không chạy được kết nối này."
+      },
+      {
+        "text": "Mở KakaoTalk PC, đăng nhập và để giao diện tiếng Hàn."
+      },
+      {
+        "text": "Bấm đúp mở sẵn phòng chat bạn muốn Javis đọc hay gửi."
+      },
+      {
+        "text": "Bấm Kết nối. Lần đầu mất chừng một phút để tải MCP.",
+        "link": "https://github.com/kronenz/kakaotalk-mcp#readme",
+        "link_label": "Mã nguồn MCP"
+      }
+    ]
+  },
+  "validate": {
+    "tool": "kakao_health_check",
+    "args": {}
+  },
+  "_tool_meta_doc": "Đủ 13 tool của bản ghim. kakao_stop_monitor nằm ở nhóm đọc vì nó chỉ dừng vòng canh mà kakao_start_monitor bật, và phải gọi được ở mọi mức kể cả khi kết nối bị hạ mức sau lúc bật. Lý do từng tool ở docs/NGUON.md.",
+  "tool_meta": {
+    "read": [
+      "kakao_health_check",
+      "kakao_list_open_rooms",
+      "kakao_read_messages",
+      "kakao_extract_links",
+      "kakao_get_monitor_events",
+      "kakao_stop_monitor"
+    ],
+    "write": [
+      "kakao_open_room",
+      "kakao_download_images",
+      "kakao_start_monitor"
+    ],
+    "danger": [
+      "kakao_send_message",
+      "kakao_send_bulk",
+      "kakao_send_image",
+      "kakao_send_mention"
+    ]
+  },
+  "default_perm": "readonly",
+  "rate_limit": {
+    "calls_per_min": 20
+  },
+  "risk": "Kết nối này dùng chính tài khoản KakaoTalk đang đăng nhập trên máy bạn, và mượn cả chuột, bàn phím, clipboard của máy trong lúc làm.\n\nMức Chỉ đọc (mặc định): kiểm KakaoTalk có chạy không, xem các phòng đang mở, đọc tin và lấy link trong một phòng đã mở sẵn, xem kết quả canh từ khoá, dừng canh. Đọc tin vẫn kéo cửa sổ lên trước, bấm vào khung chat rồi chép bằng Ctrl+A, Ctrl+C, nên thứ đang có trong clipboard của bạn bị thay bằng cả đoạn chat.\n\nMức Ghi nháp: thêm mở phòng chat theo tên, chép ảnh mới nhất trong bộ nhớ đệm của KakaoTalk ra một thư mục, và bật canh từ khoá. Mở phòng là tin trong đó thành đã xem với người gửi, và không thấy đúng tên thì có thể mở nhầm phòng. Ảnh chép ra là ảnh mới nhất của MỌI phòng, không riêng phòng nào. Trong lúc canh, cứ vài giây KakaoTalk lại nhảy lên trước và chuột bấm vào khung chat, máy gần như không dùng được cho tới khi dừng.\n\nMức Toàn quyền: thêm GỬI tin, gửi ảnh từ một tệp bất kỳ trên máy, gửi một tin cho nhiều phòng, gửi tin có @ nhắc tên. Tin đã gửi thì Javis không thu hồi được. Gửi nhiều phòng tự tìm phòng theo tên, không thấy đúng tên thì có thể gửi vào một cửa sổ chat khác đang mở. @ nhắc tên chỉ gõ được tên tiếng Hàn: tên tiếng Việt hay tiếng Anh không gõ được, nên KakaoTalk có thể nhắc nhầm người.\n\nKakaoTalk không có API cho tài khoản cá nhân, nên đây là cách không chính thức. Kakao có thể coi tự động hoá là trái điều khoản, gửi dồn dập dễ bị coi là spam và tài khoản có thể bị hạn chế. MCP do cộng đồng viết (kronenz), kho ghim đúng bản đã đọc mã.",
+  "i18n": {
+    "en": {
+      "name": "KakaoTalk PC",
+      "description": "Let Javis drive KakaoTalk PC on your Windows machine: see open chat rooms, read messages, pull shared links, send messages and images, send one message to several rooms, watch a room for keywords. Works only when Javis is installed directly on Windows and KakaoTalk PC is open, signed in and set to Korean. Community MCP, unofficial: while it works it borrows the mouse, keyboard and clipboard.",
+      "guide": "This connection drives the KakaoTalk PC app running on your machine, like someone clicking for you. No API key or password: it uses the KakaoTalk session you are already signed in to.\n\nYou need all four:\n1. Javis installed directly on Windows 10 or 11. Javis in Docker, on a VPS, Linux or macOS cannot run this connection.\n2. KakaoTalk PC open, signed in, with the Korean interface. The MCP finds the main window by its Korean title 카카오톡 and only reads Korean-style times (오전/오후).\n3. The chat room you want read or written to already open in its own window (double-click the room). The room name must match the window title exactly.\n4. The screen unlocked while Javis works.\n\nClick Connect. The first run downloads the MCP from GitHub and installs its libraries, about a minute.\n\nWhile Javis reads or sends, KakaoTalk jumps to the front, the mouse moves on its own and the clipboard is overwritten. Do not type at the same time. Keyword watching repeats every few seconds, so remember to ask Javis to stop it.\n\nThe connection starts at Read only. To let Javis send messages, raise it to Full access on the Connections page.",
+      "risk": "This connection uses the KakaoTalk account signed in on your machine, and borrows the machine's mouse, keyboard and clipboard while it works.\n\nRead only (default): check that KakaoTalk is running, list open rooms, read messages and pull links from a room that is already open, see keyword-watch results, stop the watch. Reading still brings the window to the front, clicks into the chat and copies with Ctrl+A, Ctrl+C, so whatever is on your clipboard is replaced by the whole chat.\n\nDraft: adds opening a chat room by name, copying the newest images from KakaoTalk's cache to a folder, and starting a keyword watch. Opening a room marks its messages as seen for the sender, and without an exact name match it may open the wrong room. The copied images are the newest from ALL rooms, not one room. While a watch runs, every few seconds KakaoTalk jumps to the front and the mouse clicks into the chat, so the machine is close to unusable until it stops.\n\nFull access: adds SENDING messages, sending an image from any file on the machine, sending one message to several rooms, and sending with an @ mention. Javis cannot recall a sent message. Sending to several rooms looks each room up by name and, without an exact match, may send into another open chat window. @ mentions can only type Korean names: Vietnamese or English names cannot be typed, so KakaoTalk may mention the wrong person.\n\nKakaoTalk has no API for personal accounts, so this is an unofficial route. Kakao may treat automation as against its terms, rapid sending can look like spam, and the account may be restricted. The MCP is a community project (kronenz); the store pins the exact release whose code it read."
+    }
+  }
+}

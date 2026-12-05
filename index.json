@@ -15907,6 +15907,45 @@
         "sha256": "20a856a8161409cb439ae479033fcd885f87fcc12075423576634a6988e2cc84",
         "size": 572071
       }
+    },
+    {
+      "id": "javis.kakaotalk",
+      "kind": "connector",
+      "name": {
+        "vi": "KakaoTalk PC",
+        "en": "KakaoTalk PC"
+      },
+      "description": {
+        "vi": "Cho Javis lái KakaoTalk PC trên máy Windows của bạn: xem phòng chat đang mở, đọc tin, lấy link đã chia sẻ, gửi tin, gửi ảnh, gửi một tin cho nhiều phòng, canh từ khoá trong một phòng. Chỉ chạy khi Javis cài thẳng trên Windows và KakaoTalk PC đang mở, đã đăng nhập, giao diện tiếng Hàn. MCP cộng đồng, không chính thức: trong lúc làm nó mượn chuột, bàn phím và clipboard của máy.",
+        "en": "Let Javis drive KakaoTalk PC on your Windows machine: see open chat rooms, read messages, pull shared links, send messages and images, send one message to several rooms, watch a room for keywords. Works only when Javis is installed directly on Windows and KakaoTalk PC is open, signed in and set to Korean. Community MCP, unofficial: while it works it borrows the mouse, keyboard and clipboard."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "kronenz",
+        "url": "https://github.com/kronenz/kakaotalk-mcp"
+      },
+      "category": "nhan-tin",
+      "category_label": {
+        "vi": "Nhắn tin",
+        "en": "Messaging"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-12-05",
+      "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.kakaotalk",
+      "icon": "packs/javis.kakaotalk/assets/kakaotalk.png",
+      "source": "https://github.com/kronenz/kakaotalk-mcp",
+      "license": "MIT",
+      "provides": {
+        "connectors": [
+          "kakaotalk"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-kakaotalk-1.0.0.zip",
+        "sha256": "e00b73f263d3782c751e4d7f268a9503c2c3b0970a493d5afafa2d506924baff",
+        "size": 17367
+      }
     }
   ]
 }

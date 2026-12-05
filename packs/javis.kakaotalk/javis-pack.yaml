@@ -1,0 +1,19 @@
+# Gói KakaoTalk PC.
+#
+# 1.0.0 (2026-12-05): một khuôn connector chạy kakaotalk-mcp của kronenz (MIT), MCP lái app KakaoTalk PC qua Win32
+# API: tìm cửa sổ, bấm, gõ phím, chép qua clipboard. Gói không mang mã nào của tác giả. Bên đó chưa lên PyPI nên
+# connector tải đúng commit của tag v0.2.0 từ GitHub và ghim thư viện mcp ở 1.x; lý do và những gì đã soát nằm ở
+# docs/NGUON.md. Chỉ chạy khi Javis cài thẳng trên Windows, vì MCP cần pywin32 và một KakaoTalk PC đang mở.
+format: javis-pack
+spec: 1
+id: javis.kakaotalk
+version: 1.0.0
+name: {vi: "KakaoTalk PC", en: "KakaoTalk PC"}
+description: {vi: "Cho Javis lái KakaoTalk PC trên máy Windows của bạn: xem phòng chat đang mở, đọc tin, lấy link đã chia sẻ, gửi tin, gửi ảnh, gửi một tin cho nhiều phòng, canh từ khoá trong một phòng. Chỉ chạy khi Javis cài thẳng trên Windows và KakaoTalk PC đang mở, đã đăng nhập, giao diện tiếng Hàn. MCP cộng đồng, không chính thức: trong lúc làm nó mượn chuột, bàn phím và clipboard của máy.",
+              en: "Let Javis drive KakaoTalk PC on your Windows machine: see open chat rooms, read messages, pull shared links, send messages and images, send one message to several rooms, watch a room for keywords. Works only when Javis is installed directly on Windows and KakaoTalk PC is open, signed in and set to Korean. Community MCP, unofficial: while it works it borrows the mouse, keyboard and clipboard."}
+author: {name: "kronenz", url: "https://github.com/kronenz/kakaotalk-mcp"}
+license: MIT
+homepage: "https://github.com/kronenz/kakaotalk-mcp"
+compat: {app: ">=0.55.27"}
+provides:
+  connectors: [connectors/kakaotalk.json]
