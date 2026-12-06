@@ -13,8 +13,8 @@ Locks:
 4. Upgrade from javis.javis-trong-chatgpt 1.x: the token issued before the update still works, on the OLD address.
 5. Notes (Javis 0.441.0+): javis_chat_note saves the owner's decision into a "Từ Claude: <title>" chat.
 6. Model and effort (gate 2.2.0, on a Javis OS that has javis_chat_models): through this pack's own OAuth door, the
-   outside AI pins a chat's model and sets one message's effort, the consent page says so, and javis_chat_updates
-   hands over a result it did not wait for.
+   outside AI pins a chat's model and effort (the effort stays on the chat from Javis OS 0.704.1), the consent page
+   says so, and javis_chat_updates hands over a result it did not wait for.
 7. Other AI tools (gate 2.2.0, any Javis OS): an unknown redirect address is refused but listed for the owner, who
    alone can allow it (https or an app scheme, never http); a personal key, made by the owner only, connects a tool
    that only sends a header, labels its messages with the key's name, and dies on revoke or "disconnect all".
