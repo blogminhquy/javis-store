@@ -14,6 +14,10 @@ gói của mình thì cài gói này, và việc cài là lựa chọn có chủ
 2.2.0: lõi Javis cho cửa này chọn model (ghim cho hội thoại) và effort (chỉ cho một tin) trong câu lệnh, và báo chủ
 qua chuông khi việc AI bên ngoài giao xong mà nó đã thôi chờ. Mọi AI đi qua cửa đều có, không riêng ChatGPT.
 
+2.2.5: từ Javis OS 0.704.1 lõi ghim cả effort cho hội thoại, như model. Trước đó effort chỉ áp cho một tin nên chip
+trên Javis không đổi, người dùng tưởng đổi không được (báo lỗi ngày 06/12/2026). Gói chỉ sửa lời trên trang đồng ý
+và hướng dẫn; việc ghim do lõi làm, Javis cũ vẫn chạy như 2.2.4.
+
 Cũng 2.2.0 (chủ dự án 14/11: "không chỉ ChatGPT, các công cụ AI khác nối vào cũng được như vậy"), hai đường nối
 cho công cụ ngoài ChatGPT và Claude, cả hai do CHỦ mở trên trang của gói (trang đòi đăng nhập dashboard):
   - Công cụ xin nối bằng OAuth với địa chỉ quay về lạ thì bị từ chối như cũ, nhưng địa chỉ đó hiện trên trang
@@ -842,7 +846,7 @@ def _trang_dong_y(ctx, yc: dict):
 <ul>
   <li>Dùng mọi kết nối bạn đã bật trong Javis (bán hàng, quảng cáo, lịch, Zalo...)</li>
   <li>Đọc hội thoại của Javis, và ở mức Toàn quyền thì nhắn vào khung chat để Javis làm tiếp,
-      chọn cả model (ghim cho hội thoại đó, bạn đổi lại được) và effort cho tin nó gửi</li>
+      chọn cả model và effort (ghim cho hội thoại đó, bạn đổi lại được)</li>
   <li>Đọc và ghi trong brain đang mở, tạo việc và nhắc lịch</li>
   <li>Mức quyền: {html.escape(_MO_TA_MUC.get(muc, muc))}</li>
 </ul>

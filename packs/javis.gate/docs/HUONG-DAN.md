@@ -149,13 +149,14 @@ Nói với ChatGPT (hay Claude) như nói với người:
 - "Bảo Javis viết lại trang chủ, dùng Opus, effort cao."
 - "Việc này nhẹ, cho Javis chạy Sonnet effort thấp thôi."
 - "Hội thoại Viết Web quay về model mặc định nhé."
+- "Hội thoại đó cho effort về mặc định."
 
-Hai thứ này chạy khác nhau, có chủ ý:
+Model và effort đều **ghim cho đúng hội thoại đó**, y như bạn chọn trên thanh model của khung chat:
 
-| | Đổi tới đâu | Vì sao |
-|---|---|---|
-| **Model** | Ghim cho **đúng hội thoại đó**, y như bạn chọn trên thanh model của khung chat. Chip trên Javis hiện đúng model mới, các tin sau của hội thoại (kể cả tin bạn tự gõ) chạy model đó cho tới khi đổi lại. | Bạn nhìn thấy và đổi lại được bất cứ lúc nào. Hội thoại khác không bị kéo theo. |
-| **Effort** | **Chỉ cho đúng tin đó.** Tin sau quay về mức của hội thoại. Không đổi gì trong cài đặt. | Effort trên khung chat là của cả thẻ model: ChatGPT mà đổi nó là đổi luôn mọi hội thoại khác và việc chạy nền. |
+- Chip trên Javis hiện đúng model và effort mới. Các tin sau của hội thoại, kể cả tin bạn tự gõ, chạy theo đó cho tới khi đổi lại.
+- Hội thoại khác, việc chạy nền và cài đặt không bị kéo theo.
+- Bạn đổi lại bất cứ lúc nào trên chip. ChatGPT nói "effort mặc định" là hội thoại quay về mức trong cài đặt.
+- Effort ghim cho hội thoại cần **Javis OS 0.704.1** trở lên. Bản cũ hơn chỉ áp effort cho đúng tin ChatGPT gửi, nên chip không đổi: cập nhật Javis là xong.
 
 - Thang effort của Javis: `off`, `low`, `medium`, `high`, `xhigh`, `ultra` (mức cao nhất engine có). ChatGPT nói "max" hay "cao" thì Javis tự hiểu.
 - Tên model trùng ở hai thẻ (ví dụ Opus ở cả gói Claude Code lẫn Anthropic API) thì Javis **không đoán**, trả lại cho ChatGPT hai lựa chọn kèm tên thẻ để nó hỏi bạn. Đoán nhầm là chuyển sang thẻ tính tiền theo API.
