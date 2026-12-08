@@ -1,6 +1,6 @@
 name: Cloudflare Deploy (Wrangler)
 slug: cloudflare-deploy
-version: 1.0.0
+version: 1.0.2
 description: Deploy Worker và trang web tĩnh lên Cloudflare bằng Wrangler, dùng lại API token của kết nối Cloudflare. Chạy được ở mọi bộ não, kể cả bộ não API không có lệnh shell.
 author: Javis
 enabled: true

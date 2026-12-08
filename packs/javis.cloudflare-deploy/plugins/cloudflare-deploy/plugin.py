@@ -402,7 +402,15 @@ async def _worker_deploy(args, ctx):
 
 def _du_an_chua_co(out: str) -> bool:
     s = (out or "").lower()
-    return "8000007" in s or "project not found" in s or "could not find project" in s
+    return ("8000007" in s or "project not found" in s or "could not find project" in s
+            # Wrangler 4.107.0 trở đi: `The Pages project "<ten>" does not exist.`
+            or ("pages project" in s and "does not exist" in s))
+
+
+def _khong_biet_force(out: str) -> bool:
+    """Wrangler cũ hơn 4.108.0 không có cờ --force và từ chối nó ("Unknown argument: force")."""
+    s = (out or "").lower()
+    return "unknown argument" in s and "force" in s
 
 
 async def _pages_deploy(args, ctx):
@@ -443,8 +451,16 @@ async def _pages_deploy(args, ctx):
     kq = await _chay(argv, thu_muc, env, timeout)
     tao_moi = False
     if kq["ma"] != 0 and not kq["het_gio"] and _du_an_chua_co(kq["out"]):
-        tao = await _chay([_npx(), "--yes", WRANGLER, "pages", "project", "create", du_an,
-                           "--production-branch", "main"], thu_muc, env, timeout)
+        # Từ Wrangler 4.108.0, lệnh tạo chạy trong một AI agent chuyển dự án Pages MỚI sang Workers
+        # (ghi wrangler.jsonc vào thư mục, ra *.workers.dev) thay vì *.pages.dev như công cụ hứa.
+        # Cờ ẩn --force giữ đúng Pages. Chỉ cần ở bước tạo: dự án có rồi thì Wrangler không
+        # chuyển nữa, và bước deploy vốn không bị chuyển vì có --branch, --commit-dirty.
+        tao_argv = [_npx(), "--yes", WRANGLER, "pages", "project", "create", du_an,
+                    "--production-branch", "main", "--force"]
+        tao = await _chay(tao_argv, thu_muc, env, timeout)
+        if tao["ma"] != 0 and not tao["het_gio"] and _khong_biet_force(tao["out"]):
+            # Bản cũ trong bộ đệm npx: chưa có --force, cũng chưa chuyển sang Workers.
+            tao = await _chay(tao_argv[:-1], thu_muc, env, timeout)
         if tao["ma"] != 0 or tao["het_gio"]:
             return _ra(tao, token, step="pages project create", project_name=du_an)
         tao_moi = True
