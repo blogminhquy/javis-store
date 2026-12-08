@@ -1,0 +1,12 @@
+name: WeChat hộp thư - chọn tài khoản cho kênh WeChat cá nhân
+name_en: "WeChat inbox: account picker for the WeChat personal channel"
+slug: wechat-inbox
+version: 1.0.0
+description: Phần đi kèm kênh WeChat cá nhân trong Hộp thư. Ô chọn tài khoản trên form thêm tài khoản gọi vào đây để lấy danh sách nick WeChat đã quét QR ở trang Kết nối (chỉ tên, không có phiên đăng nhập). Không thêm tool nào cho model.
+description_en: "Goes with the WeChat personal inbox channel. The account picker of the add-account form calls it for the WeChat accounts scanned on the Connections page (name only, never the session). It adds no tool for the model."
+author: Javis
+enabled: true
+# No tool and no hook: one owner-only route for the account form (GET /ext/wechat-inbox/connections).
+min_mode: readonly
+tools: []
+hooks: []

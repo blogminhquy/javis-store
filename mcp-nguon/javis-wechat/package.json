@@ -1,0 +1,24 @@
+{
+  "name": "javis-wechat",
+  "version": "1.0.0",
+  "description": "Personal WeChat for Javis through the unofficial WeChat Web protocol: QR sign-in and an MCP server. No dependency. Built for the Javis store.",
+  "license": "MIT",
+  "author": "Javis",
+  "type": "module",
+  "bin": { "javis-wechat": "cli.mjs" },
+  "files": [
+    "cli.mjs",
+    "lib/guard.mjs",
+    "lib/limits.mjs",
+    "lib/login.mjs",
+    "lib/mcp.mjs",
+    "lib/paths.mjs",
+    "lib/signin.mjs",
+    "lib/store.mjs",
+    "lib/text.mjs",
+    "lib/web.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": { "node": ">=20" }
+}
