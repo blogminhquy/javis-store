@@ -1,5 +1,5 @@
 """Personal WhatsApp inbox channel: the private chats of a WhatsApp number signed in by QR code (the `whatsapp-personal`
-connection of this pack) land in the Javis inbox, and a Javis bot answers them, the way personal Zalo works.
+connection of this pack) land in the Javis inbox, and a Javis bot answers them.
 
 UNOFFICIAL. The connection runs on the community Baileys library, not on an API WhatsApp offers. A bot answering
 customers from a personal number is exactly the automation WhatsApp's terms forbid, and the number can be banned.
@@ -238,8 +238,8 @@ def chunks(text: str, size: int = MAX_TEXT) -> list:
 
 
 def message_parts(text: str) -> list:
-    """The messages one answer goes out as: the bot's own split marks first (several short messages, like personal
-    Zalo), then a length cut."""
+    """The messages one answer goes out as: the bot's own split marks first (several short messages),
+    then a length cut."""
     try:
         import bot_split
         parts = bot_split.parts(text) or [str(text or "")]

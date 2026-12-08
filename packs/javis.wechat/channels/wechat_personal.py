@@ -1,5 +1,5 @@
 """Personal WeChat inbox channel: the private chats of a WeChat account signed in by QR code (the `wechat-personal`
-connection of this pack) land in the Javis inbox, and a Javis bot answers them, the way personal Zalo works.
+connection of this pack) land in the Javis inbox, and a Javis bot answers them.
 
 UNOFFICIAL. The connection speaks the WeChat Web protocol, not an API WeChat offers for this. A bot answering
 customers from a personal account is exactly the automation WeChat's terms forbid, and the account can be banned.
@@ -257,8 +257,8 @@ def chunks(text: str, size: int = MAX_TEXT) -> list:
 
 
 def message_parts(text: str) -> list:
-    """The messages one answer goes out as: the bot's own split marks first (several short messages, like personal
-    Zalo), then a length cut."""
+    """The messages one answer goes out as: the bot's own split marks first (several short messages),
+    then a length cut."""
     try:
         import bot_split
         parts = bot_split.parts(text) or [str(text or "")]

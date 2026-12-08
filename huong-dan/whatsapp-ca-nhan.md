@@ -1,6 +1,6 @@
-# WhatsApp cá nhân: quét QR như Zalo
+# WhatsApp cá nhân: đăng nhập bằng quét mã QR
 
-Gói **WhatsApp cá nhân** (`javis.whatsapp`) đưa số WhatsApp của chính bạn vào Javis, như Zalo cá nhân: quét mã QR
+Gói **WhatsApp cá nhân** (`javis.whatsapp`) đưa số WhatsApp của chính bạn vào Javis: quét mã QR
 bằng WhatsApp trên điện thoại, máy chạy Javis thành một **thiết bị liên kết** (giống mở WhatsApp Web trên máy tính).
 Từ đó:
 

@@ -3,7 +3,7 @@
   "name": "WeChat cá nhân",
   "icon": "assets/wechat.png",
   "category": "Nhắn tin",
-  "description": "Quét QR bằng WeChat trên điện thoại như Zalo cá nhân: Javis đọc tin mới, tìm và đọc cuộc chat, gửi tin và ảnh bằng chính nick của bạn, và kênh Hộp thư cho bot trả lời khách. Không chính thức: chạy trên giao thức WeChat Web, WeChat có thể từ chối đăng nhập hoặc khoá nick.",
+  "description": "Quét mã QR bằng WeChat trên điện thoại để đăng nhập: Javis đọc tin mới, tìm và đọc cuộc chat, gửi tin và ảnh bằng chính nick của bạn, và kênh Hộp thư cho bot trả lời khách. Không chính thức: chạy trên giao thức WeChat Web, WeChat có thể từ chối đăng nhập hoặc khoá nick.",
   "status": "beta",
   "transport": "stdio",
   "command": "npx",
@@ -77,7 +77,7 @@
   "i18n": {
     "en": {
       "name": "WeChat personal",
-      "description": "Scan a QR code with WeChat on your phone, like personal Zalo: Javis reads new messages, finds and reads chats, sends messages and images from your own account, and an inbox channel lets a bot answer customers. Unofficial: it runs on the WeChat Web protocol, and WeChat may refuse the sign-in or ban the account.",
+      "description": "Scan a QR code with WeChat on your phone to sign in: Javis reads new messages, finds and reads chats, sends messages and images from your own account, and an inbox channel lets a bot answer customers. Unofficial: it runs on the WeChat Web protocol, and WeChat may refuse the sign-in or ban the account.",
       "guide": "Needs Node.js 20+. Press Show QR code, then on your phone open WeChat, tap the plus sign at the top, choose Scan, scan the code and tap Log in. Use it right after the scan (ask Javis \"anything new on WeChat\" or add the account on the Chatbot page): WeChat ends a web session that sits unused.",
       "risk": "Unofficial: WeChat may ban this account. Use a spare one and read the warnings (i).",
       "warnings": [

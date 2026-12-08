@@ -1,6 +1,6 @@
-# WeChat cá nhân: quét QR như Zalo
+# WeChat cá nhân: đăng nhập bằng quét mã QR
 
-Gói **WeChat cá nhân** (`javis.wechat`) đưa nick WeChat của chính bạn vào Javis, như Zalo cá nhân: quét mã QR bằng
+Gói **WeChat cá nhân** (`javis.wechat`) đưa nick WeChat của chính bạn vào Javis: quét mã QR bằng
 WeChat trên điện thoại, máy chạy Javis đăng nhập như một bản **WeChat trên máy tính**. Từ đó:
 
 - **Chăm sóc khách:** khách nhắn vào là hiện trong **Hộp thư** của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp
