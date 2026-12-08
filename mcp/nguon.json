@@ -84,6 +84,18 @@
       },
       "ly_do_thu_vien": "WhatsApp cá nhân không có API chính thức; Baileys (WhiskeySockets, phát hành trên npm qua GitHub Actions) là thư viện mở nói giao thức WhatsApp Web như một thiết bị liên kết. Tự viết lại cả giao thức và lớp mã hoá Signal là vô lý. Ghim đúng bản 7.0.0-rc14 (dist-tag latest lúc soát) và cả cây qua npm-shrinkwrap.json; lên bản Baileys mới là ra bản javis-whatsapp mới, đọc lại thay đổi trước.",
       "sha256": "3533483cf4e1e3400f49039b102ed65c9904190051068ef2f9dc4d97fe90107c"
+    },
+    {
+      "ten": "javis-wechat",
+      "thu_muc": "mcp-nguon/javis-wechat",
+      "phien_ban": "1.0.0",
+      "giay_phep": "MIT",
+      "ghi_chu": "Kho tự viết: WeChat cá nhân không có API chính thức, và không MCP nào nói giao thức WeChat Web mà không kéo theo thư viện ngoài (2026-12-08). Không thư viện phụ thuộc.",
+      "lenh": [
+        "javis-wechat",
+        "mcp"
+      ],
+      "sha256": "46e30f91f7307d4eb53079dff03279df5a57d25e130c6b62e14802a1669969cc"
     }
   ]
 }

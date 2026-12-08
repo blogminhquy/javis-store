@@ -1,7 +1,7 @@
 {
   "format": "javis-pack-index",
   "format_version": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-08",
   "store": {
     "name": "Kho cài đặt Javis",
     "url": "https://git.javisos.com/javis-store"
@@ -2833,6 +2833,47 @@
         "url": "dist/javis-whatsapp-1.0.3.zip",
         "sha256": "4430df8d14127f8abe4670655e3b76367ea1e3d4cdad33a06a1b10f5cdcf6641",
         "size": 31578
+      }
+    },
+    {
+      "id": "javis.wechat",
+      "kind": "connector",
+      "name": {
+        "vi": "WeChat cá nhân",
+        "en": "WeChat personal"
+      },
+      "description": {
+        "vi": "Quét QR WeChat như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Đọc cảnh báo trước khi cài.",
+        "en": "Scan a WeChat QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own account, you take over when needed. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Read the warnings before installing."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "nhan-tin",
+      "category_label": {
+        "vi": "Nhắn tin"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-12-08",
+      "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/wechat-ca-nhan.md",
+      "icon": "packs/javis.wechat/assets/wechat.png",
+      "provides": {
+        "connectors": [
+          "wechat-personal"
+        ],
+        "channels": [
+          "wechat_personal"
+        ],
+        "plugins": [
+          "wechat-inbox"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-wechat-1.0.0.zip",
+        "sha256": "13183bbf9aa54051b464785c015c36ff3877e961e01b42e0e35b377a7c45d298",
+        "size": 28947
       }
     },
     {

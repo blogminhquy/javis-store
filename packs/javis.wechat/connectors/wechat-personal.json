@@ -1,0 +1,99 @@
+{
+  "id": "wechat-personal",
+  "name": "WeChat cá nhân",
+  "icon": "assets/wechat.png",
+  "category": "Nhắn tin",
+  "description": "Quét QR bằng WeChat trên điện thoại như Zalo cá nhân: Javis đọc tin mới, tìm và đọc cuộc chat, gửi tin và ảnh bằng chính nick của bạn, và kênh Hộp thư cho bot trả lời khách. Không chính thức: chạy trên giao thức WeChat Web, WeChat có thể từ chối đăng nhập hoặc khoá nick.",
+  "status": "beta",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "--prefer-offline",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-wechat-1.0.0.tgz",
+    "javis-wechat",
+    "mcp"
+  ],
+  "ngoai_le_ban_chinh_thuc": "Kho tự viết (mcp-nguon/javis-wechat) vì WeChat cá nhân không có API chính thức và không có MCP nào đáng tin cho nó. Không thư viện phụ thuộc: tệp trong mcp/ là toàn bộ mã sẽ chạy, đóng bằng tools/mcp_dong_goi.py và đối chiếu sha256 với thư mục nguồn. Ghim đúng một bản tệp (tệp không bao giờ bị ghi đè, nên --prefer-offline).",
+  "requires": {
+    "node": ">=20"
+  },
+  "isolate_home": true,
+  "auth": {
+    "type": "qr",
+    "login": {
+      "args": [
+        "-y",
+        "--prefer-offline",
+        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-wechat-1.0.0.tgz",
+        "javis-wechat",
+        "login",
+        "--json"
+      ],
+      "timeout_s": 300
+    },
+    "fields": [],
+    "guide": "Cần Node.js 20+. Bấm Hiện mã QR, rồi trên điện thoại mở WeChat, bấm dấu cộng ở góc trên, chọn Quét (Scan), quét mã và bấm Đăng nhập. Quét xong nên dùng ngay (hỏi Javis \"WeChat có tin gì mới\" hoặc thêm nick vào trang Chatbot): phiên web để lâu không dùng sẽ bị WeChat ngắt.",
+    "guide_url": "https://git.javisos.com/javis-store/blob/huong-dan/wechat-ca-nhan.md",
+    "warnings": [
+      "Không chính thức. Kết nối này nói giao thức WeChat Web (bản web của WeChat) và đăng nhập theo cách của ứng dụng WeChat cho máy tính. Tencent không làm, không duyệt và không cho phép nó; điều khoản của WeChat cấm ứng dụng không chính thức và nhắn tin tự động.",
+      "Nick có thể bị hạn chế, bị chặn đăng nhập web vĩnh viễn hoặc khoá hẳn, không báo trước, kháng nghị thường không được. Nick WeChat còn gắn với ví, định danh và danh bạ, nên mất nick là mất nhiều thứ. Dùng một nick phụ, đừng dùng nick chính.",
+      "WeChat từ chối đăng nhập web với nhiều nick: nick mới lập, nick chưa xác minh danh tính, nick từng bị đánh dấu. Khi đó quét QR xong Javis báo lỗi kèm đúng lời của WeChat, và gói này không làm gì hơn được. WeChat cũng có thể đóng hoặc đổi bản web bất cứ lúc nào, lúc đó kết nối hỏng tới khi có bản vá.",
+      "Dễ bị khoá nhất khi: nick mới, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị nhiều người báo cáo. Javis tự hãm ở 6 tin mỗi phút, 200 tin mỗi ngày, 5 người mới mỗi ngày, và chỉ nhắn người mới khi bạn bảo rõ.",
+      "Không dùng để quảng cáo hay nhắn hàng loạt. Cần nhắn khách nhiều thì dùng WeChat Official Account, đường chính thức có sẵn trong Javis (trang Chatbot).",
+      "Phiên đăng nhập đọc được mọi tin và gửi tin thay bạn: nó nằm trong thư mục phiên trên máy chạy Javis. Ai lấy được máy đó hay bản sao lưu của nó là dùng được WeChat của bạn. Tin nhắn cũng lưu trên máy đó (300 tin gần nhất mỗi cuộc chat).",
+      "Tin của người khác (khách, bạn bè, nhóm) đi vào máy chạy Javis, và vào mô hình AI bạn chọn mỗi khi Javis đọc chúng.",
+      "WeChat tự ngắt phiên web lúc nào tuỳ nó (thường sau vài ngày, có khi vài giờ), và ngắt ngay khi bạn đăng nhập WeChat trên một máy tính hay trang web khác. Khi đó bảo Javis \"đăng nhập lại WeChat\" để lấy mã QR mới cho đúng nick đó. Tin đến trong lúc mất phiên bị lỡ.",
+      "Mã QR phải quét bằng camera trong WeChat rồi bấm Đăng nhập trên điện thoại; WeChat không nhận mã từ ảnh đã lưu trong máy. Quét xong, đầu danh sách chat trên điện thoại có dòng báo đang đăng nhập trên máy tính: thôi dùng hoặc thấy lạ thì bấm vào đó để đăng xuất, rồi xoá kết nối trong Javis.",
+      "Javis chỉ đọc được tin từ lúc đăng nhập, không có lịch sử cũ. WeChat Web không cho biết WeChat ID thật, nên Javis nhận ra từng người theo tên gợi nhớ bạn đặt cho họ, không có thì theo biệt danh. Hai người trùng hệt tên thì cuộc chat của họ chỉ giữ được tới lần đăng nhập sau; người đổi biệt danh thành cuộc chat mới. Đặt tên gợi nhớ cho khách quan trọng.",
+      "Kết nối bắt đầu ở mức Chỉ đọc cho trợ lý Javis; muốn trợ lý gửi tin thì nâng lên Toàn quyền ở trang Kết nối. Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.",
+      "Bot tự trả lời khách bằng nick cá nhân chính là kiểu tự động mà WeChat cấm, nên rủi ro khoá nick cao hơn khi chỉ đọc tin. Bot chỉ trả lời người tự nhắn tới (không nhắn trước, không vào nhóm), tối đa 15 tin trả lời mỗi phút; bạn trả lời tay trên điện thoại thì bot nhường. Duyệt kỹ chỉ dẫn của bot trước khi bật."
+    ]
+  },
+  "tool_meta": {
+    "read": [
+      "wechat_status",
+      "wechat_list_chats",
+      "wechat_search_chats",
+      "wechat_get_messages",
+      "wechat_get_new_messages",
+      "wechat_get_updates",
+      "wechat_relogin"
+    ],
+    "write": [
+      "wechat_mark_read"
+    ],
+    "danger": [
+      "wechat_send_message",
+      "wechat_send_file"
+    ]
+  },
+  "default_perm": "readonly",
+  "purge_warning": "Xoá kết nối này là xoá phiên đăng nhập và các tin đã lưu trên máy chạy Javis. Phiên trên máy tính vẫn có thể còn hiện trên điện thoại cho tới khi bạn bấm đăng xuất nó ở đó.",
+  "risk": "Không chính thức: WeChat có thể khoá nick này. Dùng nick phụ, đọc kỹ cảnh báo (i).",
+  "rate_limit": {
+    "calls_per_min": 20
+  },
+  "i18n": {
+    "en": {
+      "name": "WeChat personal",
+      "description": "Scan a QR code with WeChat on your phone, like personal Zalo: Javis reads new messages, finds and reads chats, sends messages and images from your own account, and an inbox channel lets a bot answer customers. Unofficial: it runs on the WeChat Web protocol, and WeChat may refuse the sign-in or ban the account.",
+      "guide": "Needs Node.js 20+. Press Show QR code, then on your phone open WeChat, tap the plus sign at the top, choose Scan, scan the code and tap Log in. Use it right after the scan (ask Javis \"anything new on WeChat\" or add the account on the Chatbot page): WeChat ends a web session that sits unused.",
+      "risk": "Unofficial: WeChat may ban this account. Use a spare one and read the warnings (i).",
+      "warnings": [
+        "Unofficial. This connection speaks the WeChat Web protocol (WeChat's web version) and signs in the way WeChat's desktop app does. Tencent did not make, review or allow it; WeChat's terms forbid unofficial apps and automated messaging.",
+        "The account can be limited, shut out of web sign-in for good, or banned, without warning, and appeals rarely work. A WeChat account also carries a wallet, an identity and contacts, so losing it costs a lot. Use a spare account, not your main one.",
+        "WeChat refuses web sign-in for many accounts: newly made ones, ones without identity verification, ones it has flagged. Javis then shows an error with WeChat's own words after the scan, and this pack cannot do more. WeChat can also close or change its web version at any time, which breaks the connection until a fix ships.",
+        "Bans are most likely when the account is new, messages people who never wrote to it, sends many identical messages, sends in bursts, or gets reported. Javis brakes at 6 messages a minute, 200 a day and 5 new people a day, and only messages a new person when you clearly ask.",
+        "Do not use it for promotion or bulk messages. To message many customers, use a WeChat Official Account, the official way already built into Javis (Chatbot page).",
+        "The sign-in session can read every message and send as you: it lives in the session folder on the machine running Javis. Anyone who gets that machine or a backup of it can use your WeChat. Messages are kept on that machine too (the last 300 per chat).",
+        "Other people's messages (customers, friends, groups) reach the machine running Javis, and the AI model you chose whenever Javis reads them.",
+        "WeChat ends web sessions when it likes (usually after days, sometimes hours), and at once when you sign in to WeChat on another computer or web page. Then tell Javis \"sign in to WeChat again\" for a new QR code for that same account. Messages arriving while the session is down are missed.",
+        "The QR code must be scanned with the camera inside WeChat, then confirmed on the phone; WeChat does not accept a code from a saved picture. After the scan, the top of the chat list on your phone shows that a computer is signed in: when you stop using it or see anything odd, tap it to log out, then delete the connection in Javis.",
+        "Javis only reads messages from the moment of sign-in, with no older history. WeChat Web never shows the real WeChat ID, so Javis recognises each person by the remark name you gave them, or else their nickname. Two people with exactly the same name keep their chats only until the next sign-in; someone who changes nickname becomes a new chat. Give important customers a remark name.",
+        "The connection starts read-only for the Javis assistant; for it to send, raise it to Full on the Connections page. A bot in the inbox answers customers by its own settings on the Chatbot page. Every message Javis sends carries your name.",
+        "A bot answering customers from a personal account is exactly the automation WeChat forbids, so the ban risk is higher than just reading. The bot only answers people who wrote first (never messages first, stays out of groups), at most 15 replies a minute; when you reply by hand on the phone the bot steps aside. Review the bot's instructions before turning it on."
+      ]
+    }
+  }
+}
