@@ -1,6 +1,6 @@
 # Gói WeChat cá nhân.
 #
-# 1.0.0 (2026-12-08): đăng nhập WeChat bằng QR như Zalo cá nhân, qua cổng đăng nhập QR cho gói của Javis OS
+# 1.0.0 (2026-12-08): đăng nhập WeChat bằng quét mã QR, qua cổng đăng nhập QR cho gói của Javis OS
 # (`server/qr_login.py`). Phần nói chuyện với WeChat là CLI `javis-wechat` của kho (mcp-nguon/javis-wechat), nói giao
 # thức WeChat Web KHÔNG chính thức, không thư viện phụ thuộc. Lõi Javis chỉ có WeChat Official Account (đường chính
 # thức); ai muốn dùng nick cá nhân thì tự cài gói này, đọc cảnh báo trên màn quét QR và tự nhận rủi ro.
@@ -9,12 +9,14 @@
 # lời, chủ trả lời tay từ Hộp thư hay từ điện thoại thì bot nhường), và plugin `wechat-inbox` (một route cho ô chọn
 # tài khoản trên form của kênh). Kênh đọc tin qua chính phiên MCP của kết nối, nên mỗi nick chỉ một phiên WeChat Web.
 # Chưa có: bot trong nhóm (trợ lý Javis vẫn đọc và gửi vào nhóm được khi chủ bảo).
+#
+# 1.0.1 (2026-12-08): chỉ sửa chữ. Mô tả của gói và của thẻ kết nối nói thẳng gói làm gì, không so với kênh khác.
 format: javis-pack
 spec: 1
 id: javis.wechat
-version: 1.0.0
+version: 1.0.1
 name: {vi: "WeChat cá nhân", en: "WeChat personal"}
-description: {vi: "Quét QR WeChat như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Scan a WeChat QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own account, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Needs Javis 0.681.0 or newer and Node.js 20+."}
+description: {vi: "Đăng nhập WeChat cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Sign in to your personal WeChat by QR code: customers land in the Javis inbox, a bot answers from your own account, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Needs Javis 0.681.0 or newer and Node.js 20+."}
 author: {name: Javis}
 license: MIT
 homepage: "https://git.javisos.com/javis-store/blob/huong-dan/wechat-ca-nhan.md"

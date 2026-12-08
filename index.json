@@ -2802,10 +2802,10 @@
         "en": "WhatsApp personal"
       },
       "description": {
-        "vi": "Quét QR WhatsApp như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Đọc cảnh báo trước khi cài.",
-        "en": "Scan a WhatsApp QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Read the warnings before installing."
+        "vi": "Đăng nhập WhatsApp cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Đọc cảnh báo trước khi cài.",
+        "en": "Sign in to your personal WhatsApp by QR code: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Read the warnings before installing."
       },
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": {
         "name": "Javis"
       },
@@ -2815,7 +2815,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-01",
+      "updated": "2026-12-08",
       "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/whatsapp-ca-nhan.md",
       "icon": "packs/javis.whatsapp/assets/whatsapp.png",
       "provides": {
@@ -2830,9 +2830,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-whatsapp-1.0.3.zip",
-        "sha256": "4430df8d14127f8abe4670655e3b76367ea1e3d4cdad33a06a1b10f5cdcf6641",
-        "size": 31578
+        "url": "dist/javis-whatsapp-1.0.4.zip",
+        "sha256": "5a71b199d0b604e120173206731fab92415cc75c54a106d29e9d69917408f644",
+        "size": 31591
       }
     },
     {
@@ -2843,10 +2843,10 @@
         "en": "WeChat personal"
       },
       "description": {
-        "vi": "Quét QR WeChat như Zalo cá nhân: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Đọc cảnh báo trước khi cài.",
-        "en": "Scan a WeChat QR code like personal Zalo: customers land in the Javis inbox, a bot answers from your own account, you take over when needed. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Read the warnings before installing."
+        "vi": "Đăng nhập WeChat cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Đọc cảnh báo trước khi cài.",
+        "en": "Sign in to your personal WeChat by QR code: customers land in the Javis inbox, a bot answers from your own account, you take over when needed. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Read the warnings before installing."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Javis"
       },
@@ -2871,9 +2871,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-wechat-1.0.0.zip",
-        "sha256": "13183bbf9aa54051b464785c015c36ff3877e961e01b42e0e35b377a7c45d298",
-        "size": 28947
+        "url": "dist/javis-wechat-1.0.1.zip",
+        "sha256": "66e217b9b2d0f12b563f7bd94417b29441f017ff638a7a1e7e5ef41e5aec370a",
+        "size": 28967
       }
     },
     {
