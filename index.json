@@ -2841,7 +2841,7 @@
         "vi": "Đăng nhập WhatsApp cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Đọc cảnh báo trước khi cài.",
         "en": "Sign in to your personal WhatsApp by QR code: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Read the warnings before installing."
       },
-      "version": "1.0.4",
+      "version": "1.1.0",
       "author": {
         "name": "Javis"
       },
@@ -2851,7 +2851,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-08",
+      "updated": "2026-12-09",
       "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/whatsapp-ca-nhan.md",
       "icon": "packs/javis.whatsapp/assets/whatsapp.png",
       "provides": {
@@ -2866,9 +2866,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-whatsapp-1.0.4.zip",
-        "sha256": "5a71b199d0b604e120173206731fab92415cc75c54a106d29e9d69917408f644",
-        "size": 31591
+        "url": "dist/javis-whatsapp-1.1.0.zip",
+        "sha256": "2ef26932b7a4f47b79e1013ade7c508d9c71fe1433aefede2cbd06c158d303d5",
+        "size": 36066
       }
     },
     {
