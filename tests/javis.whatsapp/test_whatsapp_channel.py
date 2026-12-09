@@ -5,11 +5,11 @@
 No WhatsApp and no MCP process: the channel's `call` is replaced by a scripted stand-in for the CLI's tools
 (`whatsapp_get_updates`, `whatsapp_send_message`, `whatsapp_send_file`, `whatsapp_status`). The pack is copied into a
 temporary state dir and consented like the installer does. Checks:
-1. The channel loads from the pack with its logo, private chats only, and its account picker lists the scanned
-   numbers without their session folder.
+1. The channel loads from the pack with its logo, can stand in groups (off per account until turned on, see
+   test_whatsapp_groups.py), and its account picker lists the scanned numbers without their session folder.
 2. The first look only takes the starting number (a new bot never answers old chats).
 3. Customer text and images go to the bot (the image copied where Javis keeps attachments), the owner typing on the
-   phone goes to the inbox as staff, Javis's own echo and group messages are left alone.
+   phone goes to the inbox as staff, Javis's own echo and group messages (groups off) are left alone.
 4. A restart reads on from the saved number: nothing is answered twice.
 5. A logged-out or banned account stops with a clear error on the bot card.
 6. Sending: markdown becomes WhatsApp marks, the bot's split marks become several messages, a file is copied into the
@@ -71,8 +71,8 @@ check("the channel loads from the pack", m is not None, channels.ids())
 if m is None:
     sys.exit(1)
 spec = channels.spec("whatsapp_personal")
-check("tagged with its pack, private chats only, sends text and files",
-      spec.pack == "javis.whatsapp" and not spec.nl("nhom") and spec.nl("gui_chu") and spec.nl("gui_file"))
+check("tagged with its pack, can stand in groups, sends text and files",
+      spec.pack == "javis.whatsapp" and spec.nl("nhom") and spec.nl("gui_chu") and spec.nl("gui_file"))
 ui = {k["id"]: k for k in channels.cho_giao_dien()}.get("whatsapp_personal") or {}
 check("the dashboard gets its WhatsApp logo", "<path" in ui.get("logo_svg", ""), ui.get("logo_svg", "")[:80])
 

@@ -40,8 +40,9 @@ Cần Javis 0.681.0 trở lên và Node.js 20+ trên máy chạy Javis.
 11. **Bắt đầu ở mức Chỉ đọc** cho trợ lý Javis; muốn trợ lý gửi tin thì nâng kết nối lên Toàn quyền ở trang Kết nối.
     Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.
 12. **Bot tự trả lời khách bằng số cá nhân** chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ
-    đọc tin. Bot chỉ trả lời người tự nhắn tới (không nhắn trước, không vào nhóm), tối đa 20 tin trả lời mỗi phút; bạn
-    trả lời tay trên điện thoại thì bot nhường. Duyệt kỹ chỉ dẫn của bot trước khi bật.
+    đọc tin. Bot chỉ trả lời người tự nhắn tới, không nhắn trước, tối đa 20 tin trả lời mỗi phút; bạn trả lời tay trên
+    điện thoại thì bot nhường. Nhóm thì tắt sẵn: muốn bot nói trong nhóm thì bật ở cài đặt tài khoản và cho phép từng
+    nhóm, rủi ro khoá số còn cao hơn. Duyệt kỹ chỉ dẫn của bot trước khi bật.
 
 Màn quét QR trong Javis hiện đúng danh sách này (nút (i) cạnh câu cảnh báo), và phải tích "đã đọc" mới hiện mã.
 
@@ -82,7 +83,8 @@ Từ lúc đó:
   Groq ở trang Models.
 - Bạn trả lời từ Hộp thư hay từ điện thoại đều được; bạn vừa trả lời tay thì bot nhường cuộc chat đó.
 - Bot gửi được ảnh và file (ví dụ ảnh sản phẩm) theo chỉ dẫn của bạn.
-- Tin trong nhóm thì bot để yên (bản này chưa làm nhóm).
+- Khách trả lời vào một tin có ảnh hay file đã gửi trước đó thì bot thấy lại ảnh hay file đó.
+- Tin trong nhóm thì bot để yên, trừ khi bạn bật nhóm (xem dưới).
 
 Bot và trợ lý dùng chung một kết nối tới WhatsApp, nên số này vẫn chỉ là một thiết bị liên kết.
 
@@ -103,7 +105,17 @@ Bot và trợ lý dùng chung một kết nối tới WhatsApp, nên số này v
 
 Thử nhắn Javis: "Đọc tin WhatsApp mới trong một giờ qua", "Tìm cuộc chat WhatsApp với Lan".
 
-**Chưa có ở bản 1.0.0:** bot trả lời trong nhóm.
+## Nhóm (từ bản 1.1.0)
+
+Nhóm tắt sẵn. Bot nói trong nhóm là nói bằng chính số của bạn trước mặt nhiều người, rủi ro khoá số cao hơn chat riêng.
+
+1. Trang **Chatbot**, tab **Tài khoản bot**, mở tài khoản WhatsApp cá nhân, đặt **Trả lời trong nhóm** là 1, lưu.
+2. Có tin trong một nhóm thì nhóm đó hiện ở thẻ bot, chờ bạn bấm **Cho phép**. Nhóm chưa cho phép thì bot im.
+3. Mặc định bot chỉ trả lời khi được gọi: tin có "@số của bạn", hoặc tin trả lời vào tin Javis đã gửi.
+
+Trong nhóm bot không bao giờ nói câu soạn sẵn, tránh nhóm 10 phút sau khi bạn tự nhắn ở đó, và trích tin nó đang trả
+lời để cả nhóm biết nó nói với ai. Chưa làm được: ảnh và file gửi trong nhóm (bot chỉ thấy "[image]"), và tag bằng mã ẩn
+của WhatsApp (bot chỉ nhận ra tag ghi đúng số điện thoại, hoặc gọi đúng tên bot).
 
 ## Thôi dùng
 
