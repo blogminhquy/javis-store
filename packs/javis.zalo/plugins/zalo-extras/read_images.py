@@ -49,6 +49,12 @@ HISTORY_TIMEOUT = 60
 HISTORY_RETRY_PAUSE = 3
 # A timeout is not retried: the history read already waits up to HISTORY_TIMEOUT, a second one would double that.
 _TRANSIENT = ("404", "econnreset", "socket hang up", "network")
+# 2026-12-09: Zalo removed the endpoint `group history` read before javis-zalo 1.16.0 (zca-js `getGroupChatHistory`), so
+# an older CLI answers EVERY group with this bare 404: not worth a second try, and not something a later run fixes.
+# javis-zalo 1.16.0 reads Zalo's cloud message service and, when that fails, names the old endpoint's error after its
+# own, so its errors never look like this.
+_REMOVED_ENDPOINT = "request failed with status code 404"
+_NEW_CLI_MARK = "old history endpoint"
 _EXT_BY_TYPE = {"image/jpeg": ".jpg", "image/jpg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}
 _EXT_RE = re.compile(r"\.(jpe?g|png|webp|gif)$", re.IGNORECASE)
 _SAFE_ID = re.compile(r"[^0-9A-Za-z_-]")
@@ -203,10 +209,22 @@ async def fetch_history(conn: dict, thread_id: str, count: int) -> Tuple[bool, A
 
 
 def transient(err: Any) -> bool:
-    """A history failure worth one more try: Zalo's own 404 or a network hiccup, not "not a group" (a private chat)
-    nor a timeout."""
+    """A history failure worth one more try: Zalo's own 404 or a network hiccup, not "not a group" (a private chat),
+    a timeout, nor the endpoint Zalo removed (`removed_endpoint`)."""
     e = str(err or "").lower()
-    return any(k in e for k in _TRANSIENT)
+    return any(k in e for k in _TRANSIENT) and not removed_endpoint(err)
+
+
+def removed_endpoint(err: Any) -> bool:
+    """The CLI is older than javis-zalo 1.16.0 and still reads the group history endpoint Zalo removed."""
+    e = str(err or "").lower()
+    return _REMOVED_ENDPOINT in e and _NEW_CLI_MARK not in e
+
+
+def _old_cli_reason(err: Any) -> str:
+    return ("bản javis-zalo trên máy này còn đọc lịch sử nhóm qua API mà Zalo đã gỡ, nên nhóm nào cũng báo 404. Đây "
+            "không phải lỗi tạm thời, chạy lại không hết; cập nhật Javis lên bản mới nhất (có javis-zalo 1.16.0 trở lên) "
+            f"là đọc được. Lỗi gốc: {err}")
 
 
 async def fetch_buffer(conn: dict, thread_id: str, count: int) -> Tuple[bool, Any, str]:
@@ -320,6 +338,9 @@ async def _read_images(args, ctx):
             have = {p["message_id"] for p in photos}
             photos = sorted(photos + [p for p in more if p["message_id"] not in have], key=lambda p: p["ts"])
             source = "zalo+mcp" if ok else "mcp"
+        elif not ok and removed_endpoint(err):
+            return (f"ERROR: không đọc được lịch sử cuộc chat {thread_id}: {_old_cli_reason(err)}. "
+                    f"Bộ đệm MCP (chỉ giữ tin 2 giờ gần nhất): {err2 or 'không có ảnh nào'}.")
         elif not ok and transient(err):
             # #1221: say what it is, instead of a bare "Request failed with status code 404" the model then guesses about.
             return (f"ERROR: Zalo tạm thời không trả lịch sử của cuộc chat {thread_id} (đã thử lại một lần). Đây là lỗi "
@@ -356,7 +377,10 @@ async def _read_images(args, ctx):
 
     out = {"ok": bool(images), "thread_id": thread_id, "account": conn["label"], "source": source,
            "scanned": count, "images": images}
-    if not ok and transient(err):
+    if not ok and removed_endpoint(err):
+        out["history_error"] = ("Ảnh chỉ lấy từ bộ đệm MCP 2 giờ gần nhất, có thể thiếu ảnh cũ hơn: "
+                                + _old_cli_reason(err))
+    elif not ok and transient(err):
         # Photos came from the MCP buffer alone because Zalo refused the history for now: older ones (past 2 hours) may be
         # missing, and a loop should know it. A private chat has no history at all, so nothing is said there.
         out["history_error"] = (f"Lịch sử nhóm qua Zalo lỗi ({err}); ảnh chỉ lấy từ bộ đệm MCP 2 giờ gần nhất, có thể thiếu "
