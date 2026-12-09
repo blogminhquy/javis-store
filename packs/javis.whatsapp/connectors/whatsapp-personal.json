@@ -71,9 +71,6 @@
   "default_perm": "readonly",
   "purge_warning": "Xoá kết nối này là xoá phiên đăng nhập và các tin đã lưu trên máy chạy Javis. Thiết bị vẫn còn trong mục Thiết bị được liên kết trên điện thoại cho tới khi bạn đăng xuất nó ở đó.",
   "risk": "Không chính thức: WhatsApp có thể khoá số này. Dùng số phụ, đọc kỹ cảnh báo (i).",
-  "rate_limit": {
-    "calls_per_min": 20
-  },
   "i18n": {
     "en": {
       "name": "WhatsApp personal",

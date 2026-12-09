@@ -38,6 +38,7 @@ def check(name, cond, extra=""):
 
 
 con = json.loads((PACK / "connectors" / "whatsapp-personal.json").read_text(encoding="utf-8"))
+check("the connector sets no hub call cap (no sending ceiling)", "rate_limit" not in con, con.get("rate_limit"))
 nguon = next(m for m in json.loads((STORE / "mcp" / "nguon.json").read_text(encoding="utf-8"))["mcp"]
              if m["ten"] == "javis-whatsapp")
 tgz_url = f"--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-{nguon['phien_ban']}.tgz"
