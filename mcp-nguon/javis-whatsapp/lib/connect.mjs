@@ -8,7 +8,7 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import { download, mediaOf } from "./media.mjs";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 // What the phone lists under Linked devices. A name the owner recognises, so they can find it and log it out.
 const BROWSER = ["Javis", "Chrome", VERSION];

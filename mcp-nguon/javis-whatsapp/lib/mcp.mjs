@@ -200,20 +200,20 @@ function outboxFile(s, p) {
   return real;
 }
 
-// One message out, with every brake: known chat or explicit first contact, send limits, a pause and "typing..."
-// first, and an id chosen here so the echo WhatsApp sends back is recognised as Javis's own.
+// One message out: known chat or explicit first contact, any cap the owner set (none by default), a pause and
+// "typing..." first, and an id chosen here so the echo WhatsApp sends back is recognised as Javis's own.
 async function guardedSend(s, a, content, typedChars) {
   const chatId = chatIdFrom(s, a.chat_id);
   const isGroup = !!isJidGroup(chatId);
   const chat = s.store.chats[chatId];
   if (isGroup && !chat) throw new Error("this group is not known to this device");
   // "New" = this person never wrote to this number. Cold messages are what gets numbers banned, so they need an
-  // explicit flag and have their own daily cap.
+  // explicit flag (and count against a daily cap only when the owner set one).
   const isNew = !isGroup && !(chat && chat.seen_incoming);
   if (isNew && !a.first_contact) {
     throw new Error("this person has never written to this number. Only if the owner explicitly asked to message them, repeat with first_contact=true.");
   }
-  // A reply to someone who wrote in the last 24 hours (customer care) gets a higher per-minute allowance.
+  // A reply to someone who wrote in the last 24 hours (customer care): a shorter "typing...", and its own optional cap.
   const isReply = !isNew && !!chat && Date.now() / 1000 - (chat.last_in_ts || 0) < 86400;
   const blocked = s.budget.check(isNew, isReply);
   if (blocked) throw new Error(blocked);
@@ -254,7 +254,7 @@ const READ = { readOnlyHint: true, openWorldHint: true };
 const TOOLS = [
   {
     name: "whatsapp_status",
-    description: "Show whether the personal WhatsApp account is connected, which number it is, and today's sending limits. Call this first when a WhatsApp tool fails.",
+    description: "Show whether the personal WhatsApp account is connected, which number it is, and how many messages went out today, with any sending caps set on this machine (none by default). Call this first when a WhatsApp tool fails.",
     inputSchema: { type: "object", properties: {} },
     annotations: READ,
     run: async (s) => {
@@ -267,9 +267,11 @@ const TOOLS = [
         name: s.me ? s.me.name || s.me.notify : undefined,
         chats_known: Object.keys(s.store.chats).length,
         sent_today: b.sent,
+        // null = no cap (the default). Pacing always applies: a gap between messages and "typing..." before each.
         limits: {
-          per_minute: LIMITS.perMinute, replies_per_minute: LIMITS.perMinuteReply, per_day: LIMITS.perDay,
-          new_chats_per_day: LIMITS.newPerDay,
+          per_minute: LIMITS.perMinute || null, replies_per_minute: LIMITS.perMinuteReply || null,
+          per_day: LIMITS.perDay || null, new_chats_per_day: LIMITS.newPerDay || null,
+          min_gap_seconds: LIMITS.minGapMs / 1000,
         },
         version: VERSION,
       };

@@ -21,8 +21,9 @@ Cần Javis 0.681.0 trở lên và Node.js 20+ trên máy chạy Javis.
    cấm ứng dụng không chính thức và nhắn tin tự động.
 2. **Số có thể bị khoá tạm hoặc khoá hẳn,** không báo trước, kháng nghị thường không được. Dùng một **số phụ**, đừng
    dùng số chính hay số đang bán hàng.
-3. **Dễ bị khoá nhất khi:** số mới đăng ký, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị
-   nhiều người chặn hoặc báo cáo.
+3. **Javis không giới hạn số tin gửi đi.** Gửi càng nhiều, và càng nhắn người lạ, thì số càng dễ bị khoá. Dễ bị khoá
+   nhất khi: số mới đăng ký, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị nhiều người chặn
+   hoặc báo cáo. **Bắt đầu chậm:** vài tin mỗi ngày với số mới, rồi tăng dần.
 4. **Không dùng để quảng cáo hay nhắn hàng loạt.**
 5. **Phiên đăng nhập là toàn quyền tài khoản.** Thư mục phiên trên máy chạy Javis đọc được mọi tin và gửi tin thay bạn.
    Ai lấy được máy đó hay bản sao lưu của nó là lấy được WhatsApp của bạn. Tin nhắn được giải mã và lưu trên máy đó
@@ -40,25 +41,37 @@ Cần Javis 0.681.0 trở lên và Node.js 20+ trên máy chạy Javis.
 11. **Bắt đầu ở mức Chỉ đọc** cho trợ lý Javis; muốn trợ lý gửi tin thì nâng kết nối lên Toàn quyền ở trang Kết nối.
     Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.
 12. **Bot tự trả lời khách bằng số cá nhân** chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ
-    đọc tin. Bot chỉ trả lời người tự nhắn tới, không nhắn trước, tối đa 20 tin trả lời mỗi phút; bạn trả lời tay trên
+    đọc tin. Bot chỉ trả lời người tự nhắn tới, không nhắn trước, và không giới hạn số câu trả lời; bạn trả lời tay trên
     điện thoại thì bot nhường. Nhóm thì tắt sẵn: muốn bot nói trong nhóm thì bật ở cài đặt tài khoản và cho phép từng
     nhóm; bot đặt trả lời "Mọi cuộc chat trên kênh" thì nói ở mọi nhóm có số này, không cần cho phép. Rủi ro khoá số
     trong nhóm còn cao hơn. Duyệt kỹ chỉ dẫn của bot trước khi bật.
 
 Màn quét QR trong Javis hiện đúng danh sách này (nút (i) cạnh câu cảnh báo), và phải tích "đã đọc" mới hiện mã.
 
-## Javis tự hãm để giảm rủi ro
+## Gửi bao nhiêu là do bạn
 
-- Tối đa **6 tin mỗi phút** khi tự nhắn, **20 tin mỗi phút** khi trả lời người vừa nhắn trong 24 giờ (chăm sóc khách),
-  **300 tin mỗi ngày**, cách nhau ít nhất 3 giây.
-- Nhắn **người chưa từng nhắn số này** thì phải được bạn bảo rõ, và tối đa **5 người mới mỗi ngày**.
-- Mỗi lần chỉ gửi cho **một** cuộc chat. Trước khi gửi hiện "đang soạn tin..." vài giây như người thật.
+Từ bản 1.1.1 Javis **không giới hạn** số tin gửi đi, mỗi phút hay mỗi ngày. Gửi bao nhiêu là quyết định của bạn, và
+rủi ro cũng là của bạn: gửi càng nhiều, càng nhắn người lạ, thì số càng dễ bị khoá.
+
+- **Bắt đầu chậm.** Số mới thì vài tin mỗi ngày, chủ yếu trả lời người tự nhắn tới, rồi tăng dần qua vài tuần.
+- Ưu tiên trả lời người vừa nhắn mình. Nhắn người lạ là lý do bị khoá hay gặp nhất.
+- Đừng gửi cùng một nội dung cho nhiều người.
+
+Muốn tự đặt trần cho máy của mình thì đặt biến môi trường trên máy chạy Javis (để trống hoặc 0 là không giới hạn):
+`JAVIS_WHATSAPP_MAX_PER_MINUTE`, `JAVIS_WHATSAPP_MAX_REPLIES_PER_MINUTE` (trả lời người vừa nhắn trong 24 giờ),
+`JAVIS_WHATSAPP_MAX_PER_DAY`, `JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY`. `whatsapp_status` cho biết trần đang áp dụng.
+
+## Những gì Javis vẫn làm để giảm rủi ro
+
+- Mỗi tin cách tin trước ít nhất 3 giây, và trước khi gửi hiện "đang soạn tin..." vài giây như người thật.
+- Nhắn **người chưa từng nhắn số này** thì phải được bạn bảo rõ.
+- Mỗi lần chỉ gửi cho **một** cuộc chat.
 - Gửi ảnh hay file chỉ đi từ thư mục outbox của tài khoản (Javis chép file vào đó trước), nên không file nào khác trên
   máy bị gửi ra ngoài được.
 - Không bật trạng thái "đang online", nên điện thoại vẫn nhận thông báo như thường.
 - Bị WhatsApp đăng xuất hay từ chối (403) thì dừng hẳn, không tự kết nối lại liên tục.
 
-Các phanh này giảm rủi ro chứ **không bảo đảm** số không bị khoá: luật chống spam của WhatsApp không công bố và thay
+Những điều này giảm rủi ro chứ **không bảo đảm** số không bị khoá: luật chống spam của WhatsApp không công bố và thay
 đổi theo thời gian.
 
 ## Cài và quét
@@ -93,7 +106,7 @@ Bot và trợ lý dùng chung một kết nối tới WhatsApp, nên số này v
 
 | Việc | Tool |
 |---|---|
-| Xem đã kết nối chưa, số nào, đã gửi bao nhiêu hôm nay | `whatsapp_status` |
+| Xem đã kết nối chưa, số nào, đã gửi bao nhiêu hôm nay, trần gửi nếu bạn đã đặt | `whatsapp_status` |
 | Danh sách cuộc chat gần đây, số tin chưa đọc | `whatsapp_list_chats` |
 | Tìm cuộc chat theo tên hay số | `whatsapp_search_chats` |
 | Đọc một cuộc chat | `whatsapp_get_messages` |
@@ -116,9 +129,11 @@ Nhóm tắt sẵn. Bot nói trong nhóm là nói bằng chính số của bạn 
 3. Mặc định bot chỉ trả lời khi được gọi: tin có "@số của bạn", hoặc tin trả lời vào tin Javis đã gửi.
 
 Trong nhóm bot không bao giờ nói câu soạn sẵn, tránh nhóm 10 phút sau khi bạn nhắn ở đó (trên điện thoại, từ Hộp thư
-hay nhờ trợ lý), trả lời tối đa 6 lần mỗi nhóm trong 10 phút (để hai số Javis chung nhóm không trả lời nhau mãi), và
-trích tin nó đang trả lời để cả nhóm biết nó nói với ai. Tin gọi bot trong 10 phút bot tránh nhóm thì không vào Hộp thư. Chưa làm được: ảnh và file gửi trong nhóm (bot chỉ thấy "[image]"), và tag bằng mã ẩn
+hay nhờ trợ lý), và trích tin nó đang trả lời để cả nhóm biết nó nói với ai. Tin gọi bot trong 10 phút bot tránh nhóm thì không vào Hộp thư. Chưa làm được: ảnh và file gửi trong nhóm (bot chỉ thấy "[image]"), và tag bằng mã ẩn
 của WhatsApp (bot chỉ nhận ra tag ghi đúng số điện thoại, hoặc gọi đúng tên bot).
+
+Chống vòng lặp: bot đã trả lời 20 lần trong 10 phút ở một nhóm thì tạm dừng ở nhóm đó tới khi bớt, vì hai số Javis
+chung một nhóm sẽ trả lời nhau mãi. Đây không phải giới hạn gửi tin: chat riêng và các nhóm khác không bị ảnh hưởng.
 
 ## Thôi dùng
 
