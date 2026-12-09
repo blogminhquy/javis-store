@@ -14,6 +14,8 @@ What is pinned here:
      is looked up there too; both failing is an ERROR, not an empty success.
      #1221: Zalo's intermittent 404 on a group history is tried once more; still failing with nothing in the buffer, the ERROR says it
      is Zalo's side and passes later (not config, rights or a wrong id); photos from the buffer alone carry `history_error`.
+     2026-12-09: a CLI older than javis-zalo 1.16.0 reads the history endpoint Zalo removed, so its bare 404 is not retried and
+     the ERROR says to update Javis instead of calling it temporary.
   5. EYES FOR EVERY ENGINE. ChatGPT gets the saved photos with one label per photo; `describe=false` skips it. (`image_vision`
      itself is tested in the Javis OS repo, tests/python/test_image_vision.py.)
 """
@@ -234,14 +236,18 @@ out = run({"thread_id": "dm1"})
 check("CLI and MCP both failing is an ERROR that names both reasons", out.startswith("ERROR")
       and "not a group" in out and "MCP not running" in out, out)
 
-# #1221: Zalo's 404 on a group history. The second try succeeds: photos as usual, no error.
+# #1221: Zalo's 404 on a group history, as javis-zalo 1.16.0 reports it (cloud read, then the old endpoint). The second try
+# succeeds: photos as usual, no error.
+NEW_CLI_404 = ("Get history failed: Request failed with status code 404 "
+               "(old history endpoint: Request failed with status code 404)")
+OLD_CLI_404 = "Get history failed: Request failed with status code 404"
 calls = {"n": 0}
 real_history = P.fetch_history
 
 
 async def flaky_history(conn, thread_id, count):
     calls["n"] += 1
-    return (False, None, "Get history failed: Request failed with status code 404") if calls["n"] == 1 else (True, HISTORY, "")
+    return (False, None, NEW_CLI_404) if calls["n"] == 1 else (True, HISTORY, "")
 
 P.fetch_history = flaky_history
 STATE["buffer"] = (True, {"messages": []}, "")
@@ -253,7 +259,7 @@ check("#1221: the second try's photos come back, from Zalo", d["ok"] and d["sour
 
 async def always_404(conn, thread_id, count):
     calls["n"] += 1
-    return False, None, "Get history failed: Request failed with status code 404"
+    return False, None, NEW_CLI_404
 
 P.fetch_history = always_404
 calls["n"] = 0
@@ -265,13 +271,37 @@ STATE["buffer"] = (True, BUFFER, "")
 d = json.loads(run({"thread_id": "g404"}))
 check("#1221: photos from the buffer alone say the history was missing", d["ok"] and d["source"] == "mcp"
       and "2 giờ" in d.get("history_error", ""), d)
+
+
+# 2026-12-09: an older CLI (javis-zalo before 1.16.0) still reads the endpoint Zalo removed: every group answers a bare 404.
+async def old_cli_404(conn, thread_id, count):
+    calls["n"] += 1
+    return False, None, OLD_CLI_404
+
+P.fetch_history = old_cli_404
+calls["n"] = 0
+STATE["buffer"] = (True, {"messages": []}, "")
+out = run({"thread_id": "g404"})
+check("removed endpoint: the bare 404 of an old CLI is not retried", calls["n"] == 1, calls)
+check("removed endpoint: the ERROR says to update Javis, not that it is temporary",
+      out.startswith("ERROR") and "1.16.0" in out and "cập nhật Javis" in out and "tạm thời không trả" not in out
+      and "404" in out, out)
+STATE["buffer"] = (True, BUFFER, "")
+d = json.loads(run({"thread_id": "g404"}))
+check("removed endpoint: photos from the buffer alone say why and how to fix it", d["ok"] and d["source"] == "mcp"
+      and "2 giờ" in d.get("history_error", "") and "1.16.0" in d.get("history_error", ""), d)
+check("removed endpoint: told apart from the 404 javis-zalo 1.16.0 reports",
+      P.removed_endpoint(OLD_CLI_404) and not P.removed_endpoint(NEW_CLI_404)
+      and not P.transient(OLD_CLI_404) and P.transient(NEW_CLI_404))
+
 calls["n"] = 0
 P.fetch_history = real_history
 STATE["history"] = (False, None, "Get history failed: not a group")
 d = json.loads(run({"thread_id": "dm1"}))
 check("#1221: a private chat (not a group) is not retried and carries no history_error", "history_error" not in d, d)
 check("#1221: a timeout is not retried (the read already waited its full minute)",
-      not P.transient("lệnh Zalo quá 60 giây (timeout)") and P.transient("Request failed with status code 404"))
+      not P.transient("lệnh Zalo quá 60 giây (timeout)") and P.transient(NEW_CLI_404)
+      and P.transient("Get history failed: socket hang up"))
 
 # A named message older than the history window, but still in the buffer.
 STATE["history"] = (True, HISTORY, "")
