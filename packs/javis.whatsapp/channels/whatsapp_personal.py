@@ -16,10 +16,8 @@ the bot with the group's name and the sender's name; the core decides whether to
 the bot card, unless the bot answers "every chat on the channel" (audience `all`), which takes in every group the
 number is in; and by default only a message that calls the bot is answered. Rules of this channel on top, because in a
 group the account is a real person, not a bot: no canned line is ever said there, the bot stays out of a group for a
-while after the owner wrote in it (by hand, from the inbox, or through the assistant), a loop guard (past
-GROUP_LOOP_GUARD answers in one group within GROUP_LOOP_WINDOW the bot pauses there, because two Javis numbers in one
-group would otherwise answer each other without end), and its answer quotes the message it answers. The loop guard is
-not a sending cap: nothing limits how many answers the bot sends in private chats, or across groups. Only the bot's own answers count as "the bot's message" for a reply: other
+while after the owner wrote in it (by hand, from the inbox, or through the assistant), and its answer quotes the
+message it answers. Nothing limits how many answers the bot sends, in private chats or in groups. Only the bot's own answers count as "the bot's message" for a reply: other
 messages Javis sends are the owner's. The CLI does not download what is sent in groups and does not report tags, so a
 group photo reaches the bot as "[image]" and a tag is only seen when it is written as "@<this number>".
 
@@ -52,10 +50,6 @@ POLL_MIN, POLL_MAX = 2, 60
 MAX_TEXT = 3500             # characters per message; a longer answer goes out as several
 MAX_FILE_MB = 16
 GROUP_OWNER_QUIET = 600     # seconds the bot stays out of a group after the owner wrote there by hand
-# Loop guard, not a sending cap: two Javis numbers in one group, each answering the other, would talk forever. A real
-# conversation stays well under this; past it the bot pauses in that group until the window has room again.
-GROUP_LOOP_GUARD = 20       # bot answers in one group within GROUP_LOOP_WINDOW
-GROUP_LOOP_WINDOW = 600
 KEEP_IDS = 300              # ids of the bot's own answers, kept so a reply to one counts as calling the bot
 KEEP_FILES = 100            # files copied in, by message, kept so a reply to that message shows the file again
 STOPPING = {"not_signed_in", "logged_out", "forbidden", "replaced"}
@@ -413,7 +407,6 @@ class WhatsAppPersonalBot(HangLuot):
         self._files = {}            # "<chat> <message id>" -> file copied in from that message (KEEP_FILES)
         self._owner_spoke = {}      # group -> when the owner last wrote there (by hand, inbox or assistant)
         self._sending = {}          # chat -> bot sends in flight there
-        self._answers = {}          # group -> times of the bot's answers there (GROUP_LOOP_WINDOW)
 
     # ---- Where reading stopped ----------------------------------------------------------------
     def _state_file(self) -> Path:
@@ -633,7 +626,7 @@ class WhatsAppPersonalBot(HangLuot):
         if self.chat_ids and chat not in self.chat_ids:
             return 0
         await self._report_group(chat, ev)
-        if time.time() - self._owner_spoke.get(chat, 0) < GROUP_OWNER_QUIET or self._group_looping(chat):
+        if time.time() - self._owner_spoke.get(chat, 0) < GROUP_OWNER_QUIET:
             return 0
         text = await self._message_text(ev, chat)
         # A bare "[image]" or voice label: nothing to read. A "/word": commands are for a bot, and on WhatsApp the
@@ -642,13 +635,6 @@ class WhatsAppPersonalBot(HangLuot):
             return 0
         await self._on_customer(chat, text, ev)
         return 1
-
-    def _group_looping(self, chat: str) -> bool:
-        """True when the bot answered this group GROUP_LOOP_GUARD times within GROUP_LOOP_WINDOW: likely two bots."""
-        now = time.time()
-        recent = [t for t in self._answers.get(chat, []) if now - t < GROUP_LOOP_WINDOW]
-        self._answers[chat] = recent
-        return len(recent) >= GROUP_LOOP_GUARD
 
     async def _report_group(self, chat: str, ev: dict) -> None:
         """Tell the core this group was seen, so a group not allowed yet waits on the bot card with an Allow button."""
@@ -739,10 +725,6 @@ class WhatsAppPersonalBot(HangLuot):
 
     async def _handle_turn(self, client, chat, text, meta=None):
         group = (meta or {}).get("chat_type") == "group"
-        if group and self._group_looping(chat):
-            print(f"[whatsapp-personal] loop guard: {GROUP_LOOP_GUARD} answers in this group lately, pausing there",
-                  file=sys.stderr)
-            return
         files = []
         tools = []
         t0 = time.monotonic()
@@ -771,8 +753,6 @@ class WhatsAppPersonalBot(HangLuot):
             reply = with_trace(reply, tools, time.monotonic() - t0)
         # In a group the answer quotes the message it answers, so the group sees who it is for.
         quote = str((meta or {}).get("message_id") or "") if group else ""
-        if group:
-            self._answers.setdefault(chat, []).append(time.time())
         if str(reply or "").strip() or not files:
             await self._send(client, chat, reply, quote=quote)
         for f in files:

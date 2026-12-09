@@ -2841,7 +2841,7 @@
         "vi": "Đăng nhập WhatsApp cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Không giới hạn số tin gửi: gửi nhiều hay nhắn người lạ càng dễ bị khoá, nên bắt đầu chậm. Đọc cảnh báo trước khi cài.",
         "en": "Sign in to your personal WhatsApp by QR code: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. No cap on messages sent: sending a lot, or to strangers, raises the ban risk, so start slow. Read the warnings before installing."
       },
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": {
         "name": "Javis"
       },
@@ -2866,9 +2866,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-whatsapp-1.1.1.zip",
-        "sha256": "df7fae0bef1b989b9919f78b461ae836f09d024af4715986e89e056d880e42e5",
-        "size": 36740
+        "url": "dist/javis-whatsapp-1.1.2.zip",
+        "sha256": "59919962f9da80632d273e6a627696729975df7fe2cbbfc80a99ce5b435573c1",
+        "size": 36404
       }
     },
     {
