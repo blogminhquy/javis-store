@@ -47,7 +47,7 @@
       "WhatsApp đổi giao thức thì thư viện có thể hỏng bất chợt tới khi có bản vá; tin đến trong lúc đó có thể bị lỡ. Javis chỉ đọc được tin từ lúc liên kết, cộng phần lịch sử WhatsApp gửi kèm khi quét.",
       "Chỉ cài bản WhatsApp này từ Kho Javis. Năm 2025 trên npm có bản Baileys giả mạo (lotusbail) lấy trộm tin và cài thiết bị của kẻ gian vào tài khoản người dùng. Gói này ghim đúng bản thư viện đã được đọc.",
       "Kết nối bắt đầu ở mức Chỉ đọc cho trợ lý Javis; muốn trợ lý gửi tin thì nâng lên Toàn quyền ở trang Kết nối. Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.",
-      "Bot tự trả lời khách bằng số cá nhân chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ đọc tin. Bot chỉ trả lời người tự nhắn tới, không nhắn trước, tối đa 20 tin trả lời mỗi phút; bạn trả lời tay trên điện thoại thì bot nhường. Nhóm thì tắt sẵn: muốn bot nói trong nhóm thì bật ở cài đặt tài khoản và cho phép từng nhóm, rủi ro khoá số còn cao hơn. Duyệt kỹ chỉ dẫn của bot trước khi bật."
+      "Bot tự trả lời khách bằng số cá nhân chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ đọc tin. Bot chỉ trả lời người tự nhắn tới, không nhắn trước, tối đa 20 tin trả lời mỗi phút; bạn trả lời tay trên điện thoại thì bot nhường. Nhóm thì tắt sẵn: muốn bot nói trong nhóm thì bật ở cài đặt tài khoản và cho phép từng nhóm; bot đặt trả lời \"Mọi cuộc chat trên kênh\" thì nói ở mọi nhóm có số này, không cần cho phép. Rủi ro khoá số trong nhóm còn cao hơn. Duyệt kỹ chỉ dẫn của bot trước khi bật."
     ]
   },
   "tool_meta": {
@@ -92,7 +92,7 @@
         "When WhatsApp changes its protocol the library can break without notice until a fix ships; messages arriving meanwhile may be missed. Javis only reads messages from the moment of linking, plus the history WhatsApp sends during the scan.",
         "Install this WhatsApp connection only from the Javis store. In 2025 a fake Baileys package on npm (lotusbail) stole messages and linked the attacker's device to its users' accounts. This pack pins the exact library version that was reviewed.",
         "The connection starts read-only for the Javis assistant; for it to send, raise it to Full on the Connections page. A bot in the inbox answers customers by its own settings on the Chatbot page. Every message Javis sends carries your name.",
-        "A bot answering customers from a personal number is exactly the automation WhatsApp forbids, so the ban risk is higher than just reading. The bot only answers people who wrote first, never messages first, at most 20 replies a minute; when you reply by hand on the phone the bot steps aside. Groups are off: for the bot to speak in groups, turn them on in the account settings and allow each group, at an even higher ban risk. Review the bot's instructions before turning it on."
+        "A bot answering customers from a personal number is exactly the automation WhatsApp forbids, so the ban risk is higher than just reading. The bot only answers people who wrote first, never messages first, at most 20 replies a minute; when you reply by hand on the phone the bot steps aside. Groups are off: for the bot to speak in groups, turn them on in the account settings and allow each group; a bot set to answer \"Every chat on the channel\" speaks in every group this number is in, with no Allow needed. The ban risk in groups is higher still. Review the bot's instructions before turning it on."
       ]
     }
   }

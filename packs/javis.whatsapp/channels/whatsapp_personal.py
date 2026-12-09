@@ -12,12 +12,15 @@ except through that session. A message Javis sent carries `by_javis` (its id is 
 the owner typed on the phone is `from_me` without it: the inbox shows it and the bot steps aside.
 
 Groups are off until the owner turns them on in the account's settings (`groups` = 1). Then a group message goes to
-the bot with the group's name and the sender's name; the core decides whether to speak (the group must be allowed on
-the bot card, and by default only a message that calls the bot is answered). Three rules of this channel on top,
-because in a group the account is a real person, not a bot: no canned line is ever said there, the bot stays out of a
-group for a while after the owner wrote in it by hand, and its answer quotes the message it answers. The CLI does not
-download what is sent in groups and does not report tags, so a group photo reaches the bot as "[image]" and a tag is
-only seen when it is written as "@<this number>".
+the bot with the group's name and the sender's name; the core decides whether to speak: the group must be allowed on
+the bot card, unless the bot answers "every chat on the channel" (audience `all`), which takes in every group the
+number is in; and by default only a message that calls the bot is answered. Rules of this channel on top, because in a
+group the account is a real person, not a bot: no canned line is ever said there, the bot stays out of a group for a
+while after the owner wrote in it (by hand, from the inbox, or through the assistant), at most GROUP_ANSWER_CAP answers
+per group in GROUP_ANSWER_WINDOW (two Javis numbers in one group would otherwise answer each other without end), and
+its answer quotes the message it answers. Only the bot's own answers count as "the bot's message" for a reply: other
+messages Javis sends are the owner's. The CLI does not download what is sent in groups and does not report tags, so a
+group photo reaches the bot as "[image]" and a tag is only seen when it is written as "@<this number>".
 
 A reply to an earlier message that carried a file this channel downloaded brings that file into the turn again, so
 "how much is this?" under a photo sent yesterday reaches the bot with the photo.
@@ -48,7 +51,9 @@ POLL_MIN, POLL_MAX = 2, 60
 MAX_TEXT = 3500             # characters per message; a longer answer goes out as several
 MAX_FILE_MB = 16
 GROUP_OWNER_QUIET = 600     # seconds the bot stays out of a group after the owner wrote there by hand
-KEEP_IDS = 300              # ids of messages Javis sent, kept so a reply to one counts as calling the bot
+GROUP_ANSWER_CAP = 6        # bot answers per group in GROUP_ANSWER_WINDOW; past it the group waits
+GROUP_ANSWER_WINDOW = 600
+KEEP_IDS = 300              # ids of the bot's own answers, kept so a reply to one counts as calling the bot
 KEEP_FILES = 100            # files copied in, by message, kept so a reply to that message shows the file again
 STOPPING = {"not_signed_in", "logged_out", "forbidden", "replaced"}
 
@@ -277,9 +282,15 @@ def _data_dir() -> Path:
     return d
 
 
-async def send_text(conn_id: str, chat: str, text: str, quote: str = "") -> tuple:
+def _sent_id(r) -> str:
+    return str((r or {}).get("message_id") or "") if isinstance(r, dict) else ""
+
+
+async def send_text(conn_id: str, chat: str, text: str, quote: str = "", sent_ids=None) -> tuple:
     """Send one answer (maybe several messages). `(ok, error)`. `quote`: id of the message the first part quotes; when
-    WhatsApp's store no longer has it, the part goes out without the quote rather than not at all."""
+    WhatsApp's store no longer has it, the part goes out without the quote rather than not at all. `sent_ids`: a list
+    that gets the id of every message sent."""
+    ids = sent_ids if isinstance(sent_ids, list) else []
     parts = message_parts(text)
     if not parts:
         return True, ""
@@ -288,12 +299,12 @@ async def send_text(conn_id: str, chat: str, text: str, quote: str = "") -> tupl
             args = {"chat_id": str(chat), "text": part}
             if quote and i == 0:
                 try:
-                    await call(conn_id, "whatsapp_send_message", dict(args, reply_to_id=str(quote)))
+                    ids.append(_sent_id(await call(conn_id, "whatsapp_send_message", dict(args, reply_to_id=str(quote)))))
                     continue
                 except WhatsAppError as e:
                     if "reply_to_id" not in str(e):
                         raise
-            await call(conn_id, "whatsapp_send_message", args)
+            ids.append(_sent_id(await call(conn_id, "whatsapp_send_message", args)))
     except WhatsAppError as e:
         return False, str(e)
     except Exception as e:  # noqa: BLE001
@@ -301,7 +312,7 @@ async def send_text(conn_id: str, chat: str, text: str, quote: str = "") -> tupl
     return True, ""
 
 
-async def send_one_file(conn_id: str, chat: str, path, caption: str = "") -> tuple:
+async def send_one_file(conn_id: str, chat: str, path, caption: str = "", sent_ids=None) -> tuple:
     """Copy the file into the account's outbox (the only folder the MCP sends from), send it, remove the copy."""
     p = Path(str(path or ""))
     if not chat:
@@ -320,8 +331,10 @@ async def send_one_file(conn_id: str, chat: str, path, caption: str = "") -> tup
     dest = box / f"{uuid.uuid4().hex[:8]}-{safe}"
     try:
         shutil.copyfile(p, dest)
-        await call(conn_id, "whatsapp_send_file", {"chat_id": str(chat), "path": str(dest),
-                                                    "caption": md_to_whatsapp(caption or "")[:1000]})
+        r = await call(conn_id, "whatsapp_send_file", {"chat_id": str(chat), "path": str(dest),
+                                                        "caption": md_to_whatsapp(caption or "")[:1000]})
+        if isinstance(sent_ids, list):
+            sent_ids.append(_sent_id(r))
     except WhatsAppError as e:
         return False, str(e)
     except Exception as e:  # noqa: BLE001
@@ -393,9 +406,11 @@ class WhatsAppPersonalBot(HangLuot):
         self.doc_moi_tin_nhom = False
         self.last_inbound = 0.0
         self._seq = None
-        self._javis_ids = []        # ids of messages Javis sent, oldest first (KEEP_IDS)
+        self._bot_ids = []          # "<chat> <message id>" of the bot's own answers, oldest first (KEEP_IDS)
         self._files = {}            # "<chat> <message id>" -> file copied in from that message (KEEP_FILES)
-        self._owner_spoke = {}      # group -> when the owner last wrote there by hand
+        self._owner_spoke = {}      # group -> when the owner last wrote there (by hand, inbox or assistant)
+        self._sending = {}          # chat -> bot sends in flight there
+        self._answers = {}          # group -> times of the bot's answers there (GROUP_ANSWER_WINDOW)
 
     # ---- Where reading stopped ----------------------------------------------------------------
     def _state_file(self) -> Path:
@@ -407,11 +422,12 @@ class WhatsAppPersonalBot(HangLuot):
         try:
             d = json.loads(self._state_file().read_text(encoding="utf-8"))
             if d.get("connection") == self.conn_id and d.get("seq") is not None:
-                ids = d.get("javis_ids")
+                ids = d.get("bot_ids")
                 files = d.get("files")
-                self._javis_ids = [str(x) for x in ids][-KEEP_IDS:] if isinstance(ids, list) else []
-                self._files = ({str(k): str(v) for k, v in list(files.items())[-KEEP_FILES:]}
-                               if isinstance(files, dict) else {})
+                self._bot_ids = [str(x) for x in ids][-KEEP_IDS:] if isinstance(ids, list) else []
+                # A path from the file is only trusted inside the folder this channel copies that chat's files to.
+                self._files = {str(k): str(v) for k, v in list(files.items())[-KEEP_FILES:]
+                               if self._own_file(str(k).split(" ", 1)[0], str(v))} if isinstance(files, dict) else {}
                 return int(d["seq"])
         except (OSError, ValueError, TypeError, AttributeError):
             pass
@@ -422,7 +438,7 @@ class WhatsAppPersonalBot(HangLuot):
         tmp = f.with_suffix(".tmp")
         try:
             tmp.write_text(json.dumps({"connection": self.conn_id, "seq": self._seq,
-                                       "javis_ids": self._javis_ids[-KEEP_IDS:],
+                                       "bot_ids": self._bot_ids[-KEEP_IDS:],
                                        "files": dict(list(self._files.items())[-KEEP_FILES:])}), encoding="utf-8")
             os.replace(tmp, f)
         except OSError as e:
@@ -492,14 +508,20 @@ class WhatsAppPersonalBot(HangLuot):
             raise WhatsAppError(str(r.get("error") or state))
 
     async def _on_event(self, ev: dict) -> int:
-        if ev.get("by_javis"):
-            # Javis's own reply coming back: not answered, but its id is kept, so a reply to it calls the bot.
-            mid = str(ev.get("id") or "")
-            if mid and mid not in self._javis_ids:
-                self._javis_ids = (self._javis_ids + [mid])[-KEEP_IDS:]
-            return 0
         chat = str(ev.get("chat_id") or "")
         if not chat:
+            return 0
+        if ev.get("by_javis"):
+            # Something Javis sent, coming back: never answered. The bot's own answer (its id came back from the send,
+            # or a send of the bot is still in flight in this chat) is remembered, so a reply to it calls the bot.
+            # Anything else Javis sent is the owner's: from the inbox, or the assistant on the owner's word.
+            mid = str(ev.get("id") or "")
+            if f"{chat} {mid}" in self._bot_ids:
+                return 0
+            if self._sending.get(chat):
+                self._remember_bot_id(chat, mid)
+            elif ev.get("is_group") and self._groups_on():
+                self._owner_spoke[chat] = time.time()
             return 0
         if ev.get("is_group"):
             return await self._on_group(chat, ev)
@@ -536,6 +558,23 @@ class WhatsAppPersonalBot(HangLuot):
         return localefmt.chu(f"[Người dùng gửi file qua WhatsApp, đã tải về: {dest}]",
                              f"[The user sent a file on WhatsApp, downloaded to: {dest}]") + "\n" + words
 
+    def _remember_bot_id(self, chat: str, mid: str) -> None:
+        key = f"{chat} {mid}"
+        if mid and key not in self._bot_ids:
+            self._bot_ids = (self._bot_ids + [key])[-KEEP_IDS:]
+
+    def _inbox_dir(self, chat: str) -> Path:
+        ddir = self.download_dir(chat) if callable(self.download_dir) else self.download_dir
+        return Path(ddir) if ddir else _data_dir() / "inbox"
+
+    def _own_file(self, chat: str, path: str) -> bool:
+        """True when `path` is an existing file inside the folder this channel copies `chat`'s files to."""
+        try:
+            p = Path(path).resolve()
+            return p.is_file() and p.is_relative_to(self._inbox_dir(chat).resolve())
+        except (OSError, ValueError, TypeError):
+            return False
+
     def _remember_file(self, chat: str, ev: dict, path: str) -> None:
         mid = str(ev.get("id") or "")
         if mid:
@@ -549,7 +588,7 @@ class WhatsAppPersonalBot(HangLuot):
         """`words` plus the file of the message they reply to, when this channel downloaded it earlier and it is still
         there. Written as the usual download line, so the bot sees an image as an image."""
         path = self._files.get(f"{chat} {ev.get('reply_to') or ''}") if ev.get("reply_to") else ""
-        if not path or not os.path.isfile(path) or path in words:
+        if not path or not self._own_file(chat, path) or path in words:
             return words
         if Path(path).suffix.lower() in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
             note = localefmt.chu(f"[Người dùng gửi ảnh này qua WhatsApp ở tin đang được trả lời, đã tải về: {path}]",
@@ -562,10 +601,11 @@ class WhatsAppPersonalBot(HangLuot):
         return (words + "\n" + note).strip() if words else note
 
     def _copy_in(self, media: str, chat: str) -> str:
-        ddir = self.download_dir(chat) if callable(self.download_dir) else self.download_dir
-        d = Path(ddir) if ddir else _data_dir() / "inbox"
+        d = self._inbox_dir(chat)
         d.mkdir(parents=True, exist_ok=True)
-        dest = d / ("whatsapp_" + str(int(time.time() * 1000)) + Path(media).suffix.lower())
+        # The folder is shared by every chat and one look copies several files in the same millisecond: the random
+        # part keeps one customer's file from being written over by another's.
+        dest = d / ("whatsapp_" + str(int(time.time() * 1000)) + "_" + uuid.uuid4().hex + Path(media).suffix.lower())
         shutil.copyfile(media, dest)
         return str(dest)
 
@@ -590,7 +630,7 @@ class WhatsAppPersonalBot(HangLuot):
         if self.chat_ids and chat not in self.chat_ids:
             return 0
         await self._report_group(chat, ev)
-        if time.time() - self._owner_spoke.get(chat, 0) < GROUP_OWNER_QUIET:
+        if time.time() - self._owner_spoke.get(chat, 0) < GROUP_OWNER_QUIET or self._group_capped(chat):
             return 0
         text = await self._message_text(ev, chat)
         # A bare "[image]" or voice label: nothing to read. A "/word": commands are for a bot, and on WhatsApp the
@@ -599,6 +639,12 @@ class WhatsAppPersonalBot(HangLuot):
             return 0
         await self._on_customer(chat, text, ev)
         return 1
+
+    def _group_capped(self, chat: str) -> bool:
+        now = time.time()
+        recent = [t for t in self._answers.get(chat, []) if now - t < GROUP_ANSWER_WINDOW]
+        self._answers[chat] = recent
+        return len(recent) >= GROUP_ANSWER_CAP
 
     async def _report_group(self, chat: str, ev: dict) -> None:
         """Tell the core this group was seen, so a group not allowed yet waits on the bot card with an Allow button."""
@@ -629,7 +675,7 @@ class WhatsAppPersonalBot(HangLuot):
             "message_id": str(ev.get("id") or ""), "bot_username": self.bot_username,
             # WhatsApp writes a tag into the text as "@<number>"; a tag by the hidden id (LID) is not seen here.
             "mentioned": bool(me and re.search(r"@" + re.escape(me) + r"(?!\d)", text)),
-            "reply_to_bot": bool(ev.get("reply_to")) and str(ev.get("reply_to")) in self._javis_ids,
+            "reply_to_bot": bool(ev.get("reply_to")) and f"{chat} {ev.get('reply_to')}" in self._bot_ids,
             "network": "whatsapp",
         }
 
@@ -656,18 +702,42 @@ class WhatsAppPersonalBot(HangLuot):
 
     # ---- Sending --------------------------------------------------------------------------------
     async def _send(self, client, chat, text, reply_markup=None, quote=""):
-        ok, err = await send_text(self.conn_id, chat, text, quote)
+        ids = []
+        self._sending[chat] = self._sending.get(chat, 0) + 1
+        try:
+            ok, err = await send_text(self.conn_id, chat, text, quote, ids)
+        finally:
+            self._bot_sent(chat, ids)
         if not ok:
             self.last_error = err
         return ok
+
+    def _bot_sent(self, chat, ids) -> None:
+        """A send of the bot ended: its message ids are the bot's, and the chat has one send fewer in flight."""
+        for mid in ids:
+            self._remember_bot_id(chat, mid)
+        n = self._sending.get(chat, 0) - 1
+        if n > 0:
+            self._sending[chat] = n
+        else:
+            self._sending.pop(chat, None)
 
     async def send_text(self, chat, text):
         return await send_text(self.conn_id, chat, text)
 
     async def send_file(self, path, caption="", chat=None):
-        return await send_one_file(self.conn_id, chat, path, caption)
+        ids = []
+        self._sending[chat] = self._sending.get(chat, 0) + 1
+        try:
+            return await send_one_file(self.conn_id, chat, path, caption, ids)
+        finally:
+            self._bot_sent(chat, ids)
 
     async def _handle_turn(self, client, chat, text, meta=None):
+        group = (meta or {}).get("chat_type") == "group"
+        if group and self._group_capped(chat):
+            print(f"[whatsapp-personal] {GROUP_ANSWER_CAP} answers in this group lately, not answering", file=sys.stderr)
+            return
         files = []
         tools = []
         t0 = time.monotonic()
@@ -695,7 +765,9 @@ class WhatsAppPersonalBot(HangLuot):
         if not self.giau_trang_thai:
             reply = with_trace(reply, tools, time.monotonic() - t0)
         # In a group the answer quotes the message it answers, so the group sees who it is for.
-        quote = str((meta or {}).get("message_id") or "") if (meta or {}).get("chat_type") == "group" else ""
+        quote = str((meta or {}).get("message_id") or "") if group else ""
+        if group:
+            self._answers.setdefault(chat, []).append(time.time())
         if str(reply or "").strip() or not files:
             await self._send(client, chat, reply, quote=quote)
         for f in files:
