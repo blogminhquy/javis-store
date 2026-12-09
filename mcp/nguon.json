@@ -96,6 +96,17 @@
         "mcp"
       ],
       "sha256": "46e30f91f7307d4eb53079dff03279df5a57d25e130c6b62e14802a1669969cc"
+    },
+    {
+      "ten": "javis-google-flow",
+      "thu_muc": "mcp-nguon/javis-google-flow",
+      "phien_ban": "1.0.0",
+      "giay_phep": "MIT",
+      "ghi_chu": "Kho tự viết (2026-12-03): Google chưa có API cho Flow. Các MCP cộng đồng hoặc cần một cửa sổ Chrome có màn hình trên máy cá nhân (flow-mcp), hoặc tự lấy token reCAPTCHA để gửi lệnh tạo video (gflow-cli); bản này chỉ gửi các lệnh không mang reCAPTCHA, chạy được trên máy chủ.",
+      "lenh": [
+        "javis-google-flow"
+      ],
+      "sha256": "47a11adac89b2ba3a371190164a6537ef0da20be90273b6b31c33b156a20f6af"
     }
   ]
 }
