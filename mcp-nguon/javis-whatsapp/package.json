@@ -1,6 +1,6 @@
 {
   "name": "javis-whatsapp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Personal WhatsApp for Javis through the unofficial Baileys library: QR sign-in and an MCP server. Built for the Javis store.",
   "license": "MIT",
   "author": "Javis",

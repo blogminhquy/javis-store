@@ -10,7 +10,7 @@
   "args": [
     "-y",
     "--prefer-offline",
-    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.0.tgz",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.1.tgz",
     "javis-whatsapp",
     "mcp"
   ],
@@ -25,7 +25,7 @@
       "args": [
         "-y",
         "--prefer-offline",
-        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.0.tgz",
+        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.1.tgz",
         "javis-whatsapp",
         "login",
         "--json"
@@ -38,7 +38,7 @@
     "warnings": [
       "Không chính thức. Kết nối này chạy trên Baileys, thư viện của cộng đồng giả làm WhatsApp Web. WhatsApp và Meta không làm, không duyệt và không cho phép nó; điều khoản của WhatsApp cấm ứng dụng không chính thức và nhắn tin tự động.",
       "Số có thể bị khoá tạm hoặc khoá hẳn, không báo trước, kháng nghị thường không được. Dùng một số phụ, đừng dùng số chính hay số đang bán hàng.",
-      "Dễ bị khoá nhất khi: số mới đăng ký, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị nhiều người chặn hoặc báo cáo. Javis tự hãm ở 6 tin mỗi phút, 200 tin mỗi ngày, 5 người mới mỗi ngày, và chỉ nhắn người mới khi bạn bảo rõ.",
+      "Javis không giới hạn số tin gửi đi. Gửi càng nhiều, và càng nhắn người lạ, thì số càng dễ bị khoá; dễ nhất khi số mới đăng ký, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị nhiều người chặn hoặc báo cáo. Bắt đầu chậm: vài tin mỗi ngày với số mới, rồi tăng dần. Javis chỉ nhắn người mới khi bạn bảo rõ, và mỗi tin cách nhau vài giây kèm \"đang soạn tin\".",
       "Không dùng để quảng cáo hay nhắn hàng loạt. Cần nhắn khách nhiều thì dùng WhatsApp Business API chính thức có sẵn trong Javis (trang Chatbot).",
       "Phiên đăng nhập là toàn quyền tài khoản: thư mục phiên trên máy chạy Javis đọc được mọi tin và gửi tin thay bạn. Ai lấy được máy đó hay bản sao lưu của nó là lấy được WhatsApp của bạn. Tin nhắn được giải mã và lưu trên máy đó (300 tin gần nhất mỗi cuộc chat).",
       "Tin của người khác (khách, bạn bè, nhóm) đi vào máy chạy Javis, và vào mô hình AI bạn chọn mỗi khi Javis đọc chúng.",
@@ -47,7 +47,7 @@
       "WhatsApp đổi giao thức thì thư viện có thể hỏng bất chợt tới khi có bản vá; tin đến trong lúc đó có thể bị lỡ. Javis chỉ đọc được tin từ lúc liên kết, cộng phần lịch sử WhatsApp gửi kèm khi quét.",
       "Chỉ cài bản WhatsApp này từ Kho Javis. Năm 2025 trên npm có bản Baileys giả mạo (lotusbail) lấy trộm tin và cài thiết bị của kẻ gian vào tài khoản người dùng. Gói này ghim đúng bản thư viện đã được đọc.",
       "Kết nối bắt đầu ở mức Chỉ đọc cho trợ lý Javis; muốn trợ lý gửi tin thì nâng lên Toàn quyền ở trang Kết nối. Bot ở Hộp thư thì trả lời khách theo cài đặt của bot ở trang Chatbot. Mọi tin Javis gửi đều mang tên bạn.",
-      "Bot tự trả lời khách bằng số cá nhân chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ đọc tin. Bot chỉ trả lời người tự nhắn tới, không nhắn trước, tối đa 20 tin trả lời mỗi phút; bạn trả lời tay trên điện thoại thì bot nhường. Nhóm thì tắt sẵn: muốn bot nói trong nhóm thì bật ở cài đặt tài khoản và cho phép từng nhóm; bot đặt trả lời \"Mọi cuộc chat trên kênh\" thì nói ở mọi nhóm có số này, không cần cho phép. Rủi ro khoá số trong nhóm còn cao hơn. Duyệt kỹ chỉ dẫn của bot trước khi bật."
+      "Bot tự trả lời khách bằng số cá nhân chính là kiểu tự động mà WhatsApp cấm, nên rủi ro khoá số cao hơn khi chỉ đọc tin. Bot chỉ trả lời người tự nhắn tới, không nhắn trước, và không giới hạn số câu trả lời; bạn trả lời tay trên điện thoại thì bot nhường. Nhóm thì tắt sẵn: muốn bot nói trong nhóm thì bật ở cài đặt tài khoản và cho phép từng nhóm; bot đặt trả lời \"Mọi cuộc chat trên kênh\" thì nói ở mọi nhóm có số này, không cần cho phép. Rủi ro khoá số trong nhóm còn cao hơn. Duyệt kỹ chỉ dẫn của bot trước khi bật."
     ]
   },
   "tool_meta": {
@@ -83,7 +83,7 @@
       "warnings": [
         "Unofficial. This connection runs on Baileys, a community library that pretends to be WhatsApp Web. WhatsApp and Meta did not make, review or allow it; WhatsApp's terms forbid unofficial apps and automated messaging.",
         "The number can be restricted or banned, temporarily or for good, without warning, and appeals rarely work. Use a spare number, not your main one or the one you sell on.",
-        "Bans are most likely when the number is new, messages people who never wrote to it, sends many identical messages, sends in bursts, or gets blocked or reported by many people. Javis brakes at 6 messages a minute, 200 a day and 5 new people a day, and only messages a new person when you clearly ask.",
+        "Javis sets no cap on how many messages go out. The more the number sends, and the more it messages strangers, the likelier a ban; it is likeliest when the number is new, messages people who never wrote to it, sends many identical messages, sends in bursts, or gets blocked or reported by many people. Start slow: a few messages a day on a new number, then build up. Javis only messages a new person when you clearly ask, and spaces messages a few seconds apart with \"typing...\" first.",
         "Do not use it for promotion or bulk messages. To message many customers, use the official WhatsApp Business API already built into Javis (Chatbot page).",
         "The sign-in session is full control of the account: the session folder on the machine running Javis can read every message and send as you. Anyone who gets that machine or a backup of it gets your WhatsApp. Messages are decrypted and kept on that machine (the last 300 per chat).",
         "Other people's messages (customers, friends, groups) reach the machine running Javis, and the AI model you chose whenever Javis reads them.",
@@ -92,7 +92,7 @@
         "When WhatsApp changes its protocol the library can break without notice until a fix ships; messages arriving meanwhile may be missed. Javis only reads messages from the moment of linking, plus the history WhatsApp sends during the scan.",
         "Install this WhatsApp connection only from the Javis store. In 2025 a fake Baileys package on npm (lotusbail) stole messages and linked the attacker's device to its users' accounts. This pack pins the exact library version that was reviewed.",
         "The connection starts read-only for the Javis assistant; for it to send, raise it to Full on the Connections page. A bot in the inbox answers customers by its own settings on the Chatbot page. Every message Javis sends carries your name.",
-        "A bot answering customers from a personal number is exactly the automation WhatsApp forbids, so the ban risk is higher than just reading. The bot only answers people who wrote first, never messages first, at most 20 replies a minute; when you reply by hand on the phone the bot steps aside. Groups are off: for the bot to speak in groups, turn them on in the account settings and allow each group; a bot set to answer \"Every chat on the channel\" speaks in every group this number is in, with no Allow needed. The ban risk in groups is higher still. Review the bot's instructions before turning it on."
+        "A bot answering customers from a personal number is exactly the automation WhatsApp forbids, so the ban risk is higher than just reading. The bot only answers people who wrote first, never messages first, and has no cap on how many answers it sends; when you reply by hand on the phone the bot steps aside. Groups are off: for the bot to speak in groups, turn them on in the account settings and allow each group; a bot set to answer \"Every chat on the channel\" speaks in every group this number is in, with no Allow needed. The ban risk in groups is higher still. Review the bot's instructions before turning it on."
       ]
     }
   }

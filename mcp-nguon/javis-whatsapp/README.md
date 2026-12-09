@@ -27,10 +27,14 @@ Read: status, list chats, search chats, read a chat, new messages across chats, 
 `whatsapp_get_updates` (every live message numbered in order, for the inbox channel of the `javis.whatsapp` pack).
 Write: mark a chat read. Danger: send one text message, send one image or file.
 
-Sending has brakes: 6 messages a minute (20 for replies to someone who wrote in the last 24 hours), 300 a day, 5 new
-chats a day (people who never wrote to this number need `first_contact=true`), at least 3 seconds between messages,
-and "typing..." before each one. Override with `JAVIS_WHATSAPP_MAX_PER_MINUTE`, `JAVIS_WHATSAPP_MAX_REPLIES_PER_MINUTE`,
-`JAVIS_WHATSAPP_MAX_PER_DAY`, `JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY`.
+Sending has no cap on how many messages go out (since 1.0.1; 1.0.0 stopped at 6 a minute and 300 a day). What stays
+on every message: one chat per call, at least 3 seconds between two messages, and "typing..." for 1 to 6 seconds before
+each one, like a person. People who never wrote to this number need `first_contact=true`. The more a number sends, and
+the more it messages strangers, the likelier WhatsApp is to ban it: start slow on a new number.
+
+A machine that wants a cap sets one (unset, empty or 0 means none): `JAVIS_WHATSAPP_MAX_PER_MINUTE`,
+`JAVIS_WHATSAPP_MAX_REPLIES_PER_MINUTE` (replies to someone who wrote in the last 24 hours), `JAVIS_WHATSAPP_MAX_PER_DAY`,
+`JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY`. `whatsapp_status` shows the caps in force.
 
 Files: `whatsapp_send_file` only sends from `~/.javis-whatsapp/outbox/` (Javis copies a file there first), so the model
 cannot send any other file of the machine. What customers send in private chats (images, voice notes, files, up to

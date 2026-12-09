@@ -14,8 +14,8 @@ No WhatsApp and no MCP process: the channel's `call` is a scripted stand-in for 
 5. A reply to an earlier message whose file the channel downloaded brings that file into the turn again, also after a
    restart, as a line the core reads as an image.
 6. Two chats sending a photo in the same millisecond into the shared download folder each keep their own photo.
-7. At most GROUP_ANSWER_CAP answers per group in GROUP_ANSWER_WINDOW, so two Javis numbers cannot answer each other
-   without end.
+7. A loop guard, not a sending cap: past GROUP_LOOP_GUARD answers in one group within GROUP_LOOP_WINDOW the bot pauses
+   there, so two Javis numbers cannot answer each other without end. Private chats have no cap at all.
 8. A file path in the saved state outside the download folder is not trusted.
 """
 import types
@@ -343,7 +343,11 @@ async def scenario():
           seen == {CHAT: b"A", CHAT2: b"B"}, seen)
 
     # ---- 7. two Javis numbers in one group -----------------------------------------------------------------------
-    cap = getattr(m, "GROUP_ANSWER_CAP", 6)
+    cap = m.GROUP_LOOP_GUARD
+    check("the group loop guard is generous, not a sending cap", cap >= 20 and m.GROUP_LOOP_WINDOW <= 600,
+          (cap, m.GROUP_LOOP_WINDOW))
+    check("no other answer cap is left in the channel", not [n for n in dir(m) if "CAP" in n.upper() and n.isupper()],
+          [n for n in dir(m) if "CAP" in n.upper()])
     capbot = make_bot(ACC_ON)
     capbot.answer_fn = short_answer
     capbot.giau_trang_thai = True
@@ -352,13 +356,18 @@ async def scenario():
         await capbot._handle_turn(None, CAP_GROUP, "gia?", {"chat_type": "group", "chat_id": CAP_GROUP,
                                                             "message_id": f"C{i}"})
     sent = [c for c in CALLS if c[1] == "whatsapp_send_message" and c[2]["chat_id"] == CAP_GROUP]
-    check(f"at most {cap} answers per group in a while", len(sent) == cap, len(sent))
+    check(f"the loop guard pauses a group after {cap} answers in a while", len(sent) == cap, len(sent))
     DISPATCHED.clear()
     await feed(capbot,
                ev(50, chat_id=CAP_GROUP, text=f"@{OWN} nua di"),
                ev(51, chat_id=OTHER_GROUP, text=f"@{OWN} con khong?"))
-    check("past the cap that group waits, other groups do not", [d[0] for d in DISPATCHED] == [OTHER_GROUP],
+    check("past the guard that group waits, other groups do not", [d[0] for d in DISPATCHED] == [OTHER_GROUP],
           DISPATCHED)
+    CALLS.clear()
+    for i in range(cap * 3):
+        await capbot._handle_turn(None, CHAT, "gia?", {"chat_type": "private", "chat_id": CHAT, "message_id": f"Q{i}"})
+    sent = [c for c in CALLS if c[1] == "whatsapp_send_message" and c[2]["chat_id"] == CHAT]
+    check(f"a private chat has no cap: {cap * 3} answers in a row all go out", len(sent) == cap * 3, len(sent))
 
     # ---- 8. a doctored state file ---------------------------------------------------------------------------------
     outside = Path(STATE) / "secret.jpg"

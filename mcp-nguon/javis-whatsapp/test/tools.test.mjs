@@ -7,13 +7,18 @@ import path from "node:path";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "javis-whatsapp-test-"));
 process.env.JAVIS_WHATSAPP_DIR = dir;
+for (const k of ["MAX_PER_MINUTE", "MAX_REPLIES_PER_MINUTE", "MAX_PER_DAY", "MAX_NEW_CHATS_PER_DAY"]) delete process.env["JAVIS_WHATSAPP_" + k];
+const { Store } = await import("../lib/store.mjs");
+const { describe } = await import("../lib/text.mjs");
+const { LIMITS, SendBudget } = await import("../lib/limits.mjs");
+const { TOOLS } = await import("../lib/mcp.mjs");
+// The same module again, loaded after the owner set caps through the environment (a second instance: the query
+// string makes it a different module), to check the opt-in caps still work.
 process.env.JAVIS_WHATSAPP_MAX_PER_MINUTE = "2";
 process.env.JAVIS_WHATSAPP_MAX_NEW_CHATS_PER_DAY = "1";
 process.env.JAVIS_WHATSAPP_MAX_REPLIES_PER_MINUTE = "3";
-const { Store } = await import("../lib/store.mjs");
-const { describe } = await import("../lib/text.mjs");
-const { SendBudget } = await import("../lib/limits.mjs");
-const { TOOLS } = await import("../lib/mcp.mjs");
+process.env.JAVIS_WHATSAPP_MAX_PER_DAY = "0";
+const capped = await import("../lib/limits.mjs?caps");
 let fails = 0;
 const check = (n, c, x) => {
   console.log((c ? "ok   " : "FAIL ") + n + (c ? "" : "  " + JSON.stringify(x)));
@@ -65,7 +70,22 @@ const nm = await t("whatsapp_get_new_messages").run(s, { since_minutes: 5 });
 check("new messages exclude mine", nm.messages.every((m) => m.from !== "me") && nm.messages.length === 3, nm);
 }
 
-// ---- sending: limits, first contact, typing, Javis's own ids ----
+// ---- no sending cap by default ----
+{
+check("no cap by default", LIMITS.perMinute === 0 && LIMITS.perMinuteReply === 0 && LIMITS.perDay === 0 && LIMITS.newPerDay === 0, LIMITS);
+check("pacing stays: 3 seconds between two messages", LIMITS.minGapMs === 3000, LIMITS);
+const b = new SendBudget(path.join(dir, "store-free"));
+for (let i = 0; i < 1000; i++) b.record(i % 2 === 0);
+check("1000 messages in a minute, 500 of them to new people, and the next still may go",
+  b.check(false, false) === null && b.check(true, false) === null && b.check(false, true) === null, b.state);
+check("the gap between two messages still applies", b.waitMs() > 0, b.waitMs());
+const st = await TOOLS.find((x) => x.name === "whatsapp_status").run({ store: new Store(path.join(dir, "store-free")), state: "open", budget: b, me: null }, {});
+check("status reports no cap", st.limits.per_minute === null && st.limits.per_day === null && st.limits.new_chats_per_day === null
+  && st.limits.replies_per_minute === null && st.limits.min_gap_seconds === 3 && st.sent_today === 1000, st);
+check("an env cap of 0 means no cap, not 'nothing may go'", capped.LIMITS.perDay === 0, capped.LIMITS);
+}
+
+// ---- sending: opt-in caps, first contact, typing, Javis's own ids ----
 {
 const st = new Store(path.join(dir, "store2"));
 st.add({ key: { remoteJid: "84900000002@s.whatsapp.net", id: "A1", fromMe: false }, message: { conversation: "hi" }, messageTimestamp: now - 10 }, true);
@@ -81,7 +101,7 @@ const sock = {
 };
 const outbox = path.join(dir, "outbox2");
 fs.mkdirSync(outbox, { recursive: true });
-const s = { store: st, state: "open", budget: new SendBudget(path.join(dir, "store2")), sent: new Map(), ready: async () => sock, d: { outbox } };
+const s = { store: st, state: "open", budget: new capped.SendBudget(path.join(dir, "store2")), sent: new Map(), ready: async () => sock, d: { outbox } };
 const tool = (name) => (a) => TOOLS.find((x) => x.name === name).run(s, a).then((r) => r, (e) => ({ error: e.message }));
 const send = tool("whatsapp_send_message");
 const sendFile = tool("whatsapp_send_file");
@@ -97,14 +117,17 @@ check("new person without first_contact refused", /never written/.test(r.error |
 r = await send({ chat_id: "84900000009", text: "hello", first_contact: true });
 check("new person with first_contact goes out", r.ok, r);
 r = await send({ chat_id: "84900000009", text: "again", first_contact: true });
-check("per-minute limit (2 here) stops a third message that is not a reply", /2 messages per minute/.test(r.error || ""), r);
+check("an opt-in per-minute cap (2 here) stops a third message that is not a reply", /2 messages per minute/.test(r.error || ""), r);
 r = await send({ chat_id: "84900000002", text: "reply" });
 check("a reply to someone who just wrote gets the higher allowance (3 here)", r.ok, r);
 r = await send({ chat_id: "84900000002", text: "reply again" });
 check("and that allowance has its own limit", /for replies/.test(r.error || ""), r);
 s.budget.state.recent = [];
 r = await send({ chat_id: "84900000008", text: "x", first_contact: true });
-check("new-chats-per-day limit", /new chats per day/.test(r.error || ""), r);
+check("an opt-in new-chats-per-day cap (1 here)", /new chats per day/.test(r.error || ""), r);
+s.budget = new SendBudget(path.join(dir, "store2-free"));
+r = await send({ chat_id: "84900000008", text: "x", first_contact: true });
+check("without caps the same message goes out", r.ok, r);
 r = await send({ chat_id: "1203630@g.us", text: "x" });
 check("unknown group refused", /not known/.test(r.error || ""), r);
 r = await send({ chat_id: "84900000002", text: "" });

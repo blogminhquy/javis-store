@@ -26,12 +26,19 @@
 # tin được hỏi.
 # Khách trả lời vào một tin có ảnh hay file kênh đã tải về thì ảnh hay file đó vào lượt trả lời. CLI không tải ảnh
 # trong nhóm và không báo ai được tag, nên ảnh nhóm tới bot là "[image]" và tag bằng LID không nhận ra.
+#
+# 1.1.1 (2026-12-09): bỏ trần gửi tin. CLI javis-whatsapp 1.0.1 không còn chặn ở 6 tin mỗi phút, 20 câu trả lời mỗi
+# phút, 300 tin mỗi ngày hay 5 người mới mỗi ngày; máy nào muốn trần thì tự đặt qua biến môi trường. Vẫn giữ nhịp gửi
+# (cách nhau ít nhất 3 giây, "đang soạn tin" trước mỗi tin) và việc phải bảo rõ mới nhắn người mới. Cảnh báo thôi nêu
+# con số, nói rõ gửi nhiều hay nhắn người lạ càng dễ bị khoá, và khuyên bắt đầu chậm. Trong nhóm, mức cũ 6 câu trả lời
+# mỗi 10 phút thành một chốt chống vòng lặp 20 câu mỗi 10 phút (hai số Javis chung nhóm trả lời nhau mãi), không phải
+# trần gửi tin.
 format: javis-pack
 spec: 1
 id: javis.whatsapp
-version: 1.1.0
+version: 1.1.1
 name: {vi: "WhatsApp cá nhân", en: "WhatsApp personal"}
-description: {vi: "Đăng nhập WhatsApp cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Sign in to your personal WhatsApp by QR code: customers land in the Javis inbox, a bot answers from your own number, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. Needs Javis 0.681.0 or newer and Node.js 20+."}
+description: {vi: "Đăng nhập WhatsApp cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính số của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (thư viện Baileys): WhatsApp có thể khoá số, nên dùng số phụ. Không giới hạn số tin gửi: gửi nhiều hay nhắn người lạ càng dễ bị khoá, nên bắt đầu chậm. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Sign in to your personal WhatsApp by QR code: customers land in the Javis inbox, a bot answers from your own number, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. No cap on messages sent: sending a lot, or to strangers, raises the ban risk, so start slow. Needs Javis 0.681.0 or newer and Node.js 20+."}
 author: {name: Javis}
 license: MIT
 homepage: "https://git.javisos.com/javis-store/blob/huong-dan/whatsapp-ca-nhan.md"

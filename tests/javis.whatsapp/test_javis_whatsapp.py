@@ -64,6 +64,27 @@ check("risk lines are short (they stand outside the (i) button)",
 text = json.dumps(con, ensure_ascii=False) + (PACK / "javis-pack.yaml").read_text(encoding="utf-8")
 check("no em or en dash anywhere in the pack", chr(0x2014) not in text and chr(0x2013) not in text)
 
+# No sending cap (since CLI 1.0.1, pack 1.1.1): the warnings and the guide name no ceiling, and say instead that
+# sending a lot or to strangers raises the ban risk, and to start slow.
+guide = (STORE / "huong-dan" / "whatsapp-ca-nhan.md").read_text(encoding="utf-8")
+cap_vi = re.compile(r"\d+\s+(tin|người mới|câu trả lời)[^.;]{0,20}mỗi\s+(phút|ngày)", re.I)
+cap_en = re.compile(r"\d+\s+(messages|replies|answers|new people)?\s*(a|per)\s+(minute|day)", re.I)
+check("no numeric sending cap in the Vietnamese warnings", not [w for w in vi if cap_vi.search(w)],
+      [cap_vi.search(w).group(0) for w in vi if cap_vi.search(w)])
+check("no numeric sending cap in the English warnings", not [w for w in en if cap_en.search(w)],
+      [cap_en.search(w).group(0) for w in en if cap_en.search(w)])
+check("no numeric sending cap in the guide", not cap_vi.search(guide), cap_vi.search(guide) and cap_vi.search(guide).group(0))
+check("a warning says there is no cap, that sending a lot or to strangers raises the risk, and to start slow",
+      any("không giới hạn" in w and "người lạ" in w and "Bắt đầu chậm" in w for w in vi)
+      and any("no cap" in w and "strangers" in w and "Start slow" in w for w in en), vi[:3])
+check("the guide says the same", "không giới hạn" in guide and "người lạ" in guide and "Bắt đầu chậm" in guide)
+lim = (CLI / "lib" / "limits.mjs").read_text(encoding="utf-8")
+envs = re.findall(r'"(JAVIS_WHATSAPP_MAX_[A-Z_]+)"', lim)
+check("the CLI reads its four caps from the environment only, with no default number",
+      len(envs) == 4 and not re.search(r'"JAVIS_WHATSAPP_MAX_[A-Z_]+"\s*,\s*\d', lim), envs)
+check("the old CLI file stays in mcp/ for packs not updated yet",
+      all((STORE / "mcp" / f"javis-whatsapp-{c['phien_ban']}.tgz").is_file() for c in nguon.get("ban_cu") or []))
+
 # ---- 2. CLI package ------------------------------------------------------------------------------------------------
 pj = json.loads((CLI / "package.json").read_text(encoding="utf-8"))
 check("one dependency, exact version, matching mcp/nguon.json",
