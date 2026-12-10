@@ -13,11 +13,18 @@ tạo: dự án có rồi thì Wrangler không chuyển nữa. Bước deploy c�
 Wrangler cũ hơn 4.108.0 (npx còn giữ bản cũ trong bộ đệm) không biết `--force` và từ chối nó ("Unknown argument"):
 khi đó plugin tạo lại không kèm cờ, vì bản đó cũng không chuyển sang Workers.
 
-Test nạp thẳng plugin.py, thay `_chay` bằng bản giả ghi lại argv, không gọi Wrangler thật.
+Bản Wrangler nào lỡ chuyển sang Workers (bỏ qua `--force`) thì ghi wrangler.jsonc và .assetsignore vào thư mục nó
+chạy. Bước tạo vì thế chạy trong một thư mục trống tạm, để hai tệp đó không lẫn vào trang deploy ngay sau
+(`LenhTaoKhongXaThuMucWeb`, chạy một wrangler giả thật bằng tiến trình con, chỉ trên Linux/macOS).
+
+Phần còn lại nạp thẳng plugin.py, thay `_chay` bằng bản giả ghi lại argv, không gọi Wrangler thật.
 """
 import asyncio
 import importlib.util
+import json
+import os
 import sys
+import textwrap
 import tempfile
 import unittest
 from pathlib import Path
@@ -152,6 +159,107 @@ class TaoDuAnKhiChuaCo(unittest.TestCase):
         self.assertEqual(len(self.goi), 1, self.goi)
         self.assertTrue(kq["ok"])
         self.assertFalse(kq["project_created"])
+
+
+# Wrangler giả: một tệp chạy được thay cho npx. Bước tạo luôn ghi wrangler.jsonc và .assetsignore vào thư mục
+# nó chạy, như lần Wrangler chuyển dự án sang Workers. `pages deploy` gặp cấu hình Workers trong thư mục thì
+# lỗi như người báo lỗi gặp, không thì ghi lại các tệp nó đưa lên.
+FAKE_WRANGLER = """#!{python}
+import json, os, sys
+from pathlib import Path
+state = Path({state!r})
+st = json.loads(state.read_text())
+args = sys.argv[1:]
+cwd = Path.cwd()
+if args[2:5] == ["pages", "project", "create"]:
+    st["create_cwd"] = str(cwd)
+    (cwd / "wrangler.jsonc").write_text('{{"name": "%s", "assets": {{"directory": "."}}}}' % args[5])
+    (cwd / ".assetsignore").write_text("wrangler.jsonc\\n")
+    if st.get("create_makes_project", True):
+        st["projects"].append(args[5])
+        print("Successfully created the '%s' project." % args[5])
+    else:
+        print("Delegating to the latest version of Cloudflare Pages, now part of Cloudflare Workers")
+        print("https://%s.acc.workers.dev" % args[5])
+    state.write_text(json.dumps(st))
+    sys.exit(0)
+if args[2:4] == ["pages", "deploy"]:
+    name = args[args.index("--project-name") + 1]
+    if name not in st["projects"]:
+        print('X [ERROR] The Pages project "%s" does not exist.' % name)
+        sys.exit(1)
+    if (cwd / "wrangler.jsonc").is_file():
+        print("X [ERROR] wrangler.jsonc is not a Pages configuration file")
+        sys.exit(1)
+    st["uploaded"] = sorted(os.listdir(cwd))
+    state.write_text(json.dumps(st))
+    print("Deployment complete! https://abc.%s.pages.dev" % name)
+    sys.exit(0)
+print("unexpected: %r" % args)
+sys.exit(2)
+"""
+
+
+@unittest.skipUnless(os.name == "posix", "wrangler giả là script có shebang")
+class LenhTaoKhongXaThuMucWeb(unittest.TestCase):
+    def setUp(self):
+        self.p = _nap()
+        self.tmp = tempfile.TemporaryDirectory()
+        goc = Path(self.tmp.name)
+        self.web = goc / "web"
+        self.web.mkdir()
+        (self.web / "index.html").write_text("<h1>hi</h1>", encoding="utf-8")
+        self.state = goc / "state.json"
+        self.state.write_text(json.dumps({"projects": []}))
+        fake = goc / "npx"
+        fake.write_text(textwrap.dedent(FAKE_WRANGLER.format(python=sys.executable, state=str(self.state))))
+        fake.chmod(0o755)
+        p = self.p
+        p._npx = lambda: str(fake)
+        p._ket_noi = lambda ten=None: ({"id": "cf1", "label": "Cloudflare"}, None)
+        p._can_toan_quyen = lambda conn: ""
+        p._thu_muc = lambda ctx, raw: (self.web, None)
+        p._bi_mat = lambda conn: {"api_token": "tok-bi-mat", "account_id": "acc"}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _deploy(self):
+        return asyncio.run(self.p._pages_deploy({"path": "web", "project_name": "trang-moi"}, None))
+
+    def _st(self):
+        return json.loads(self.state.read_text())
+
+    def test_tep_workers_cua_buoc_tao_khong_vao_trang(self):
+        kq = self._deploy()
+        st = self._st()
+        self.assertTrue(kq["ok"], kq)
+        self.assertTrue(kq["project_created"], kq)
+        self.assertNotEqual(Path(st["create_cwd"]).resolve(), self.web.resolve(),
+                            "bước tạo không được chạy trong thư mục web")
+        self.assertFalse(Path(st["create_cwd"]).exists(), "thư mục tạm của bước tạo phải được xoá")
+        self.assertEqual(sorted(os.listdir(self.web)), ["index.html"])
+        self.assertEqual(st["uploaded"], ["index.html"])
+        self.assertNotIn("warning", kq)
+
+    def test_wrangler_chuyen_sang_workers_thi_bao_ro(self):
+        st = self._st()
+        st["create_makes_project"] = False
+        self.state.write_text(json.dumps(st))
+        kq = self._deploy()
+        self.assertFalse(kq["ok"], kq)
+        self.assertIn("Workers", kq.get("hint", ""), kq)
+        self.assertEqual(sorted(os.listdir(self.web)), ["index.html"])
+
+    def test_tep_workers_co_san_thi_canh_bao_khong_xoa(self):
+        st = self._st()
+        st["projects"] = ["trang-moi"]
+        self.state.write_text(json.dumps(st))
+        (self.web / ".assetsignore").write_text("x\n", encoding="utf-8")
+        kq = self._deploy()
+        self.assertTrue(kq["ok"], kq)
+        self.assertIn(".assetsignore", kq.get("warning", ""), kq)
+        self.assertTrue((self.web / ".assetsignore").is_file(), "không được tự xoá tệp của chủ")
 
 
 if __name__ == "__main__":

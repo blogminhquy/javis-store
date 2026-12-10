@@ -31,6 +31,9 @@ Không tìm đường khác để deploy.
 - **Trang tĩnh mới** (HTML, CSS, ảnh): ưu tiên Worker với static assets (`cf_worker_deploy`).
   Cloudflare đang dồn tính năng mới vào đường này.
 - **Đã có dự án Pages**, hoặc người dùng nói rõ "Pages": `cf_pages_deploy`.
+  Chưa có dự án Pages tên đó thì công cụ tự tạo, giữ đúng Pages (`*.pages.dev`), không để
+  Wrangler 4.17x tự chuyển sang Workers. Trỏ `path` vào thư mục chứa `index.html`, không
+  phải thư mục có `wrangler.jsonc`: Pages bỏ qua cấu hình đó nhưng vẫn đưa tệp lên công khai.
 - **Có xử lý phía máy chủ** (API, webhook, form gửi về, chuyển hướng): Worker.
 
 ## Quy trình
@@ -87,6 +90,9 @@ cơ sở dữ liệu hay bucket trước bằng MCP Cloudflare rồi chép `id` 
   kết nối Cloudflare (ô tuỳ chọn), hoặc thêm `"account_id"` vào `wrangler.jsonc`.
 - **Lỗi quyền 10000 / Authentication error**: token thiếu quyền Workers Scripts : Edit (Worker)
   hoặc Cloudflare Pages : Edit (Pages). Tạo lại token có quyền đó.
+- **Kết quả Pages có `warning` hay `hint`**: đọc nguyên văn cho người dùng. `warning` là thư mục
+  web còn tệp của Workers (`wrangler.jsonc`, `.assetsignore`) sẽ bị đưa lên; `hint` là Wrangler
+  không tạo được dự án Pages, phải tạo tay trên trang Cloudflare.
 - **Lần đầu chạy lâu**: máy đang tải Wrangler về, chờ được tới 10 phút trên VPS yếu.
 - **Biến bí mật** (khoá API của dịch vụ khác): KHÔNG ghi vào `wrangler.jsonc` hay tệp trong bộ
   não. Đặt qua MCP Cloudflare hoặc bảng điều khiển Cloudflare.
