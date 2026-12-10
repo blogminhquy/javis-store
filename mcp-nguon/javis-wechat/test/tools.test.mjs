@@ -16,7 +16,7 @@ process.env.JAVIS_WECHAT_PACE = "0";
 const { describe, plain, splitGroupContent } = await import("../lib/text.mjs");
 const { keyOf, Store } = await import("../lib/store.mjs");
 const { WebClient, hostsFor, qrText } = await import("../lib/web.mjs");
-const { signIn } = await import("../lib/signin.mjs");
+const { signIn, NOT_CONFIRMED } = await import("../lib/signin.mjs");
 const { dirs, writeJson } = await import("../lib/paths.mjs");
 const { Session, TOOLS } = await import("../lib/mcp.mjs");
 
@@ -119,6 +119,21 @@ check("an unknown account host is refused", (() => {
   const shown = [];
   await signIn(new WebClient(opts), { onQr: (u) => shown.push(u), giveUpAt: Date.now() + 5000 });
   check("an expired QR is replaced by a new one", shown.length === 2 && shown[0] !== shown[1], shown);
+  // An account WeChat will not let in on the web: the phone shows WeChat's refusal after the scan and never offers
+  // Log in, so the web side sees "scanned" and then nothing. Say what that means instead of waiting in silence.
+  check("the explanation fits the QR screen and names WeChat's words", NOT_CONFIRMED.length <= 500
+    && NOT_CONFIRMED.includes("Dịch vụ này chưa sử dụng được") && NOT_CONFIRMED.includes("Official Account"), NOT_CONFIRMED.length);
+  fake.logins = [201, 400, 200];
+  shown.length = 0;
+  let scans = 0;
+  const died = await fails_with(signIn(new WebClient(opts), { onQr: (u) => shown.push(u), onScanned: () => { scans += 1; }, giveUpAt: Date.now() + 8000 }));
+  check("a scanned QR that dies unconfirmed says why, with no new QR", died === NOT_CONFIRMED && shown.length === 1 && scans === 1, [died, shown]);
+  fake.logins = [201];
+  shown.length = 0;
+  const t0 = Date.now();
+  const stuck = await fails_with(signIn(new WebClient(opts), { onQr: (u) => shown.push(u), giveUpAt: Date.now() + 8000, scannedWaitMs: 1500 }));
+  check("a scan left unconfirmed stops after the wait, not at the time-out", stuck === NOT_CONFIRMED && shown.length === 1 && Date.now() - t0 < 6000, [stuck, Date.now() - t0]);
+  fake.logins = [];
   // that last sign-in made a new generation on the stand-in; the saved session below is generation 2 and still served
 }
 

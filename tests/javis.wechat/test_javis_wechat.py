@@ -63,6 +63,11 @@ vi, en = con["auth"]["warnings"], con["i18n"]["en"]["warnings"]
 check("warnings: 8 to 12 of them", 8 <= len(vi) <= 12, len(vi))
 check("one warning is about the inbox bot answering customers", any("trả lời khách" in w and "khoá" in w for w in vi[-2:]), vi[-2:])
 check("every warning has an English counterpart", len(vi) == len(en) and all(x.strip() for x in vi + en))
+# blogminhquy/javis-os#2234: WeChat turns an account away on the phone, in its own words, and the web side only sees
+# "scanned". The screen must say what those words mean and where to go next, in both languages.
+refused = "Dịch vụ này chưa sử dụng được"
+check("the warnings explain WeChat's 'service not available' refusal",
+      any(refused in w and "Official Account" in w for w in vi) and any(refused in w and "unavailable" in w for w in en))
 check("risk lines are short (they stand outside the (i) button)",
       len(con["risk"]) <= 100 and len(con["i18n"]["en"]["risk"]) <= 100, [len(con["risk"]), len(con["i18n"]["en"]["risk"])])
 text = json.dumps(con, ensure_ascii=False) + (PACK / "javis-pack.yaml").read_text(encoding="utf-8")

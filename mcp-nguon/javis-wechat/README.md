@@ -9,6 +9,11 @@ without warning or appeal. WeChat also refuses web sign-in outright for many acc
 real-name verification, ones it has flagged). For a business, use a WeChat Official Account, which Javis OS has built
 in.
 
+A refusal often happens on the phone, right after the scan: WeChat shows its own message (in Vietnamese WeChat "Dịch
+vụ này chưa sử dụng được") and no Log in button, and the web side only sees "scanned". `login` then stops with an
+error saying so (a scan not confirmed within two minutes, or a scanned QR that expires), instead of waiting for the
+time-out.
+
 ## Commands
 
 - `javis-wechat login --json`: signs in by QR code. JSON lines on stdout: `{"event":"qr","text":...}`,

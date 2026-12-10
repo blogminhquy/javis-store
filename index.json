@@ -2767,7 +2767,7 @@
       "description": {
         "vi": "Deploy Worker và trang web tĩnh lên Cloudflare bằng Wrangler ngay trong chat, bộ não nào cũng dùng được. Dùng lại API token của kết nối Cloudflare (cách Dán API token), không phải dán lần hai. Deploy thật chỉ chạy khi kết nối Cloudflare ở mức Toàn quyền. Cần Node.js 20+ trên máy chạy Javis."
       },
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "Javis"
       },
@@ -2777,7 +2777,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-08",
+      "updated": "2026-12-10",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.cloudflare-deploy",
       "icon": "packs/javis.cloudflare-deploy/assets/cloudflare-deploy.jpg",
       "provides": {
@@ -2789,9 +2789,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-cloudflare-deploy-1.0.2.zip",
-        "sha256": "6df6d48f7e1b9b4db16181f0e81bfa3e3503f109805ebc84943b08e4a138f642",
-        "size": 13803
+        "url": "dist/javis-cloudflare-deploy-1.0.3.zip",
+        "sha256": "1d9a499f2276b50e8b092104698437c592041da2e070dbd5289f78f24bcc1bff",
+        "size": 14665
       }
     },
     {
@@ -2805,7 +2805,7 @@
         "vi": "Đi kèm kết nối Zalo: gửi ảnh và file, tag đúng người trong nhóm, tạo ghi chú, đọc và sửa ghi chú ghim (giữ nguyên ghim), nhắc hẹn, poll, đọc ảnh người ta gửi trong nhóm (ChatGPT trên gói của bạn tả lại nội dung ảnh cho mọi bộ não), và kết bạn: tìm người theo số điện thoại hay tên bạn bè, xem lời mời chờ duyệt và đã gửi, gửi, nhận, từ chối, rút lại lời mời, và đổi tên khách bằng tên gợi nhớ. Cần Javis 0.73.0 trở lên và đã quét QR Zalo ở trang Kết nối.",
         "en": "Goes with the Zalo connection: send images and files, tag the right people in a group, create notes, read and edit pinned notes (the pin stays), reminders and polls, read the images people post in a group (ChatGPT on your plan describes them for every brain), and handle friends: find people by phone or by a friend's name, see pending and sent requests, send, accept, reject and withdraw requests, and rename a contact with a nickname. Needs Javis 0.73.0 or newer and Zalo scanned on the Connections page."
       },
-      "version": "2.0.3",
+      "version": "2.1.0",
       "author": {
         "name": "Javis"
       },
@@ -2825,9 +2825,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-zalo-2.0.3.zip",
-        "sha256": "0c52046a7a27fbe1f88196ec3e8437231ce75c5367abd0c0d867073b6989b5f0",
-        "size": 44994
+        "url": "dist/javis-zalo-2.1.0.zip",
+        "sha256": "d1ee748f7f665e0b68c6a196560f346ac02961695536bf57cb1ebee463f88cb4",
+        "size": 46618
       }
     },
     {
@@ -2882,7 +2882,7 @@
         "vi": "Đăng nhập WeChat cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Đọc cảnh báo trước khi cài.",
         "en": "Sign in to your personal WeChat by QR code: customers land in the Javis inbox, a bot answers from your own account, you take over when needed. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Read the warnings before installing."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Javis"
       },
@@ -2892,7 +2892,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-08",
+      "updated": "2026-12-10",
       "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/wechat-ca-nhan.md",
       "icon": "packs/javis.wechat/assets/wechat.png",
       "provides": {
@@ -2907,9 +2907,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-wechat-1.0.1.zip",
-        "sha256": "66e217b9b2d0f12b563f7bd94417b29441f017ff638a7a1e7e5ef41e5aec370a",
-        "size": 28967
+        "url": "dist/javis-wechat-1.0.2.zip",
+        "sha256": "921c41429bb21ea0b6e4460587dae306a777b5578e57c8156283d6f290a9ff54",
+        "size": 29363
       }
     },
     {

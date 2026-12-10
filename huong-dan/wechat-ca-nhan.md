@@ -29,8 +29,10 @@ lại ở Kho Javis kèm câu lỗi Javis hiện.
 2. **Nick có thể bị hạn chế, bị chặn đăng nhập web vĩnh viễn hoặc khoá hẳn,** không báo trước, kháng nghị thường không
    được. Nick WeChat còn gắn với ví, định danh và danh bạ, nên mất nick là mất nhiều thứ. Dùng một **nick phụ**.
 3. **WeChat từ chối đăng nhập web với nhiều nick:** nick mới lập, nick chưa xác minh danh tính, nick từng bị đánh dấu.
-   Khi đó quét QR xong Javis báo lỗi kèm đúng lời của WeChat, và gói này không làm gì hơn được. WeChat cũng có thể đóng
-   hoặc đổi bản web bất cứ lúc nào, lúc đó kết nối hỏng tới khi có bản vá.
+   Quét xong mà điện thoại báo **"Dịch vụ này chưa sử dụng được"** và không hiện nút Đăng nhập (Javis báo lại sau
+   khoảng 2 phút), hoặc bấm Đăng nhập xong Javis báo lỗi kèm lời của WeChat, thì đều là WeChat chặn nick đó đăng nhập
+   web. Gói này không đổi được: thử nick khác lâu năm, đã xác minh danh tính, hoặc dùng WeChat Official Account.
+   WeChat cũng có thể đóng hoặc đổi bản web bất cứ lúc nào, lúc đó kết nối hỏng tới khi có bản vá.
 4. **Dễ bị khoá nhất khi:** nick mới, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị nhiều
    người báo cáo.
 5. **Không dùng để quảng cáo hay nhắn hàng loạt.**
@@ -161,6 +163,7 @@ Làm cả hai bước.
 |---|---|
 | Báo cần Node.js | Cài Node.js 20 trở lên trên máy chạy Javis (nodejs.org), rồi thử lại. |
 | Không hiện mã, báo không tới được WeChat | Máy chạy Javis cần ra được internet tới `login.wx.qq.com`. Một số VPS bị WeChat chặn theo vùng, thử máy khác. |
+| Quét xong, điện thoại báo "Dịch vụ này chưa sử dụng được", không có nút Đăng nhập | WeChat chặn nick này đăng nhập web (xem Cảnh báo 3). Javis báo lại lý do sau khoảng 2 phút. Gói không vượt được việc đó: thử nick khác đã dùng lâu và đã xác minh danh tính, hoặc dùng WeChat Official Account. |
 | Quét xong báo WeChat từ chối đăng nhập web | Nick này không được WeChat cho vào bản web (xem Cảnh báo 3). Gói không vượt được việc đó. Thử nick khác đã dùng lâu và đã xác minh danh tính. |
 | Mã hết hạn | Javis tự đổi mã mới sau khoảng 4 phút. Hết giờ thì bấm lại để lấy mã mới. |
 | `wechat_status` báo `logged_out` | WeChat đã ngắt phiên. Làm theo mục Đăng nhập lại. |

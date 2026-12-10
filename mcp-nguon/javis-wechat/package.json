@@ -1,6 +1,6 @@
 {
   "name": "javis-wechat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Personal WeChat for Javis through the unofficial WeChat Web protocol: QR sign-in and an MCP server. No dependency. Built for the Javis store.",
   "license": "MIT",
   "author": "Javis",

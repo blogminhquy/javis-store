@@ -10,7 +10,7 @@
   "args": [
     "-y",
     "--prefer-offline",
-    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-wechat-1.0.0.tgz",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-wechat-1.0.1.tgz",
     "javis-wechat",
     "mcp"
   ],
@@ -25,7 +25,7 @@
       "args": [
         "-y",
         "--prefer-offline",
-        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-wechat-1.0.0.tgz",
+        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-wechat-1.0.1.tgz",
         "javis-wechat",
         "login",
         "--json"
@@ -38,7 +38,7 @@
     "warnings": [
       "Không chính thức. Kết nối này nói giao thức WeChat Web (bản web của WeChat) và đăng nhập theo cách của ứng dụng WeChat cho máy tính. Tencent không làm, không duyệt và không cho phép nó; điều khoản của WeChat cấm ứng dụng không chính thức và nhắn tin tự động.",
       "Nick có thể bị hạn chế, bị chặn đăng nhập web vĩnh viễn hoặc khoá hẳn, không báo trước, kháng nghị thường không được. Nick WeChat còn gắn với ví, định danh và danh bạ, nên mất nick là mất nhiều thứ. Dùng một nick phụ, đừng dùng nick chính.",
-      "WeChat từ chối đăng nhập web với nhiều nick: nick mới lập, nick chưa xác minh danh tính, nick từng bị đánh dấu. Khi đó quét QR xong Javis báo lỗi kèm đúng lời của WeChat, và gói này không làm gì hơn được. WeChat cũng có thể đóng hoặc đổi bản web bất cứ lúc nào, lúc đó kết nối hỏng tới khi có bản vá.",
+      "WeChat từ chối đăng nhập web với nhiều nick: nick mới lập, nick chưa xác minh danh tính, nick từng bị đánh dấu. Quét xong mà điện thoại báo \"Dịch vụ này chưa sử dụng được\", không hiện nút Đăng nhập (Javis báo lại sau khoảng 2 phút), hoặc bấm Đăng nhập xong Javis báo lỗi kèm lời của WeChat, thì đều là WeChat chặn nick đó đăng nhập web. Gói này không đổi được: thử nick khác lâu năm, đã xác minh danh tính, hoặc dùng WeChat Official Account (trang Chatbot). WeChat cũng có thể đóng hoặc đổi bản web bất cứ lúc nào, lúc đó kết nối hỏng tới khi có bản vá.",
       "Dễ bị khoá nhất khi: nick mới, nhắn người chưa từng nhắn mình, gửi nhiều tin giống nhau, gửi dồn dập, bị nhiều người báo cáo. Javis tự hãm ở 6 tin mỗi phút, 200 tin mỗi ngày, 5 người mới mỗi ngày, và chỉ nhắn người mới khi bạn bảo rõ.",
       "Không dùng để quảng cáo hay nhắn hàng loạt. Cần nhắn khách nhiều thì dùng WeChat Official Account, đường chính thức có sẵn trong Javis (trang Chatbot).",
       "Phiên đăng nhập đọc được mọi tin và gửi tin thay bạn: nó nằm trong thư mục phiên trên máy chạy Javis. Ai lấy được máy đó hay bản sao lưu của nó là dùng được WeChat của bạn. Tin nhắn cũng lưu trên máy đó (300 tin gần nhất mỗi cuộc chat).",
@@ -83,7 +83,7 @@
       "warnings": [
         "Unofficial. This connection speaks the WeChat Web protocol (WeChat's web version) and signs in the way WeChat's desktop app does. Tencent did not make, review or allow it; WeChat's terms forbid unofficial apps and automated messaging.",
         "The account can be limited, shut out of web sign-in for good, or banned, without warning, and appeals rarely work. A WeChat account also carries a wallet, an identity and contacts, so losing it costs a lot. Use a spare account, not your main one.",
-        "WeChat refuses web sign-in for many accounts: newly made ones, ones without identity verification, ones it has flagged. Javis then shows an error with WeChat's own words after the scan, and this pack cannot do more. WeChat can also close or change its web version at any time, which breaks the connection until a fix ships.",
+        "WeChat refuses web sign-in for many accounts: newly made ones, ones without identity verification, ones it has flagged. If after the scan the phone says this service is unavailable (Vietnamese WeChat: \"Dịch vụ này chưa sử dụng được\") with no Log in button (Javis says so after about 2 minutes), or Javis shows an error with WeChat's own words after you tap Log in, WeChat is blocking web sign-in for that account. This pack cannot change that: try another, older, identity-verified account, or use a WeChat Official Account (Chatbot page). WeChat can also close or change its web version at any time, which breaks the connection until a fix ships.",
         "Bans are most likely when the account is new, messages people who never wrote to it, sends many identical messages, sends in bursts, or gets reported. Javis brakes at 6 messages a minute, 200 a day and 5 new people a day, and only messages a new person when you clearly ask.",
         "Do not use it for promotion or bulk messages. To message many customers, use a WeChat Official Account, the official way already built into Javis (Chatbot page).",
         "The sign-in session can read every message and send as you: it lives in the session folder on the machine running Javis. Anyone who gets that machine or a backup of it can use your WeChat. Messages are kept on that machine too (the last 300 per chat).",

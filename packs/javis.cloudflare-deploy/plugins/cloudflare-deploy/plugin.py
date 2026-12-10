@@ -34,6 +34,7 @@ import re
 import shutil
 import signal
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -407,6 +408,23 @@ def _du_an_chua_co(out: str) -> bool:
             or ("pages project" in s and "does not exist" in s))
 
 
+def _stray_workers_files(thu_muc: Path) -> list:
+    """Tệp của Workers nằm trong thư mục web: `.assetsignore`, hoặc cấu hình wrangler không có
+    `pages_build_output_dir`. Thường do một lần Wrangler tự chuyển dự án sang Workers để lại."""
+    ra = []
+    for ten in CONFIG_TEN:
+        f = thu_muc / ten
+        try:
+            if f.is_file() and "pages_build_output_dir" not in f.read_text(encoding="utf-8",
+                                                                           errors="replace"):
+                ra.append(ten)
+        except OSError:
+            continue
+    if (thu_muc / ".assetsignore").is_file():
+        ra.append(".assetsignore")
+    return ra
+
+
 def _khong_biet_force(out: str) -> bool:
     """Wrangler cũ hơn 4.108.0 không có cờ --force và từ chối nó ("Unknown argument: force")."""
     s = (out or "").lower()
@@ -448,6 +466,14 @@ async def _pages_deploy(args, ctx):
 
     argv = [_npx(), "--yes", WRANGLER, "pages", "deploy", ".", "--project-name", du_an,
             "--commit-dirty=true", "--branch", nhanh]
+    them = {}
+    stray = _stray_workers_files(thu_muc)
+    if stray:
+        # Không tự xoá: có thể là tệp chủ cố ý để. Pages bỏ qua cấu hình đó nhưng vẫn đưa tệp lên.
+        them["warning"] = (f"Thư mục có {', '.join(stray)} của Workers, không phải của Pages (thường "
+                           "do một lần Wrangler tự chuyển dự án sang Workers để lại). Pages bỏ qua "
+                           "cấu hình đó nhưng vẫn đưa các tệp này lên thành tệp ai cũng tải được. "
+                           "Dự án Worker thì dùng cf_worker_deploy; tệp thừa thì xoá rồi deploy lại.")
     kq = await _chay(argv, thu_muc, env, timeout)
     tao_moi = False
     if kq["ma"] != 0 and not kq["het_gio"] and _du_an_chua_co(kq["out"]):
@@ -457,17 +483,28 @@ async def _pages_deploy(args, ctx):
         # chuyển nữa, và bước deploy vốn không bị chuyển vì có --branch, --commit-dirty.
         tao_argv = [_npx(), "--yes", WRANGLER, "pages", "project", "create", du_an,
                     "--production-branch", "main", "--force"]
-        tao = await _chay(tao_argv, thu_muc, env, timeout)
-        if tao["ma"] != 0 and not tao["het_gio"] and _khong_biet_force(tao["out"]):
-            # Bản cũ trong bộ đệm npx: chưa có --force, cũng chưa chuyển sang Workers.
-            tao = await _chay(tao_argv[:-1], thu_muc, env, timeout)
+        # Lệnh tạo chạy trong một thư mục trống tạm, không phải thư mục web: lệnh này không đọc tệp
+        # nào của trang, còn bản Wrangler nào lỡ chuyển sang Workers thì wrangler.jsonc và
+        # .assetsignore nó ghi ra nằm ở đó rồi bị xoá, không lẫn vào trang đưa lên ngay sau.
+        create_dir = Path(tempfile.mkdtemp(prefix="javis-cf-pages-"))
+        try:
+            tao = await _chay(tao_argv, create_dir, env, timeout)
+            if tao["ma"] != 0 and not tao["het_gio"] and _khong_biet_force(tao["out"]):
+                # Bản cũ trong bộ đệm npx: chưa có --force, cũng chưa chuyển sang Workers.
+                tao = await _chay(tao_argv[:-1], create_dir, env, timeout)
+        finally:
+            shutil.rmtree(create_dir, ignore_errors=True)
         if tao["ma"] != 0 or tao["het_gio"]:
             return _ra(tao, token, step="pages project create", project_name=du_an)
         tao_moi = True
         kq = await _chay(argv, thu_muc, env, timeout)
+        if kq["ma"] != 0 and not kq["het_gio"] and _du_an_chua_co(kq["out"]):
+            them["hint"] = ("Wrangler báo tạo xong nhưng dự án Pages vẫn chưa có: bản Wrangler này có "
+                            "thể đã chuyển dự án mới sang Workers. Tạo dự án Pages tên này trên trang "
+                            "Cloudflare (Workers & Pages, Create, Pages) rồi deploy lại.")
     return _ra(kq, token, project_name=du_an, branch=nhanh, project_created=tao_moi,
                dir=str(thu_muc),
-               account=conn.get("label") or conn.get("id"))
+               account=conn.get("label") or conn.get("id"), **them)
 
 
 _ACCOUNT = {"type": "string",

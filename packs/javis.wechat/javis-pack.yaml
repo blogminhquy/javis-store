@@ -11,10 +11,14 @@
 # Chưa có: bot trong nhóm (trợ lý Javis vẫn đọc và gửi vào nhóm được khi chủ bảo).
 #
 # 1.0.1 (2026-12-08): chỉ sửa chữ. Mô tả của gói và của thẻ kết nối nói thẳng gói làm gì, không so với kênh khác.
+#
+# 1.0.2 (2026-12-10): quét QR xong mà WeChat không cho đăng nhập (điện thoại báo "Dịch vụ này chưa sử dụng được",
+# không có nút Đăng nhập), CLI javis-wechat 1.0.1 thôi chờ im tới hết giờ: sau 2 phút, hoặc khi mã đã quét hết hạn, nó
+# báo đó là WeChat chặn đăng nhập web với nick này và hướng đi tiếp. Cảnh báo trên màn quét nói rõ lời đó nghĩa là gì.
 format: javis-pack
 spec: 1
 id: javis.wechat
-version: 1.0.1
+version: 1.0.2
 name: {vi: "WeChat cá nhân", en: "WeChat personal"}
 description: {vi: "Đăng nhập WeChat cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần; Javis cũng đọc và gửi tin khi được bảo. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Cần Javis 0.681.0 trở lên và Node.js 20+.", en: "Sign in to your personal WeChat by QR code: customers land in the Javis inbox, a bot answers from your own account, you take over when needed; Javis also reads and sends when asked. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Needs Javis 0.681.0 or newer and Node.js 20+."}
 author: {name: Javis}
