@@ -2805,7 +2805,7 @@
         "vi": "Đi kèm kết nối Zalo: gửi ảnh và file, tag đúng người trong nhóm, tạo ghi chú, đọc và sửa ghi chú ghim (giữ nguyên ghim), nhắc hẹn, poll, đọc ảnh người ta gửi trong nhóm (ChatGPT trên gói của bạn tả lại nội dung ảnh cho mọi bộ não), và kết bạn: tìm người theo số điện thoại hay tên bạn bè, xem lời mời chờ duyệt và đã gửi, gửi, nhận, từ chối, rút lại lời mời, và đổi tên khách bằng tên gợi nhớ. Cần Javis 0.73.0 trở lên và đã quét QR Zalo ở trang Kết nối.",
         "en": "Goes with the Zalo connection: send images and files, tag the right people in a group, create notes, read and edit pinned notes (the pin stays), reminders and polls, read the images people post in a group (ChatGPT on your plan describes them for every brain), and handle friends: find people by phone or by a friend's name, see pending and sent requests, send, accept, reject and withdraw requests, and rename a contact with a nickname. Needs Javis 0.73.0 or newer and Zalo scanned on the Connections page."
       },
-      "version": "2.0.3",
+      "version": "2.1.0",
       "author": {
         "name": "Javis"
       },
@@ -2825,9 +2825,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-zalo-2.0.3.zip",
-        "sha256": "0c52046a7a27fbe1f88196ec3e8437231ce75c5367abd0c0d867073b6989b5f0",
-        "size": 44994
+        "url": "dist/javis-zalo-2.1.0.zip",
+        "sha256": "d1ee748f7f665e0b68c6a196560f346ac02961695536bf57cb1ebee463f88cb4",
+        "size": 46618
       }
     },
     {

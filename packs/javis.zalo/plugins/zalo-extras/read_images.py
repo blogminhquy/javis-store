@@ -17,6 +17,12 @@ What this tool does instead:
   - lets ChatGPT on the signed-in plan look at the photos and describe them (`server/image_vision.py`), so engines without eyes still
     learn what is in them. Claude Code and Codex can skip that and open the file themselves.
 
+#2246: a stock album of 10 to 20 photos used to lose its first photos to an 8-photo cap with no way back. Up to 30 photos
+now come back per call (10 by default, as each photo is downloaded and, described, costs ChatGPT quota four photos per look),
+`before_message_id` pages back to older photos (the answer names the next page's id), and `sender_id` / `since_message_id`
+keep only one person's photos or those after a given message (for example the bot's last reply). All of it filters the
+history the CLI returns (`group history -n`, newest messages, oldest first); the CLI itself has no paging option.
+
 `min_mode: safe`: it writes files into the brain (and spends ChatGPT quota when describing), it sends nothing to Zalo.
 """
 from __future__ import annotations
@@ -36,10 +42,10 @@ import image_gen
 import image_vision
 import zalo_cli
 
-DEFAULT_COUNT = 30            # recent messages scanned for photos
-MAX_COUNT = 100               # `group history -n` beyond this is slow and rarely what was meant
-DEFAULT_IMAGES = 4
-MAX_IMAGES = 8
+DEFAULT_COUNT = 50            # recent messages scanned for photos: one page of the CLI's cloud read (50 messages)
+MAX_COUNT = 200               # four pages; `group history -n` beyond this is slow and rarely what was meant
+DEFAULT_IMAGES = 10           # #2246: a whole small album; each photo is a download and, described, ChatGPT quota
+MAX_IMAGES = 30
 MAX_BYTES = image_gen.MAX_REF_BYTES     # same cap ChatGPT accepts, so every saved photo can also be described
 DOWNLOAD_TIMEOUT = 60
 MAX_REDIRECTS = 3
@@ -161,6 +167,53 @@ def pick(photos: List[dict], message_id: str, limit: int) -> List[dict]:
     if message_id:
         return [p for p in photos if p["message_id"] == message_id]
     return photos[-limit:] if limit > 0 else []
+
+
+def message_times(data: Any) -> dict:
+    """id -> time (ms) of EVERY message in a history or buffer answer, photo or not: `since_message_id` is often a text
+    (the bot's last reply)."""
+    out = {}
+    for m in _messages(data):
+        if not isinstance(m, dict):
+            continue
+        for k in ("msgId", "cliMsgId", "id"):
+            v = str(m.get(k) or "")
+            if v:
+                out.setdefault(v, _ms(m.get("timestamp")))
+    return out
+
+
+def _ref_key(photos: List[dict], times: dict, ref: str) -> Optional[Tuple[int, Optional[int]]]:
+    """Where message `ref` sits: (time, place among the photos) for a photo, (time, None) for any other message, None if
+    it was not seen. The place breaks ties between album photos sent within the same millisecond."""
+    for i, p in enumerate(photos):
+        if p["message_id"] == ref:
+            return p["ts"], i
+    return (times[ref], None) if ref in times else None
+
+
+def select(photos: List[dict], times: dict, sender_id: str = "", before_id: str = "",
+           since_id: str = "") -> Tuple[List[dict], str]:
+    """Photos sent by `sender_id`, older than `before_id` and newer than `since_id` (each optional), oldest first.
+    Returns (photos, id of a reference message that was not found, or "")."""
+    keys = [(p["ts"], i) for i, p in enumerate(photos)]
+    keep = [True] * len(photos)
+    for ref, older in ((before_id, True), (since_id, False)):
+        if not ref:
+            continue
+        at = _ref_key(photos, times, ref)
+        if at is None:
+            return [], ref
+        for i, k in enumerate(keys):
+            if at[1] is None:
+                ok = k[0] < at[0] if older else k[0] > at[0]
+            else:
+                ok = k < at if older else k > at
+            keep[i] = keep[i] and ok
+    out = [p for p, k in zip(photos, keep) if k]
+    if sender_id:
+        out = [p for p in out if p["sender_id"] == sender_id]
+    return out, ""
 
 
 def url_allowed(url: str) -> bool:
@@ -321,6 +374,9 @@ async def _read_images(args, ctx):
     if not thread_id:
         return "ERROR: thiếu thread_id (id nhóm). Tìm bằng zalo_search_threads hoặc zalo_list_threads."
     message_id = str(args.get("message_id") or "").strip()
+    sender_id = str(args.get("sender_id") or "").strip()
+    before_id = str(args.get("before_message_id") or "").strip()
+    since_id = str(args.get("since_message_id") or "").strip()
     count = _int(args.get("count"), DEFAULT_COUNT, 1, MAX_COUNT)
     limit = _int(args.get("max_images"), DEFAULT_IMAGES, 1, MAX_IMAGES)
     question = str(args.get("question") or "").strip()
@@ -331,9 +387,15 @@ async def _read_images(args, ctx):
         ok, data, err = await fetch_history(conn, thread_id, count)
     source = "zalo"
     photos = photos_from_history(data) if ok else []
-    if not ok or (message_id and not pick(photos, message_id, limit)):
+    times = message_times(data) if ok else {}
+    more_history = bool(ok and isinstance(data, dict) and data.get("hasMore"))
+    missing_ref = any(r and _ref_key(photos, times, r) is None for r in (before_id, since_id))
+    if not ok or missing_ref or (message_id and not pick(photos, message_id, limit)):
         ok2, data2, err2 = await fetch_buffer(conn, thread_id, count)
         more = photos_from_buffer(data2) if ok2 else []
+        if ok2:
+            for k, v in message_times(data2).items():
+                times.setdefault(k, v)
         if more:
             have = {p["message_id"] for p in photos}
             photos = sorted(photos + [p for p in more if p["message_id"] not in have], key=lambda p: p["ts"])
@@ -350,13 +412,26 @@ async def _read_images(args, ctx):
         elif not ok:
             return (f"ERROR: không lấy được tin của cuộc chat {thread_id}. Lịch sử nhóm qua Zalo: {err}. "
                     f"Bộ đệm MCP: {err2 or 'không có ảnh nào'}.")
-    chosen = pick(photos, message_id, limit)
+    older = 0
+    if message_id:
+        chosen = pick(photos, message_id, limit)
+    else:
+        matching, unknown = select(photos, times, sender_id, before_id, since_id)
+        if unknown:
+            return (f"ERROR: không thấy tin {unknown} trong {count} tin gần nhất. Tăng count (tối đa {MAX_COUNT}) "
+                    "hoặc kiểm lại id tin.")
+        chosen = pick(matching, "", limit)
+        older = len(matching) - len(chosen)
     if not chosen:
         if message_id:
             return (f"ERROR: không thấy tin ảnh {message_id} trong {count} tin gần nhất. Tăng count (tối đa {MAX_COUNT}) "
                     "hoặc kiểm lại message_id.")
-        return json.dumps({"ok": True, "thread_id": thread_id, "account": conn["label"], "scanned": count, "images": [],
-                           "note": f"Không có ảnh nào trong {count} tin gần nhất của cuộc chat này."}, ensure_ascii=False)
+        what = "ảnh nào khớp điều kiện" if (sender_id or before_id or since_id) else "ảnh nào"
+        empty = {"ok": True, "thread_id": thread_id, "account": conn["label"], "scanned": count, "images": [],
+                 "note": f"Không có {what} trong {count} tin gần nhất của cuộc chat này."}
+        if more_history and count < MAX_COUNT:
+            empty["note"] += f" Zalo còn tin cũ hơn: tăng count (tối đa {MAX_COUNT}) để quét xa hơn."
+        return json.dumps(empty, ensure_ascii=False)
 
     names = sender_names(conn, thread_id)
     vault, folder = folder_for(getattr(ctx, "vault_root", None), thread_id)
@@ -385,6 +460,13 @@ async def _read_images(args, ctx):
         # missing, and a loop should know it. A private chat has no history at all, so nothing is said there.
         out["history_error"] = (f"Lịch sử nhóm qua Zalo lỗi ({err}); ảnh chỉ lấy từ bộ đệm MCP 2 giờ gần nhất, có thể thiếu "
                                 "ảnh cũ hơn. Chạy lại sau để lấy đủ.")
+    if older:
+        # #2246: older photos matched but did not fit in max_images. Paging back is one more call with this id.
+        out["older_images"] = older
+        out["next_before_message_id"] = chosen[0]["message_id"]
+    elif more_history and not message_id and count < MAX_COUNT:
+        out["older_note"] = (f"Đã lấy hết ảnh trong {count} tin gần nhất; Zalo còn tin cũ hơn, tăng count "
+                             f"(tối đa {MAX_COUNT}) nếu cần ảnh cũ hơn nữa.")
     if failed:
         out["failed"] = failed
     if not images:
@@ -429,15 +511,26 @@ def register(ctx):
             "brain (attachments/zalo/) rồi trả đường dẫn, người gửi, giờ, chú thích và lời tả nội dung ảnh do ChatGPT nhìn ảnh "
             "thật (chép nguyên văn chữ/số trong ảnh). Dùng thay zalo_view_media: tool đó chỉ mở ảnh trên máy chủ, bạn không "
             "thấy gì. Tham số: thread_id (id nhóm, từ zalo_search_threads), message_id (tuỳ chọn, một tin ảnh cụ thể), count "
-            "(số tin gần nhất để quét, mặc định 30, tối đa 100), max_images (mặc định 4, tối đa 8), question (cần tìm gì trong "
-            "ảnh), describe (false = chỉ tải, không nhờ ChatGPT tả; engine tự xem được ảnh có thể đặt false rồi mở file)."
+            f"(số tin gần nhất để quét, mặc định {DEFAULT_COUNT}, tối đa {MAX_COUNT}), max_images (mặc định {DEFAULT_IMAGES}, "
+            f"tối đa {MAX_IMAGES}; ảnh mới nhất trước), sender_id (chỉ ảnh của một người), since_message_id (chỉ ảnh gửi SAU "
+            "tin này, vd câu trả lời gần nhất của bot), before_message_id (chỉ ảnh CŨ HƠN tin này: lật trang). Còn ảnh cũ hơn "
+            "chưa lấy thì kết quả có older_images và next_before_message_id: gọi lại với before_message_id đó để lấy tiếp. "
+            "question (cần tìm gì trong ảnh), describe (false = chỉ tải, không nhờ ChatGPT tả; engine tự xem được ảnh có thể "
+            "đặt false rồi mở file, đỡ tốn lượt ChatGPT khi nhiều ảnh)."
         ),
         handler=_read_images, min_mode="safe", check_fn=zalo_cli.check,
         schema={"type": "object", "properties": {
             "thread_id": {"type": "string", "description": "id nhóm Zalo (từ zalo_search_threads/zalo_list_threads)"},
             "message_id": {"type": "string", "description": "id một tin ảnh cụ thể (tuỳ chọn)"},
-            "count": {"type": "integer", "description": "số tin gần nhất để quét tìm ảnh, mặc định 30, tối đa 100"},
-            "max_images": {"type": "integer", "description": "số ảnh mới nhất lấy về, mặc định 4, tối đa 8"},
+            "count": {"type": "integer",
+                      "description": f"số tin gần nhất để quét tìm ảnh, mặc định {DEFAULT_COUNT}, tối đa {MAX_COUNT}"},
+            "max_images": {"type": "integer",
+                           "description": f"số ảnh mới nhất lấy về, mặc định {DEFAULT_IMAGES}, tối đa {MAX_IMAGES}"},
+            "sender_id": {"type": "string", "description": "chỉ lấy ảnh do người này gửi (uid Zalo)"},
+            "since_message_id": {"type": "string",
+                                 "description": "chỉ lấy ảnh gửi sau tin này (tin chữ hay ảnh), vd tin trả lời gần nhất của bot"},
+            "before_message_id": {"type": "string",
+                                  "description": "chỉ lấy ảnh cũ hơn tin này; dùng next_before_message_id của lần trước để lật trang"},
             "question": {"type": "string", "description": "cần biết gì trong ảnh, vd 'tổng tiền trên hoá đơn'"},
             "describe": {"type": "boolean", "description": "nhờ ChatGPT tả ảnh (mặc định có, nếu đã đăng nhập ChatGPT)"},
             "connection_id": {"type": "string", "description": "id kết nối Zalo, chỉ cần khi đã đấu nhiều tài khoản"}},

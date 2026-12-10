@@ -18,6 +18,9 @@ What is pinned here:
      the ERROR says to update Javis instead of calling it temporary.
   5. EYES FOR EVERY ENGINE. ChatGPT gets the saved photos with one label per photo; `describe=false` skips it. (`image_vision`
      itself is tested in the Javis OS repo, tests/python/test_image_vision.py.)
+  6. WHOLE ALBUMS (#2246). Up to 30 photos per call, 10 by default; older photos page back with `before_message_id` (the
+     answer names the next id); `sender_id` and `since_message_id` narrow the photos; a reference not found is an ERROR.
+  7. LEVEL (#2257). The tool itself is `safe`, so a bot or loop at `auto` passes Javis's level gate; `suggest` is refused.
 """
 from _paths import PACK, ROOT, SERVER  # noqa: E402,F401
 import asyncio
@@ -136,6 +139,7 @@ CONN = {"id": "z1", "label": "Zalo chính", "home": "/state/z1"}
 STATE = {"history": (True, HISTORY, ""), "buffer": (True, {"messages": []}, ""), "http": [], "described": [],
          "connected": True, "names": {"u1": "Minh Quý"}}
 zalo_cli.check = lambda: None
+zalo_cli.AUTO_INSTALL = False
 zalo_cli.connections = lambda: [dict(CONN)]
 
 
@@ -205,7 +209,7 @@ check("embed string ready to paste", d["images"][0]["embed"].startswith("![") an
 check("ChatGPT described them in one look with a label per photo", len(STATE["described"]) == 1
       and len(STATE["described"][0]["labels"]) == 2 and "hoá đơn hôm nay" in STATE["described"][0]["labels"][0]
       and d.get("description") == "Ảnh 1: hoá đơn 250.000đ", STATE["described"])
-check("scan size defaults to 30 messages", STATE["history_args"] == ("g1", 30))
+check("scan size defaults to 50 messages (one page of the CLI's cloud read)", STATE["history_args"] == ("g1", 50))
 
 out = run({"thread_id": "g1", "max_images": 1, "describe": False})
 d = json.loads(out)
@@ -222,7 +226,7 @@ check("describe asked for but ChatGPT not signed in: says how to fix", "ChatGPT"
 STATE["connected"] = True
 
 out = run({"thread_id": "g1", "count": 500})
-check("count is capped at 100", STATE["history_args"] == ("g1", 100))
+check("count is capped at 200", STATE["history_args"] == ("g1", 200))
 
 # Private chat: the CLI has no history for it, the MCP buffer has the photo.
 STATE["history"] = (False, None, "Get history failed: not a group")
@@ -330,6 +334,87 @@ check("http link refused before any request", out.startswith("ERROR") and STATE[
 
 out = run({})
 check("missing thread_id says where to find it", out.startswith("ERROR") and "zalo_search_threads" in out)
+
+# ============================================================
+# 6. Whole albums (#2246)
+# ============================================================
+# A stock album of 35 photos from u5 (two of them in the same millisecond), then the bot's reply, then 3 more from u6.
+ALBUM = [{"msgId": "500", "fromUid": "u1", "msgType": "webchat", "content": "gửi phiếu xuất đi", "timestamp": T0}]
+for n in range(35):
+    ALBUM.append(photo(f"5{n + 10:02d}", "u5", T0 + 1000 + n * 10 - (10 if n == 20 else 0),
+                       href=f"https://f5.zdn.vn/jpg/al{n}.jpg"))
+ALBUM.append({"msgId": "600", "fromUid": "bot", "msgType": "webchat", "content": "đã cập nhật", "timestamp": T0 + 5000,
+              "isSelf": True})
+for n in range(3):
+    ALBUM.append(photo(f"6{n + 10}", "u6", T0 + 6000 + n, href=f"https://f6.zdn.vn/jpg/b{n}.jpg"))
+STATE["history"] = (True, {"groupId": "ga", "count": len(ALBUM), "hasMore": True, "messages": ALBUM}, "")
+STATE["buffer"] = (True, {"messages": []}, "")
+ids = lambda d: [im["message_id"] for im in d["images"]]  # noqa: E731
+
+d = json.loads(run({"thread_id": "ga", "describe": False}))
+check("#2246: 10 photos by default, the newest, in reading order", ids(d) == [f"5{n + 10:02d}" for n in range(28, 35)]
+      + ["610", "611", "612"], ids(d))
+check("#2246: older photos are counted and the next page is named", d.get("older_images") == 28
+      and d.get("next_before_message_id") == "538", d)
+d = json.loads(run({"thread_id": "ga", "max_images": 100, "describe": False}))
+check("#2246: up to 30 photos in one call (was 8)", len(d["images"]) == 30 and ids(d)[-1] == "612", len(d["images"]))
+check("#2246: 30 out of 38 leaves 8 older ones", d.get("older_images") == 8, d.get("older_images"))
+
+seen = []
+before = ""
+for _ in range(6):
+    args = {"thread_id": "ga", "max_images": 7, "describe": False}
+    if before:
+        args["before_message_id"] = before
+    d = json.loads(run(args))
+    seen = ids(d) + seen
+    before = d.get("next_before_message_id", "")
+    if not before:
+        break
+check("#2246: paging back with before_message_id walks every photo once, in order",
+      seen == [p["msgId"] for p in ALBUM if p["msgType"] == "chat.photo"] and not before, seen)
+
+d = json.loads(run({"thread_id": "ga", "sender_id": "u6", "describe": False}))
+check("#2246: sender_id keeps one person's photos", ids(d) == ["610", "611", "612"] and "older_images" not in d, d)
+d = json.loads(run({"thread_id": "ga", "since_message_id": "600", "describe": False}))
+check("#2246: since_message_id (a text, the bot's reply) keeps only later photos", ids(d) == ["610", "611", "612"], ids(d))
+d = json.loads(run({"thread_id": "ga", "sender_id": "u5", "before_message_id": "600", "max_images": 30,
+                    "describe": False}))
+check("#2246: filters combine (one sender, before the bot's reply)", len(d["images"]) == 30
+      and all(im["sender_id"] == "u5" for im in d["images"]) and d.get("older_images") == 5, d.get("older_images"))
+d = json.loads(run({"thread_id": "ga", "since_message_id": "612", "describe": False}))
+check("#2246: nothing after the reference is an empty ok, and says older messages exist", d["ok"] and d["images"] == []
+      and "khớp" in d["note"] and "count" in d["note"], d)
+out = run({"thread_id": "ga", "before_message_id": "nope", "describe": False})
+check("#2246: a reference not found is an ERROR saying to raise count", out.startswith("ERROR") and "nope" in out
+      and "count" in out and STATE.get("buffer_called"), out)
+STATE["buffer"] = (True, {"messages": [{"id": "700", "senderId": "u1", "type": "text", "text": "ok",
+                                        "timestamp": T0 + 1205}]}, "")
+d = json.loads(run({"thread_id": "ga", "sender_id": "u5", "since_message_id": "700", "describe": False}))
+check("#2246: a reference only the MCP buffer holds still works", ids(d) == [f"5{n + 10:02d}" for n in range(21, 35)
+                                                                            if n != 20][-10:], ids(d))
+STATE["buffer"] = (True, {"messages": []}, "")
+
+STATE["history"] = (True, {"groupId": "ga", "hasMore": True, "messages": ALBUM[-4:]}, "")
+d = json.loads(run({"thread_id": "ga", "describe": False}))
+check("#2246: all photos of the window returned, Zalo has older: says to raise count", "older_images" not in d
+      and "count" in d.get("older_note", ""), d)
+STATE["history"] = (True, HISTORY, "")
+
+# ============================================================
+# 7. Level (#2257): enforced per tool by Javis, through its real gate
+# ============================================================
+import plugins_host  # noqa: E402
+
+c7 = types.SimpleNamespace(tools=[], vault_root=str(vault))
+c7.register_tool = lambda **kw: c7.tools.append(kw)
+P.register(c7)      # this module, so the fake CLI above answers (a fresh load would run the real one)
+spec7 = dict(c7.tools[0], op_modes=None)
+for mode, allowed in (("auto", True), ("full", True), ("suggest", False)):
+    res = asyncio.run(plugins_host._make_call(spec7, CTX, mode)({"thread_id": "g1", "max_images": 1, "describe": False}))
+    refused = "cần mức quyền cao hơn" in res
+    check(f"#2257: zalo_read_images at '{mode}' is {'allowed' if allowed else 'refused'} by the level gate",
+          refused != allowed, res[:200])
 
 # ============================================================
 # Registration matches the manifest
