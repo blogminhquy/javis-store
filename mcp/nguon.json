@@ -94,14 +94,20 @@
     {
       "ten": "javis-wechat",
       "thu_muc": "mcp-nguon/javis-wechat",
-      "phien_ban": "1.0.0",
+      "phien_ban": "1.0.1",
       "giay_phep": "MIT",
       "ghi_chu": "Kho tự viết: WeChat cá nhân không có API chính thức, và không MCP nào nói giao thức WeChat Web mà không kéo theo thư viện ngoài (2026-12-08). Không thư viện phụ thuộc.",
       "lenh": [
         "javis-wechat",
         "mcp"
       ],
-      "sha256": "46e30f91f7307d4eb53079dff03279df5a57d25e130c6b62e14802a1669969cc"
+      "sha256": "46ffdbf6aaf7e6fe32c1a64da72048e87cb1a0690214a8d5ea75dd0a8a3cdff3",
+      "ban_cu": [
+        {
+          "phien_ban": "1.0.0",
+          "sha256": "46e30f91f7307d4eb53079dff03279df5a57d25e130c6b62e14802a1669969cc"
+        }
+      ]
     },
     {
       "ten": "javis-google-flow",

@@ -2882,7 +2882,7 @@
         "vi": "Đăng nhập WeChat cá nhân bằng quét mã QR: khách nhắn vào Hộp thư của Javis, bot trả lời bằng chính nick của bạn, bạn tiếp quản khi cần. KHÔNG chính thức (giao thức WeChat Web): WeChat có thể từ chối đăng nhập hoặc khoá nick, nên dùng nick phụ. Đọc cảnh báo trước khi cài.",
         "en": "Sign in to your personal WeChat by QR code: customers land in the Javis inbox, a bot answers from your own account, you take over when needed. UNOFFICIAL (WeChat Web protocol): WeChat may refuse the sign-in or ban the account, so use a spare one. Read the warnings before installing."
       },
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": {
         "name": "Javis"
       },
@@ -2892,7 +2892,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-08",
+      "updated": "2026-12-10",
       "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/wechat-ca-nhan.md",
       "icon": "packs/javis.wechat/assets/wechat.png",
       "provides": {
@@ -2907,9 +2907,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-wechat-1.0.1.zip",
-        "sha256": "66e217b9b2d0f12b563f7bd94417b29441f017ff638a7a1e7e5ef41e5aec370a",
-        "size": 28967
+        "url": "dist/javis-wechat-1.0.2.zip",
+        "sha256": "921c41429bb21ea0b6e4460587dae306a777b5578e57c8156283d6f290a9ff54",
+        "size": 29363
       }
     },
     {

@@ -9,7 +9,7 @@
 // It talks ONLY to WeChat's own hosts (see HOST_OK): the session cookies are never sent anywhere else.
 import crypto from "node:crypto";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 const APPID = "wx782c26e4c19acffb";   // the app id of WeChat Web itself
 const LOGIN_HOST = "login.wx.qq.com";
