@@ -1,8 +1,8 @@
 ---
 name: churn-prevention
-description: "When the user wants to reduce churn, build cancellation flows, set up save offers, recover failed payments, or implement retention strategies. Also use when the user mentions 'churn,' 'cancel flow,' 'offboarding,' 'save offer,' 'dunning,' 'failed payment recovery,' 'win-back,' 'retention,' 'exit survey,' 'pause subscription,' 'involuntary churn,' 'people keep canceling,' 'churn rate is too high,' 'how do I keep users,' or 'customers are leaving.' Use this whenever someone is losing subscribers or wants to build systems to prevent it. For post-cancel win-back email sequences, see emails. For in-app upgrade paywalls, see paywalls."
+description: "When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. For win-back emails, see emails. For in-app upgrade screens, see paywalls."
 metadata:
-  version: 2.0.3
+  version: 2.0.8
 ---
 
 # Churn Prevention
@@ -82,6 +82,10 @@ Present a targeted offer based on their reason (discount, pause, downgrade, etc.
 **Step 4: Confirmation**
 If they still want to cancel, confirm clearly with end-of-billing-period messaging.
 
+For a customer who has already asked to cancel, address that request first.
+Confirm cancellation only if it is complete. Otherwise, give the verified steps
+to cancel. Any approved offer is optional and must leave those steps available.
+
 **Step 5: Post-Cancel**
 Set expectations, offer easy reactivation path, trigger win-back sequence.
 
@@ -112,6 +116,9 @@ The exit survey is the foundation. Good reason categories:
 The key insight: **match the offer to the reason.** A discount won't save someone who isn't using the product. A feature roadmap won't save someone who can't afford it.
 
 **Offer-to-reason mapping:**
+
+Use these examples to design a flow. In a customer-facing draft, offer discounts,
+pauses, credits, or downgrades only if the business has approved them.
 
 | Cancel Reason | Primary Offer | Fallback Offer |
 |---------------|---------------|----------------|
@@ -317,7 +324,7 @@ Not all failures are the same. Retry strategy by decline type:
 
 **Dunning email best practices:**
 - Direct link to payment update page (no login required if possible)
-- Show what they'll lose (their data, their team's access)
+- Use the billing policy and verified account facts for any retry timing, deadlines, changes to access, or data retention. The sequence above is illustrative. Leave out consequences you cannot verify and flag missing details separately from the draft.
 - Don't blame ("your payment failed" not "you failed to pay")
 - Include support contact for help
 - Plain text performs better than designed emails for dunning
@@ -395,9 +402,9 @@ For implementation, see the [tools registry](https://github.com/coreyhaines31/ma
 
 ### Retention Platforms
 
-| Tool | Best For | Key Feature |
+| Tool | Fits | Key Feature |
 |------|----------|-------------|
-| **Churnkey** | Full cancel flow + dunning | AI-powered adaptive offers, 34% avg save rate |
+| **Churnkey** | Full cancel flow + dunning | AI-powered adaptive offers |
 | **ProsperStack** | Cancel flows with analytics | Advanced rules engine, Stripe/Chargebee integration |
 | **Raaft** | Simple cancel flow builder | Easy setup, good for early-stage |
 | **Chargebee Retention** | Chargebee customers | Native integration, was Brightback |
