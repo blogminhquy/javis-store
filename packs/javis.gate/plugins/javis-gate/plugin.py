@@ -25,6 +25,14 @@ cho công cụ ngoài ChatGPT và Claude, cả hai do CHỦ mở trên trang c�
   - Khoá riêng (`jg_...`) cho công cụ chỉ biết dán header Authorization (n8n, script, vài trình soạn mã). Mỗi khoá
     một tên, là tên hiện trên khung chat ("từ Cursor"), chỉ lưu dạng băm, thu hồi từng khoá được.
 
+2.3.0: Gemini trên web (gemini.google.com, mục Connectors, nút Custom) nối được như ChatGPT và Claude. Hai chỗ nó khác,
+theo báo lỗi ngày 14/12/2026 (Gemini báo "The Google redirect URL was rejected by the server"):
+  - Nó đăng ký MỘT LẦN sáu địa chỉ quay về trên ba máy `oauth-redirect*.googleusercontent.com` (đường `/r/` và `/a/`),
+    và cổng từ chối cả lô nếu một địa chỉ lạ. Sáu địa chỉ đó giờ được nhận sẵn, xem `la_gemini`.
+  - Nó đăng ký kiểu client CÓ bí mật (`token_endpoint_auth_method: client_secret_post`). Client nào xin kiểu đó thì
+    cổng cấp `client_secret` (chỉ lưu bản băm) và đòi lại bí mật ấy mỗi lần đổi token. Client công khai (ChatGPT,
+    Claude, ứng dụng trên máy) chạy y như cũ: không bí mật, chỉ PKCE. PKCE S256 vẫn bắt buộc với mọi client.
+
 Cách chạy
 ---------
 Người dùng chat trên chatgpt.com hay claude.ai như bình thường, còn AI đó tự gọi sang Javis qua
@@ -43,8 +51,9 @@ Cần Javis 0.64.26 trở lên: bản đó mở `ctx.register_http` và `ctx.reg
 Ranh giới an toàn
 -----------------
 - Javis chưa có mật khẩu quản trị thì mọi cửa OAuth trả 404: cửa đồng ý dựa vào đăng nhập.
-- `redirect_uri` chỉ nhận máy của OpenAI, của Anthropic, chính máy của chủ (localhost, cho
-  Claude Code và Claude Desktop), hoặc một gốc CHỦ tự cho phép trên trang của gói (trang đòi đăng nhập).
+- `redirect_uri` chỉ nhận máy của OpenAI, của Anthropic, địa chỉ connector tự thêm của Gemini trên máy Google
+  (`la_gemini`), chính máy của chủ (localhost, cho Claude Code và Claude Desktop), hoặc một gốc CHỦ tự cho phép
+  trên trang của gói (trang đòi đăng nhập).
   Kẻ tự đăng ký client trỏ về máy mình rồi dụ chủ bấm "Cho phép" sẽ không nhận được mã; địa chỉ của
   hắn chỉ nằm trong danh sách "đang xin kết nối", kèm lời dặn chỉ cho phép công cụ chủ vừa tự nối.
 - Khoá riêng (`jg_...`) chỉ chủ tạo được, chỉ hiện một lần, lưu dạng băm; "Ngắt mọi kết nối" xoá cả khoá.
@@ -66,7 +75,7 @@ import re
 import secrets
 import threading
 import time
-from urllib.parse import urlencode, urlparse
+from urllib.parse import unquote_plus, urlencode, urlparse
 
 TTL_ACCESS = 3600                   # 1 giờ; ChatGPT tự làm mới
 TTL_REFRESH = 30 * 24 * 3600        # 30 ngày không dùng thì phải cho phép lại
@@ -79,6 +88,16 @@ MUC_MAC_DINH = "full"               # quyết định 2026-09-10 của chủ rep
 
 _HOST_REDIRECT = ("chatgpt.com", "chat.openai.com", "claude.ai", "claude.com")
 _DUOI_REDIRECT = (".chatgpt.com", ".openai.com", ".claude.ai", ".claude.com", ".anthropic.com")
+# Gemini trên web (2.3.0). Tài liệu OAuth của Google cho Connected Apps bảo máy chủ nhận ba máy dưới đây, đường `/r/*`
+# và `/a/*`; Gemini đăng ký cả sáu địa chỉ trong một lần. Ba máy này còn phục vụ các sản phẩm Google khác (liên kết tài
+# khoản cho Actions, id là mã dự án của người viết Action), nên cổng KHÔNG nhận cả máy: chỉ nhận id mở đầu bằng
+# `user_bound_custom-mcp-`, dạng Gemini sinh cho connector tự thêm và gắn với đúng tài khoản Google đang bấm kết nối.
+# Google đổi dạng id thì địa chỉ mới rơi về danh sách "đang xin kết nối" như mọi công cụ lạ, chủ vẫn tự cho phép được.
+_HOST_GEMINI = ("oauth-redirect.googleusercontent.com", "oauth-redirect-sandbox.googleusercontent.com",
+                "oauth-redirect-test.googleusercontent.com")
+_DUONG_GEMINI = re.compile(r"/[ra]/user_bound_custom-mcp-[A-Za-z0-9_-]{1,200}")
+# Client xin một trong hai kiểu này lúc đăng ký thì được cấp bí mật (Gemini xin `client_secret_post`).
+_XAC_THUC_BI_MAT = ("client_secret_post", "client_secret_basic")
 # Ứng dụng chạy trên máy của chủ (Claude Code, Claude Desktop) nhận mã qua localhost (RFC 8252):
 # mã chỉ tới được chính máy đang mở trình duyệt, nên kẻ gian ở máy khác không nhặt được.
 _HOST_MAY_NHA = ("localhost", "127.0.0.1", "::1")
@@ -160,7 +179,7 @@ def metadata_as(ctx, goc: str) -> dict:
         "response_modes_supported": ["query"],
         "grant_types_supported": ["authorization_code", "refresh_token"],
         "code_challenge_methods_supported": ["S256"],
-        "token_endpoint_auth_methods_supported": ["none"],
+        "token_endpoint_auth_methods_supported": ["none", *_XAC_THUC_BI_MAT],
         "scopes_supported": ["javis"],
     }
 
@@ -299,8 +318,24 @@ def goc_uri(uri: str) -> str:
     return f"{sc}://{h}"
 
 
+def la_gemini(uri: str) -> bool:
+    """Địa chỉ quay về của một connector tự thêm trong Gemini (gemini.google.com): https, đúng một trong ba máy
+    chuyển hướng của Google, đúng dạng đường, không cổng, không tài khoản, không query hay fragment."""
+    try:
+        u = urlparse(str(uri or ""))
+        co_cong = u.port is not None
+    except Exception:
+        return False
+    if u.scheme != "https" or (u.hostname or "").lower() not in _HOST_GEMINI:
+        return False
+    if co_cong or u.username is not None or u.password is not None or u.params or u.query or u.fragment:
+        return False
+    return bool(_DUONG_GEMINI.fullmatch(u.path or ""))
+
+
 def redirect_hop_le(uri: str, them=()) -> bool:
-    """Máy của OpenAI, của Anthropic, chính máy của chủ, hoặc một gốc chủ đã tự cho phép trên trang của gói."""
+    """Máy của OpenAI, của Anthropic, connector tự thêm của Gemini, chính máy của chủ, hoặc một gốc chủ đã tự cho
+    phép trên trang của gói."""
     try:
         u = urlparse(uri)
     except Exception:
@@ -315,6 +350,8 @@ def redirect_hop_le(uri: str, them=()) -> bool:
         return True
     if u.scheme != "https":
         return False
+    if h in _HOST_GEMINI:
+        return la_gemini(uri)
     return h in _HOST_REDIRECT or any(h.endswith(d) for d in _DUOI_REDIRECT)
 
 
@@ -345,9 +382,12 @@ def _noi(uri: str, q: dict) -> str:
 # ============================================================
 
 def dang_ky_client(ctx, body: dict) -> tuple:
-    """(mã HTTP, JSON). RFC 7591, chỉ phần ChatGPT dùng: client công khai, không bí mật."""
+    """(mã HTTP, JSON). RFC 7591, phần các AI này dùng. Mặc định là client công khai, không bí mật (ChatGPT, Claude);
+    client xin `client_secret_post` hay `client_secret_basic` (Gemini) thì được cấp bí mật, trả MỘT lần ở đây."""
     uris = body.get("redirect_uris") if isinstance(body, dict) else None
     ten = str((body or {}).get("client_name") or "AI")[:120] if isinstance(body, dict) else "AI"
+    kieu = str(body.get("token_endpoint_auth_method") or "") if isinstance(body, dict) else ""
+    kieu = kieu if kieu in _XAC_THUC_BI_MAT else "none"
     them = nguon_them(ctx)
     if not isinstance(uris, list) or not uris or not all(isinstance(u, str) for u in uris):
         return 400, {"error": "invalid_redirect_uri", "error_description": "redirect_uris is required"}
@@ -377,12 +417,23 @@ def dang_ky_client(ctx, body: dict) -> tuple:
                              "error_description": "Quá nhiều kết nối. Ngắt bớt trên trang của gói."}
             d["clients"].pop(cu[0]["id"], None)
         cid = "gate-" + secrets.token_urlsafe(16)
-        d["clients"][cid] = {"id": cid, "ten": ten, "redirect_uris": uris, "tao": time.time()}
+        # Gemini tự xưng là "Google". Mọi địa chỉ của nó đều là connector tự thêm của Gemini thì gọi đúng tên, để
+        # trang Cho phép và nhãn trên khung chat ghi "Gemini".
+        if all(la_gemini(u) for u in uris) and "gemini" not in ten.lower():
+            ten = "Gemini"
+        tao = time.time()
+        d["clients"][cid] = {"id": cid, "ten": ten, "redirect_uris": uris, "tao": tao}
+        bi_mat = secrets.token_urlsafe(32) if kieu != "none" else ""
+        if bi_mat:
+            d["clients"][cid]["bi_mat"] = _bam(bi_mat)      # chỉ giữ bản băm, như token
         _ghi(ctx, d)
-    return 201, {"client_id": cid, "client_name": ten, "redirect_uris": uris,
-                 "token_endpoint_auth_method": "none",
-                 "grant_types": ["authorization_code", "refresh_token"],
-                 "response_types": ["code"]}
+    ra = {"client_id": cid, "client_name": ten, "redirect_uris": uris,
+          "client_id_issued_at": int(tao), "token_endpoint_auth_method": kieu,
+          "grant_types": ["authorization_code", "refresh_token"],
+          "response_types": ["code"]}
+    if bi_mat:
+        ra.update({"client_secret": bi_mat, "client_secret_expires_at": 0})     # 0 = không hết hạn (RFC 7591)
+    return 201, ra
 
 
 def bat_dau_uy_quyen(ctx, q: dict) -> tuple:
@@ -397,7 +448,7 @@ def bat_dau_uy_quyen(ctx, q: dict) -> tuple:
         d = _doc(ctx)
         client = d["clients"].get(cid)
         if not client:
-            return "trang_loi", "Không nhận ra kết nối này. Mở lại ChatGPT hoặc Claude và bấm kết nối lại."
+            return "trang_loi", "Không nhận ra kết nối này. Mở lại công cụ AI của bạn và bấm kết nối lại."
         ru = str(q.get("redirect_uri") or "")
         if ru not in client["redirect_uris"]:
             return "trang_loi", "Địa chỉ quay về không khớp với lúc đăng ký."
@@ -453,16 +504,42 @@ def _cap_token(d: dict, cid: str, ho: str) -> dict:
             "refresh_token": rt, "scope": "javis"}
 
 
-def doi_token(ctx, f: dict) -> tuple:
-    """(mã HTTP, JSON) cho POST token. Client công khai: không có client_secret, chỉ PKCE."""
+def doc_basic(header: str):
+    """(client_id, client_secret) từ header `Authorization: Basic ...` của cửa token (`client_secret_basic`), hoặc
+    None. Hai phần được mã hoá kiểu form trước khi ghép (RFC 6749 mục 2.3.1)."""
+    h = str(header or "")
+    if h[:6].lower() != "basic ":
+        return None
+    try:
+        cid, dau, bm = base64.b64decode(h[6:].strip()).decode("utf-8").partition(":")
+    except Exception:
+        return None
+    return (unquote_plus(cid), unquote_plus(bm)) if dau and cid else None
+
+
+def _sai_bi_mat(d: dict, cid: str, bi_mat: str) -> bool:
+    """True khi client này đăng ký kiểu có bí mật mà bí mật gửi lên thiếu hoặc sai. Client công khai luôn False."""
+    can = (d["clients"].get(cid) or {}).get("bi_mat")
+    return bool(can) and not secrets.compare_digest(_bam(bi_mat or ""), str(can))
+
+
+def doi_token(ctx, f: dict, basic=None) -> tuple:
+    """(mã HTTP, JSON) cho POST token. Client công khai: không có client_secret, chỉ PKCE. Client đăng ký kiểu có bí
+    mật (Gemini) phải gửi kèm bí mật, trong thân form hoặc trong `basic` (cặp đọc từ header Authorization)."""
     loai = f.get("grant_type")
-    cid = str(f.get("client_id") or "")
+    cid, bi_mat = str(f.get("client_id") or ""), str(f.get("client_secret") or "")
+    if basic:
+        if cid and cid != basic[0]:
+            return 400, {"error": "invalid_request", "error_description": "two different client_id values"}
+        cid, bi_mat = basic
     if loai == "authorization_code":
         ma, ver = str(f.get("code") or ""), str(f.get("code_verifier") or "")
         if not ma or not ver or not cid:
             return 400, {"error": "invalid_request"}
         with _KHOA:
             d = _doc(ctx)
+            if _sai_bi_mat(d, cid, bi_mat):
+                return 401, {"error": "invalid_client", "error_description": "client_secret is missing or wrong"}
             rec = d["ma"].pop(_bam(ma), None)       # MỘT lần, kể cả khi các bước sau hỏng
             _ghi(ctx, d)
             if not rec or rec["client"] != cid or rec.get("het", 0) < time.time():
@@ -483,6 +560,8 @@ def doi_token(ctx, f: dict) -> tuple:
             return 400, {"error": "invalid_request"}
         with _KHOA:
             d = _doc(ctx)
+            if _sai_bi_mat(d, cid, bi_mat):
+                return 401, {"error": "invalid_client", "error_description": "client_secret is missing or wrong"}
             rec = d["tokens"].get(_bam(rt))
             if not rec or rec.get("loai") != "refresh" or rec.get("client") != cid:
                 return 400, {"error": "invalid_grant"}
@@ -703,10 +782,12 @@ button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visibl
            overflow-wrap:anywhere; user-select:all; }
 .canh-bao { background:var(--loi-nhat); color:var(--loi); border-radius:12px; padding:12px 14px; margin-top:12px;
             font-size:16px; }
-.tabs { display:flex; gap:6px; background:var(--the); border:1px solid var(--vien); border-radius:12px; padding:4px;
-        margin-bottom:12px; }
-.tabs button { margin:0; min-height:42px; padding:8px 6px; border-radius:9px; background:transparent;
-               color:var(--phu); font-size:16px; }
+.tabs { display:flex; flex-wrap:wrap; gap:2px; background:var(--the); border:1px solid var(--vien); border-radius:12px;
+        padding:4px; margin-bottom:12px; }
+/* Bốn tab (2.3.0 thêm Gemini): chia đều phần thừa nên vừa một hàng từ màn 360px; hẹp hơn nữa thì tab cuối tự xuống
+   dòng chứ không tràn ngang. */
+.tabs button { width:auto; flex:1 1 auto; margin:0; min-height:42px; padding:8px 2px; border-radius:9px;
+               background:transparent; color:var(--phu); font-size:16px; }
 .tabs button[aria-selected="true"] { background:var(--nhan); color:var(--nhan-chu); font-weight:600; }
 ol.buoc { list-style:none; margin:0 0 10px; padding:0; counter-reset:b; }
 ol.buoc li { counter-increment:b; position:relative; padding:0 0 12px 40px; margin:0; }
@@ -802,7 +883,7 @@ def _trang_dang_nhap():
     """Trình duyệt chưa vào dashboard: đăng nhập NGAY TẠI ĐÂY rồi tải lại, không bắt đi vòng."""
     return _trang("""
 <h1>Đăng nhập Javis</h1>
-<p class="phu">Một AI (ChatGPT, Claude...) đang xin quyền dùng Javis của bạn. Đăng nhập để xem và quyết định.</p>
+<p class="phu">Một AI (ChatGPT, Claude, Gemini...) đang xin quyền dùng Javis của bạn. Đăng nhập để xem và quyết định.</p>
 <form id="f">
   <label for="u">Tài khoản</label><input id="u" name="username" autocomplete="username" required>
   <label for="p">Mật khẩu</label>
@@ -907,7 +988,7 @@ def _ds_dang_noi(ctx) -> tuple:
              + f'</span></div><button class="phu-nut" type="button" data-xoa-khoa="{html.escape(str(k.get("id") or ""))}" '
              f'data-ten="{html.escape(str(k.get("ten") or ""))}">Thu hồi</button></div>' for k in ds_khoa_rieng(ctx)]
     return "".join(phan) or ('<p class="trong">Chưa có AI nào kết nối. Chép địa chỉ ở trên rồi dán vào ChatGPT, '
-                             'Claude hay công cụ bạn dùng.</p>'), len(phan)
+                             'Claude, Gemini hay công cụ bạn dùng.</p>'), len(phan)
 
 
 def _trang_loi(cau: str, status: int = 400):
@@ -919,6 +1000,7 @@ _HD_KET_NOI = """
 <div class="tabs" role="tablist">
   <button type="button" role="tab" aria-selected="true" aria-controls="tab-gpt">ChatGPT</button>
   <button type="button" role="tab" aria-selected="false" aria-controls="tab-claude">Claude</button>
+  <button type="button" role="tab" aria-selected="false" aria-controls="tab-gemini">Gemini</button>
   <button type="button" role="tab" aria-selected="false" aria-controls="tab-khac">Khác</button>
 </div>
 <div id="tab-gpt" role="tabpanel"><ol class="buoc">
@@ -932,6 +1014,12 @@ _HD_KET_NOI = """
   <li>Bấm <b>Add custom connector</b>. Tên: <b>Javis</b>. Dán địa chỉ, bấm <b>Add</b>.</li>
   <li>Bấm <b>Connect</b>, rồi bấm <b>Cho phép</b> trên trang Javis hiện ra.</li>
 </ol><p class="phu">Cần gói trả phí (Pro, Max, Team, Enterprise).</p></div>
+<div id="tab-gemini" role="tabpanel" hidden><ol class="buoc">
+  <li>Mở <b>gemini.google.com trên máy tính</b>, vào <b>Settings</b>, rồi <b>Connectors</b>.</li>
+  <li>Bấm <b>Custom</b>, dán địa chỉ vào ô <b>MCP Server URL</b>, bấm <b>Next</b>.</li>
+  <li>Bấm <b>Cho phép</b> trên trang Javis hiện ra.</li>
+  <li>Quay lại Gemini, bấm <b>Connect</b> để lưu.</li>
+</ol><p class="phu">Để trống hai ô Client ID và Client secret.</p></div>
 <div id="tab-khac" role="tabpanel" hidden><ol class="buoc">
   <li>Trong công cụ, tìm chỗ thêm <b>MCP server</b> bằng địa chỉ, rồi dán địa chỉ.</li>
   <li>Công cụ chạy trên máy bạn (Claude Code, Codex, Gemini CLI...): đăng nhập là xong.</li>
@@ -950,7 +1038,7 @@ def _trang_cai_dat(ctx, request):
     muc = muc_quyen(ctx)
     https = goc.startswith("https://")
     dau = f"""<header class="dau"><h1>Javis Gate</h1>
-<p class="phu">Cổng để ChatGPT, Claude và AI khác đọc hội thoại và giao việc cho Javis.</p>"""
+<p class="phu">Cổng để ChatGPT, Claude, Gemini và AI khác đọc hội thoại và giao việc cho Javis.</p>"""
     if not _co_mat_khau():
         return _trang(dau + """<span class="chip loi">Đang đóng</span></header>
 <section class="khoi"><h2>Cần mật khẩu quản trị</h2>
@@ -959,7 +1047,7 @@ Cài đặt rồi quay lại trang này.</p></section>""", khung=False)
     chip = ('<span class="chip tot">Sẵn sàng kết nối</span>' if https
             else '<span class="chip loi">Chưa có https</span>')
     canh_bao = "" if https else (
-        '<div class="canh-bao">ChatGPT và Claude chỉ nhận địa chỉ https. Gắn tên miền riêng cho Javis (Cài đặt, mục '
+        '<div class="canh-bao">ChatGPT, Claude và Gemini chỉ nhận địa chỉ https. Gắn tên miền riêng cho Javis (Cài đặt, mục '
         'Giọng nói, thương hiệu và truy cập) rồi tải lại trang này.</div>')
     the_muc = "".join(
         f'<label class="chon"><input type="radio" name="muc" value="{m}"{" checked" if m == muc else ""}>'
@@ -974,7 +1062,7 @@ Cài đặt rồi quay lại trang này.</p></section>""", khung=False)
 
 <section class="khoi">
   <div class="tieu"><h2>Địa chỉ kết nối</h2>{_nut_i("i-noi", "Cách kết nối")}</div>
-  <p class="mo-ta">Dán vào ChatGPT, Claude hay công cụ AI bạn dùng.</p>
+  <p class="mo-ta">Dán vào ChatGPT, Claude, Gemini hay công cụ AI bạn dùng.</p>
   {_goi_y("i-noi", _HD_KET_NOI)}
   <div class="dia-chi" id="url">{html.escape(url)}</div>
   <button class="chinh" id="chep" type="button">Chép địa chỉ</button>
@@ -998,10 +1086,10 @@ Cài đặt rồi quay lại trang này.</p></section>""", khung=False)
 
 <details class="khoi"{" open" if so_cho else ""}>
   <summary><h2>Công cụ AI khác</h2>{f'<span class="so">{so_cho}</span>' if so_cho else ""}</summary>
-  <p class="mo-ta">Cho công cụ ngoài ChatGPT và Claude: Le Chat, Copilot, n8n...</p>
+  <p class="mo-ta">Cho công cụ ngoài ChatGPT, Claude và Gemini: Le Chat, Copilot, n8n...</p>
   <div class="phan">
     <div class="tieu"><h3>Đang xin kết nối</h3>{_nut_i("i-xin", "Về công cụ xin kết nối")}</div>
-    {_goi_y("i-xin", '<p>Javis tự nhận ChatGPT, Claude và ứng dụng chạy trên chính máy bạn. Công cụ khác xin nối '
+    {_goi_y("i-xin", '<p>Javis tự nhận ChatGPT, Claude, Gemini và ứng dụng chạy trên chính máy bạn. Công cụ khác xin nối '
                      'thì hiện ở đây.</p><p><b>Chỉ bấm Cho phép khi bạn vừa tự nối từ đúng công cụ đó</b>, rồi nối '
                      'lại từ công cụ. Địa chỉ lạ cứ để, sau 7 ngày tự mất. Không bao giờ nhận địa chỉ http.</p>')}
     {ds_nguon}
@@ -1201,7 +1289,7 @@ def register(ctx):
         f = await _doc_form(request)
         url = ket_thuc_uy_quyen(ctx, str(f.get("yeu_cau") or ""), f.get("hanh_dong") == "cho_phep")
         if not url:
-            return _trang_loi("Yêu cầu này đã quá hạn. Mở lại ChatGPT hoặc Claude và kết nối lại.")
+            return _trang_loi("Yêu cầu này đã quá hạn. Mở lại công cụ AI của bạn và kết nối lại.")
         return RedirectResponse(url, status_code=302)
 
     ctx.register_http("oauth/authorize", uy_quyen, public=True)
@@ -1211,8 +1299,11 @@ def register(ctx):
     async def token(request, ctx):
         if not _co_mat_khau():
             return _tat()
-        ma, d = doi_token(ctx, await _doc_form(request))
-        return _json(d, ma)
+        ma, d = doi_token(ctx, await _doc_form(request), doc_basic(request.headers.get("authorization")))
+        tra = _json(d, ma)
+        if ma == 401:
+            tra.headers["WWW-Authenticate"] = 'Basic realm="javis"'
+        return tra
 
     async def thu_hoi_token(request, ctx):
         if not _co_mat_khau():
