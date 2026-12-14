@@ -12,11 +12,13 @@
 # 2.2.3: Claude Code và Codex nối vào Gate là tự hỏi bật Javis Sync (lưu mọi lượt chat vào Javis); gói
 # truyền địa chỉ công khai sang lõi để lệnh cài tự điền đúng URL. Cần Javis OS có javis_sync_setup.
 # 2.2.5: lời trên trang đồng ý và hướng dẫn nói effort cũng ghim cho hội thoại như model (lõi Javis OS 0.704.1).
+# 2.3.0: Gemini trên web (gemini.google.com) nối thẳng được: nhận sáu địa chỉ quay về Gemini đăng ký một lần, và cấp
+# client_secret cho client xin kiểu có bí mật. ChatGPT, Claude và mọi kết nối đang có chạy như 2.2.5.
 format: javis-pack
 spec: 1
 
 id: javis.gate
-version: 2.2.5
+version: 2.3.0
 replaces:
   - javis.javis-trong-chatgpt
 

@@ -25,6 +25,10 @@ Locks:
    says dark, uses the dashboard's font, and no longer follows the phone's own light/dark setting.
 10. Javis Sync (gate 2.2.3): the door passes its public address to Javis OS, so javis_sync_setup builds the install
    command for Claude Code / Codex without asking the AI for a URL.
+11. Gemini on the web (gate 2.3.0, reported 14/12/2026: "The Google redirect URL was rejected by the server"): the six
+   callback addresses Gemini registers in one request are accepted, and only that shape on Google's redirect hosts
+   (not any other id there); a client that asks for client_secret_post gets a secret, stored hashed, and must send
+   it at the token door (form or Basic header), for the code and for every refresh; public clients are unchanged.
 """
 import _paths  # noqa: F401
 from _paths import PACK, STORE
@@ -423,8 +427,9 @@ check("every help text sits behind an (i) button that starts closed",
       page.count("data-i ") >= 5 and page.count('aria-expanded="false"') >= 5
       and all(f'id="{m}" hidden' in page for m in ("i-noi", "i-muc", "i-dang", "i-xin", "i-khoa")))
 check("connect help: a tab per platform with numbered steps",
-      all(t in page for t in ('aria-controls="tab-gpt"', 'aria-controls="tab-claude"', 'aria-controls="tab-khac"'))
-      and page.count('<ol class="buoc">') == 3)
+      all(t in page for t in ('aria-controls="tab-gpt"', 'aria-controls="tab-claude"', 'aria-controls="tab-gemini"',
+                              'aria-controls="tab-khac"'))
+      and page.count('<ol class="buoc">') == 4)
 check("the address and its copy button come before the long lists", 0 < i_url < page.find('name="muc"'))
 check("the level is three choices with the current one checked",
       page.count('name="muc"') == 3 and 'value="full" checked' in page)
@@ -456,6 +461,92 @@ for ten, html_ in (("settings page", owner.get("/ext/javis-gate/").text),
     check(f"{ten}: the dashboard's font", "/static/fonts/fonts.css" in head and "Be Vietnam Pro" in head)
 check("the font sheet it links is public (no login needed)", TestClient(main.app).get("/static/fonts/fonts.css").status_code
       == 200)
+
+# ============================================================
+# 11. Gemini on the web: six Google callbacks in one registration, and a client secret
+# ============================================================
+GID = "user_bound_custom-mcp-52daa21ec0e98956d5f21956-javis_example_com"
+GEM = [f"https://{h}.googleusercontent.com/{duong}/{GID}" for duong in ("r", "a")
+       for h in ("oauth-redirect-sandbox", "oauth-redirect-test", "oauth-redirect")]
+G_CB = "https://oauth-redirect.googleusercontent.com/r/" + GID
+for uri in GEM:
+    check(f"Gemini callback {uri.split('//', 1)[1][:44]}... -> allowed", G.redirect_hop_le(uri) is True)
+for ten, uri in (("another product's id on the same host", "https://oauth-redirect.googleusercontent.com/r/some-actions-project"),
+                 ("another path", "https://oauth-redirect.googleusercontent.com/x/" + GID),
+                 ("plain http", "http://oauth-redirect.googleusercontent.com/r/" + GID),
+                 ("a port", "https://oauth-redirect.googleusercontent.com:8443/r/" + GID),
+                 ("userinfo", "https://a@oauth-redirect.googleusercontent.com/r/" + GID),
+                 ("a query", G_CB + "?next=https://evil.example"),
+                 ("a fragment", G_CB + "#x"),
+                 ("a longer path", G_CB + "/../../x"),
+                 ("another googleusercontent host", "https://evil.googleusercontent.com/r/" + GID),
+                 ("a lookalike host", "https://oauth-redirect.googleusercontent.com.evil.example/r/" + GID)):
+    check(f"Google redirect host with {ten} -> refused", G.redirect_hop_le(uri) is False)
+meta = stranger.get("/.well-known/oauth-authorization-server").json()
+check("metadata offers client secrets next to public clients, PKCE S256 only",
+      meta.get("token_endpoint_auth_methods_supported") == ["none", "client_secret_post", "client_secret_basic"]
+      and meta.get("code_challenge_methods_supported") == ["S256"], meta)
+REG = "/ext/javis-gate/oauth/register"
+TOK = "/ext/javis-gate/oauth/token"
+gem_body = {"client_name": "Google", "redirect_uris": GEM, "response_types": ["code"],
+            "grant_types": ["authorization_code", "refresh_token"], "token_endpoint_auth_method": "client_secret_post"}
+r = stranger.post(REG, json={**gem_body, "redirect_uris": GEM + ["https://evil.example/cb"]}, headers=HDR)
+check("Gemini's batch plus one foreign address is refused whole", r.status_code == 400, r.text[:200])
+r = stranger.post(REG, json=gem_body, headers=HDR)
+gem = r.json()
+g_id, g_secret = gem.get("client_id", ""), gem.get("client_secret", "")
+check("Gemini registers its six callbacks in one request", r.status_code == 201 and gem.get("redirect_uris") == GEM,
+      r.text[:300])
+check("and gets a client secret that does not expire", len(g_secret) >= 32 and gem.get("client_secret_expires_at") == 0
+      and gem.get("token_endpoint_auth_method") == "client_secret_post", r.text[:300])
+kho = (STATE_DIR / "plugin-data" / "javis-gate" / "kho.json").read_text(encoding="utf-8")
+check("the secret is stored hashed, never raw", g_secret not in kho and hashlib.sha256(g_secret.encode()).hexdigest() in kho)
+r = stranger.post(REG, json={"client_name": "Claude", "redirect_uris": [CB], "token_endpoint_auth_method": "none"},
+                  headers=HDR)
+check("a public client still gets no secret", r.status_code == 201 and "client_secret" not in r.json()
+      and r.json().get("token_endpoint_auth_method") == "none", r.text[:200])
+
+
+def gem_code():
+    v = secrets.token_urlsafe(48)
+    c = base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).decode().rstrip("=")
+    t = owner.get("/ext/javis-gate/oauth/authorize", params={
+        "client_id": g_id, "redirect_uri": G_CB, "response_type": "code", "state": "g", "code_challenge": c,
+        "code_challenge_method": "S256"}).text
+    loc = owner.post("/ext/javis-gate/oauth/authorize", data={
+        "yeu_cau": t.split('name="yeu_cau" value="', 1)[1].split('"', 1)[0], "hanh_dong": "cho_phep"}, headers=OWN,
+        follow_redirects=False).headers["location"]
+    return t, loc, v
+
+
+t, loc, v = gem_code()
+check("consent page calls it Gemini and shows Google's redirect host",
+      "Cho phép Gemini dùng Javis?" in t and "oauth-redirect.googleusercontent.com" in t, t[:300])
+check("allow sends the code to Google's redirect host", loc.startswith(G_CB + "?code="), loc[:120])
+form = {"grant_type": "authorization_code", "code": loc.split("code=", 1)[1].split("&", 1)[0], "code_verifier": v,
+        "client_id": g_id, "redirect_uri": G_CB}
+r = stranger.post(TOK, data=form, headers=HDR)
+check("token exchange without the secret is refused (401 invalid_client)",
+      r.status_code == 401 and r.json().get("error") == "invalid_client", r.text[:200])
+r = stranger.post(TOK, data={**form, "client_secret": "sai-" + g_secret}, headers=HDR)
+check("a wrong secret is refused too", r.status_code == 401, r.text[:200])
+r = stranger.post(TOK, data={**form, "client_secret": g_secret}, headers=HDR)
+check("with the secret in the form (client_secret_post) Gemini gets its token",
+      r.status_code == 200 and r.json().get("access_token"), r.text[:200])
+g_tok, g_rt = r.json().get("access_token", ""), r.json().get("refresh_token", "")
+check("Gemini's token lists the Javis tools",
+      "javis_chat_find" in rpc(stranger, "/ext/javis-gate/mcp", "tools/list", token=g_tok).text)
+check("the connection is listed as Gemini", "<b>Gemini</b>" in owner.get("/ext/javis-gate/").text)
+r = stranger.post(TOK, data={"grant_type": "refresh_token", "refresh_token": g_rt, "client_id": g_id}, headers=HDR)
+check("refresh without the secret is refused, and the refresh token survives", r.status_code == 401, r.text[:200])
+basic = "Basic " + base64.b64encode(f"{g_id}:{g_secret}".encode()).decode()
+r = stranger.post(TOK, data={"grant_type": "refresh_token", "refresh_token": g_rt},
+                  headers={**HDR, "Authorization": basic})
+check("refresh with the secret in a Basic header (client_secret_basic) works",
+      r.status_code == 200 and r.json().get("access_token"), r.text[:200])
+r = stranger.post(TOK, data={"grant_type": "refresh_token", "refresh_token": r.json().get("refresh_token", ""),
+                             "client_id": "gate-khac"}, headers={**HDR, "Authorization": basic})
+check("two different client ids in one request are refused", r.status_code == 400, r.text[:200])
 
 print()
 print("ALL PASS" if not _fails else f"{len(_fails)} FAIL: {_fails}")
