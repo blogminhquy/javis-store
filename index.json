@@ -149,10 +149,10 @@
         "en": "Pancake chat"
       },
       "description": {
-        "vi": "Đưa hộp thư Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, không cần tên miền. Kèm một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong.",
-        "en": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... inboxes of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed. Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token."
+        "vi": "Đưa hộp thư và bình luận Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, không cần tên miền (webhook tùy chọn để trả lời tức thì). Kèm một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong.",
+        "en": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... chats and comments of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed (optional webhook for instant replies). Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token."
       },
-      "version": "1.2.1",
+      "version": "1.3.0",
       "author": {
         "name": "Javis"
       },
@@ -162,7 +162,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-01",
+      "updated": "2026-12-15",
       "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/pancake-inbox.md",
       "icon": "packs/javis.pancake-chat/assets/pancake-chat.png",
       "provides": {
@@ -177,9 +177,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-pancake-chat-1.2.1.zip",
-        "sha256": "aeede7783ae6c62cb374512122e857351d1d123f9c16a97f2297bc8aa32ef003",
-        "size": 46890
+        "url": "dist/javis-pancake-chat-1.3.0.zip",
+        "sha256": "d825a6f2743716309c70723dec7c16d2b66b108a98fbed8a48864bcd211a50c8",
+        "size": 53914
       }
     },
     {
