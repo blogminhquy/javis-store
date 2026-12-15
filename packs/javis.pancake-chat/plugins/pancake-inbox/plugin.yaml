@@ -1,12 +1,13 @@
 name: Pancake hộp thư - kiểm tra page cho kênh Pancake
 name_en: "Pancake inbox: page check for the Pancake channel"
 slug: pancake-inbox
-version: 1.2.1
-description: Phần đi kèm kênh Pancake trong Hộp thư. Nút Kiểm tra page trên form thêm tài khoản gọi vào đây để hỏi Pancake xem Page ID và token có dùng được không, và page thuộc mạng nào (Shopee, TikTok Shop, Lazada...). Không thêm tool nào cho model.
-description_en: "Goes with the Pancake inbox channel. The Check page button of the add-account form calls it to ask Pancake whether the Page ID and token work and which network the page is on (Shopee, TikTok Shop, Lazada...). It adds no tool for the model."
+version: 1.3.0
+description: Phần đi kèm kênh Pancake trong Hộp thư. Nút Kiểm tra page trên form thêm tài khoản gọi vào đây để hỏi Pancake xem Page ID và token có dùng được không, và page thuộc mạng nào (Shopee, TikTok Shop, Lazada...). Thêm một địa chỉ webhook (không bắt buộc) để Pancake báo có tin mới, Javis đọc ngay thay vì chờ tới lượt hỏi. Không thêm tool nào cho model.
+description_en: "Goes with the Pancake inbox channel. The Check page button of the add-account form calls it to ask Pancake whether the Page ID and token work and which network the page is on (Shopee, TikTok Shop, Lazada...). It also adds an optional webhook address, so Pancake can say a message arrived and Javis reads it at once instead of at its next check. It adds no tool for the model."
 author: Javis
 enabled: true
-# No tool and no hook: one owner-only route for the account form (POST /ext/pancake-inbox/check).
+# No tool and no hook: one owner-only route for the account form (POST /ext/pancake-inbox/check) and one public
+# webhook route guarded by a secret in its address (POST /ext/pancake-inbox/webhook?k=...), which only wakes the poller.
 min_mode: readonly
 tools: []
 hooks: []

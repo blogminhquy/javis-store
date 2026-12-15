@@ -13,6 +13,11 @@ the transport itself:
    reply is not taken for a staff reply, a staff reply goes to the inbox as staff, the page's auto message is ignored,
    a photo is downloaded, and a restart neither answers again nor misses the next message.
 6. Replying from the inbox (gui, send_file), settings validation, a bad token stops the poller with a clear error.
+9. Comments (1.3.0): old comments are history when comments switch on, a new comment becomes a `cmt:` thread with its
+   post card, "reply" mode answers under the comment, "inbox" mode only records it, the owner's Reply goes under the
+   comment named or the newest one, and "off" stops reading them.
+10. Webhook (1.3.0): the form shows an optional address, a wrong secret is refused, the right one wakes the page's
+    poller at once (through the public plugin route, no cookie), and a pasted pages.fm link gives the Page ID.
 """
 import asyncio
 import json
@@ -81,6 +86,21 @@ def add_msg(page, conv, frm, text="", attachments=None, customer=("cus-1", "Ch�
     return mid
 
 
+def add_comment(page, conv, frm, text, post_id, customer=("cus-7", "Anh Tuấn"), parent=None):
+    """A comment in comment thread `conv` (`{post}_{comment}`), as Pancake lists it (type COMMENT)."""
+    DB["n"] += 1
+    mid = f"cm{DB['n']}"
+    t = tick()
+    DB["msgs"].setdefault((page, conv), []).append({
+        "id": mid, "conversation_id": conv, "page_id": page, "type": "COMMENT", "message": f"<div>{text}</div>",
+        "original_message": text, "inserted_at": iso(t), "from": frm, "attachments": [], "parent_id": parent,
+        "is_removed": False})
+    DB["convs"].setdefault(page, {})[conv] = {"id": conv, "type": "COMMENT", "page_id": page, "post_id": post_id,
+                                              "updated_at": iso(t), "from": {"id": customer[0], "name": customer[1]},
+                                              "snippet": text}
+    return mid
+
+
 class Fake(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -114,8 +134,18 @@ class Fake(BaseHTTPRequestHandler):
             return self._json(200, {"success": False, "message": "invalid page_access_token"})
         rest = parts[5:]
         if rest == ["conversations"] and self.command == "GET":
+            DB.setdefault("list_types", []).append((q.get("type") or [""])[0])
             convs = sorted(DB["convs"].get(page, {}).values(), key=lambda c: c["updated_at"], reverse=True)
+            want = (q.get("type") or [""])[0]
+            if want:
+                convs = [c for c in convs if c["type"] == want]
             return self._json(200, {"success": True, "conversations": convs[:60]})
+        if rest == ["posts"] and self.command == "GET":
+            ids = (q.get("post_ids") or [""])[0].split(",")
+            return self._json(200, {"success": True, "posts": [
+                {"id": i, "message": "Áo thun cotton mới về, đủ size", "attachments": {"data": [
+                    {"type": "photo", "target": {"id": "x", "thumbnail": "https://content.pancake.vn/a.jpg"}}]}}
+                for i in ids if i]})
         if len(rest) == 3 and rest[0] == "conversations" and rest[2] == "messages":
             conv = rest[1]
             if self.command == "GET":
@@ -125,6 +155,13 @@ class Fake(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(n) or b"{}")
             DB.setdefault("sent", []).append((page, conv, body))
+            if body.get("action") == "reply_comment":
+                post = DB["convs"][page][conv].get("post_id")
+                mid = add_comment(page, conv, {"id": page, "uid": "u-owner", "admin_name": "Owner"},
+                                  body.get("message") or "", post, parent=body.get("message_id"),
+                                  customer=(DB["convs"][page][conv]["from"]["id"],
+                                            DB["convs"][page][conv]["from"]["name"]))
+                return self._json(200, {"success": True, "id": mid})
             # What the public API sends comes back attributed to the token's owner (worst case for the poller).
             mid = add_msg(page, conv, {"id": page, "uid": "u-owner", "admin_name": "Owner"},
                           body.get("message") or "", customer=(DB["convs"][page][conv]["from"]["id"],
@@ -174,7 +211,8 @@ check("1. the select loads from the plugin and carries the network",
       and sel["options"].get("network") == "network" and sel["options"].get("from") == ["page_id", "page_access_token"]
       and sel.get("send") is False, sel)
 check("1. text and file capabilities", s.nl("tra_loi_tu_javis") and channels.can_send_file("pancake") and s.nl("bot"))
-check("1. no webhook needed", not ui.get("webhook"), ui.get("webhook"))
+check("1. the webhook address is offered (optional)", ui.get("webhook") == "/ext/pancake-inbox/webhook", ui.get("webhook"))
+check("1. comment threads are declared", m.COMMENT_CHAT_PREFIX == "cmt:")
 
 # ---- 2. networks ---------------------------------------------------------------------------------------------------
 cases = {"spo_1": "shopee", "tts_9": "tiktok_shop", "tt_9": "tiktok", "ttm_9": "tiktok", "lzd_1": "lazada",
@@ -392,8 +430,182 @@ if hasattr(channels, "_network_logos"):        # a Javis that reads NETWORK_LOGO
           sorted(nl))
 ok, why = m.clean_settings({"poll_seconds": "15"})
 check("6. clean_settings keeps a valid number", ok == {"poll_seconds": 15} and not why, (ok, why))
-check("6. settings spec names the poll interval", [x["key"] for x in m.account_settings_spec()] == ["poll_seconds"])
+check("6. settings spec: poll interval and comment mode",
+      [x["key"] for x in m.account_settings_spec()] == ["poll_seconds", "comments"]
+      and [o["value"] for o in m.account_settings_spec()[1]["options"]] == ["inbox", "reply", "off"])
+ok, why = m.clean_settings({"poll_seconds": "15", "comments": "reply"})
+check("6. clean_settings keeps a comment mode", ok == {"poll_seconds": 15, "comments": "reply"}, (ok, why))
+ok, why = m.clean_settings({"comments": "spam"})
+check("6. an unknown comment mode is refused", ok is None and why, (ok, why))
+ok, why = m.clean_settings({"comments": ""})
+check("6. an empty comment mode (an older Javis's number box) keeps what is stored", ok == {}, (ok, why))
 check("6. tokens never leave through redaction", "SECRET" not in m._redact("x?page_access_token=tok-SECRET&y=1"))
+
+
+# ---- 9. comments ------------------------------------------------------------------------------------------------------
+async def comments():
+    import httpx
+    answers = []
+
+    async def answer(text, meta, progress):
+        answers.append((text, dict(meta)))
+        return {"text": "Dạ áo còn đủ size ạ, anh nhắn shop để em tư vấn nhé", "files": []}
+
+    def set_mode(mode):
+        r = c.post(f"/channels/accounts/{acc_id}/update", data={"settings": json.dumps({"comments": mode})})
+        return r.status_code == 200 and (channel_accounts.get_account(acc_id).get("meta") or {}).get("comments") == mode
+
+    async def settle(b):
+        for _ in range(50):
+            live = [t for t in b._current.values() if t and not t.done()]
+            if not live:
+                return
+            await asyncio.gather(*live, return_exceptions=True)
+
+    check("9. comment mode saved through the account form", set_mode("off"))
+    check("9. a missing mode reads as the default", m.comment_mode("no-such-account") == "inbox")
+    post = SHOP + "_post1"
+    thread = "post1_c100"
+    add_comment(SHOP, thread, {"id": "cus-7", "name": "Anh Tuấn"}, "Áo này giá sao shop? (cũ)", post)
+    b = m.PancakeBot(tok, "", answer, giau_trang_thai=True, account_id=acc_id)
+    async with httpx.AsyncClient() as cl:
+        await b.poll_once(cl)
+        check("9. comments off: the list asks private chats only", DB["list_types"][-1] == "INBOX", DB["list_types"][-3:])
+        check("9. set to reply", set_mode("reply"))
+        n = await b.poll_once(cl)
+        check("9. comments switched on: the list asks every kind", DB["list_types"][-1] == "", DB["list_types"][-3:])
+        check("9. old comments are history, nothing answered", n == 0 and not answers, answers)
+        cm = add_comment(SHOP, thread, {"id": "cus-8", "name": "Chị Mai"}, "Size L còn không ạ?", post,
+                         customer=("cus-7", "Anh Tuấn"), parent="cm-root")
+        n = await b.poll_once(cl)
+        await settle(b)
+        check("9. a new comment is handed on once", n == 1 and len(answers) == 1, answers)
+        meta = answers[0][1] if answers else {}
+        check("9. as a cmt: thread, named after its writer", meta.get("chat_id") == "cmt:" + thread
+              and meta.get("user_name") == "Chị Mai" and meta.get("comment") is True and meta.get("comment_id") == cm,
+              meta)
+        check("9. with the post card kept on the conversation", (meta.get("conversation_metadata") or {}).get("post") == {
+            "id": post, "text": "Áo thun cotton mới về, đủ size", "image": "https://content.pancake.vn/a.jpg"}, meta)
+        check("9. and the public-comment note for the model", "PUBLIC comment" in str(meta.get("ghi_chu_dau"))
+              and "Áo thun cotton" in str(meta.get("ghi_chu_dau")), meta.get("ghi_chu_dau"))
+        sent = DB["sent"][-1]
+        check("9. the bot answered under that comment", sent[1] == thread and sent[2].get("action") == "reply_comment"
+              and sent[2].get("message_id") == cm and "đủ size" in sent[2].get("message", ""), sent)
+        n = await b.poll_once(cl)
+        check("9. its own reply is not read back", n == 0 and len(answers) == 1, answers[-1:])
+        add_comment(SHOP, thread, {"id": SHOP, "admin_id": "a1", "admin_name": "Lan"}, "Dạ còn ạ", post)
+        events = []
+
+        async def ev(kind, payload):
+            events.append((kind, payload))
+        b.event_fn = ev
+        await b.poll_once(cl)
+        check("9. a staff reply under the comment goes to the inbox as staff", events
+              and events[-1][1].get("chat_id") == "cmt:" + thread and len(answers) == 1, events)
+        check("9. set to inbox", set_mode("inbox"))
+        add_comment(SHOP, thread, {"id": "cus-9", "name": "Anh Phát"}, "Ship tỉnh không shop", post)
+        await b.poll_once(cl)
+        check("9. inbox mode records the comment without a bot turn", answers[-1][1].get("log_only") is True
+              and answers[-1][0] == "Ship tỉnh không shop", answers[-1:])
+        k = len(DB["sent"])
+        await settle(b)
+        check("9. ...and sends nothing", len(DB["sent"]) == k)
+        check("9. set to off", set_mode("off"))
+        add_comment(SHOP, thread, {"id": "cus-9", "name": "Anh Phát"}, "Alo shop", post)
+        n_before = len(answers)
+        await b.poll_once(cl)
+        check("9. off: comments are not read", len(answers) == n_before)
+        b.stop()
+    # The owner's replies from the inbox.
+    tk = {"id": acc_id, "token": tok}
+    ok, err = await m.gui(tk, "cmt:" + thread, "Dạ shop ship toàn quốc ạ", reply_comment={"id": cm, "name": "Chị Mai"})
+    check("9. the owner's Reply goes under the comment named", ok and DB["sent"][-1][2] == {
+        "action": "reply_comment", "message_id": cm, "message": "Dạ shop ship toàn quốc ạ"}, (ok, err, DB["sent"][-1:]))
+    ok, err = await m.gui(tk, "cmt:" + thread, "Cảm ơn mọi người")
+    newest = [x for x in DB["msgs"][(SHOP, thread)] if x["from"]["id"] not in (SHOP,)][-1]["id"]
+    check("9. without a target it goes under the newest customer comment", ok
+          and DB["sent"][-1][2].get("message_id") == newest, (ok, err, DB["sent"][-1:], newest))
+    img = Path(STATE) / "cm.png"
+    img.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 32)
+    ok, err = await m.send_file(tk, "cmt:" + thread, str(img), "")
+    check("9. an image under a comment needs words", not ok and err, (ok, err))
+    ok, err = await m.send_file(tk, "cmt:" + thread, str(img), "Mẫu đây ạ")
+    check("9. an image with words is ONE reply under the comment", ok and DB["sent"][-1][2].get("action") == "reply_comment"
+          and DB["sent"][-1][2].get("message") == "Mẫu đây ạ" and DB["sent"][-1][2].get("content_ids"),
+          (ok, err, DB["sent"][-1:]))
+    long = "Dạ " + "rất " * 600
+    ok, err = await m.gui(tk, "cmt:" + thread, long)
+    check("9. a long answer is ONE cut reply under the comment", ok and len(DB["sent"][-1][2]["message"]) <= m.MAX_COMMENT
+          and DB["sent"][-1][2]["message"].endswith("…"), len(DB["sent"][-1][2].get("message", "")))
+
+
+asyncio.run(comments())
+
+# ---- 10. webhook and the pasted page link --------------------------------------------------------------------------
+info = asyncio.run(m.webhook_info("http://127.0.0.1:8080", {}))
+secret = m.webhook_secret()
+check("10. the form gets one address with the secret, optional", info.get("webhook_url")
+      == f"http://127.0.0.1:8080/ext/pancake-inbox/webhook?k={secret}" and info.get("https_optional") is True
+      and info.get("https") is False and info.get("warning"), info)
+check("10. the secret is long and stays the same", len(secret) >= 32 and m.webhook_secret() == secret)
+r = c.get("/channels/webhook-info?channel=pancake&config_only=1")
+check("10. the core route serves it to the form", r.status_code == 200 and r.json().get("https_optional") is True
+      and secret in r.json().get("webhook_url", ""), r.text)
+nc = TestClient(main.app, base_url="http://127.0.0.1:8080")    # no cookie: what Pancake's server is
+r = nc.post("/ext/pancake-inbox/webhook?k=wrong", json={"page_id": SHOP, "event_type": "messaging"})
+check("10. a wrong secret is refused", r.status_code == 403, (r.status_code, r.text))
+r = nc.get(f"/ext/pancake-inbox/webhook?k={secret}")
+check("10. Pancake's Verify (GET) gets 200 with the right secret", r.status_code == 200, (r.status_code, r.text))
+r = nc.post(f"/ext/pancake-inbox/webhook?k={secret}", content=b"not json")
+check("10. a body that is not JSON still answers 200 (no suspension)", r.status_code == 200, (r.status_code, r.text))
+
+
+async def webhook_wake():
+    answers = []
+
+    async def answer(text, meta, progress):
+        answers.append(text)
+        return {"text": "Dạ em đây ạ", "files": []}
+
+    channel_accounts.update_account(acc_id, {"meta": {**(channel_accounts.get_account(acc_id).get("meta") or {}),
+                                                     "poll_seconds": 120}})
+    b = m.PancakeBot(tok, "", answer, giau_trang_thai=True, account_id=acc_id)
+    b.start()
+    for _ in range(50):
+        await asyncio.sleep(0.1)
+        if b._state and b._state.get("baseline") is not None and b._wake is not None:
+            break
+    add_msg(SHOP, "c-wh", {"id": "cus-w", "name": "Chị Hà"}, "Shop ơi còn hàng không", customer=("cus-w", "Chị Hà"))
+    await asyncio.sleep(0.5)
+    check("10. with a 2-minute interval nothing is read yet", not answers, answers)
+    st, ans = m.on_webhook(secret, {"page_id": SHOP, "event_type": "messaging",
+                                    "data": {"message": {"message": "FORGED TEXT"}}})
+    check("10. the right secret wakes the page's poller", st == 200 and ans.get("woken") == 1, (st, ans))
+    for _ in range(60):
+        await asyncio.sleep(0.1)
+        if answers:
+            break
+    check("10. ...which reads the message from the API at once", answers == ["Shop ơi còn hàng không"], answers)
+    check("10. nothing from the webhook body is used", "FORGED TEXT" not in " ".join(answers))
+    check("10. while webhooks come, the poller looks by itself every 2 minutes at most",
+          b.webhook_live() and b._pace() >= m.WEBHOOK_FALLBACK_S, b._pace())
+    st, ans = m.on_webhook(secret, {"page_id": "spo_unknown", "event_type": "messaging"})
+    check("10. an unknown page wakes nothing and still answers 200", st == 200 and ans.get("woken") == 0, (st, ans))
+    b.stop()
+    check("10. a stopped bot is no longer woken", m.on_webhook(secret, {"page_id": SHOP})[1].get("woken") == 0)
+    channel_accounts.update_account(acc_id, {"meta": {**(channel_accounts.get_account(acc_id).get("meta") or {}),
+                                                     "poll_seconds": 10}})
+
+
+asyncio.run(webhook_wake())
+links = {"https://pages.fm/spo_778899/conversations?c=1": "spo_778899", "pages.fm/1029384756": "1029384756",
+         "  tts_55  ": "tts_55", "https://www.pages.fm/ttm_9": "ttm_9"}
+got = {k: m.clean_page_id(k) for k in links}
+check("10. a pasted pages.fm link gives the Page ID", got == links, got)
+r = c.post("/ext/pancake-inbox/check", data={"page_id": "https://pages.fm/" + SHOP + "/settings",
+                                             "page_access_token": TOKENS[SHOP]})
+check("10. Check page takes the link too", r.status_code == 200 and r.json().get("pages", [{}])[0].get("id") == SHOP,
+      r.text)
 
 srv.shutdown()
 print()
