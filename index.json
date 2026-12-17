@@ -1315,7 +1315,7 @@
         "vi": "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio, và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách, không cần tên miền. Xem số liệu, giờ đăng tốt nhất, trả lời bình luận. Đăng ký miễn phí qua link của Javis, dán API key là xong.",
         "en": "Post across social networks through Zernio's official MCP, and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers, no domain needed. See analytics and best times to post, reply to comments. Sign up free through Javis's link and paste an API key."
       },
-      "version": "1.2.1",
+      "version": "1.3.0",
       "author": {
         "name": "Javis"
       },
@@ -1340,9 +1340,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-zernio-1.2.1.zip",
-        "sha256": "dfb0ba63778b8fb4f29a96ec20061108f502e5fe8d932cb78b5f17683cb6f27e",
-        "size": 30377
+        "url": "dist/javis-zernio-1.3.0.zip",
+        "sha256": "ae5e8c2371c482324dc3f4c0b5b583352a2bbb73a99a35f8edf19d8431c76d09",
+        "size": 30751
       }
     },
     {

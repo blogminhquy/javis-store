@@ -507,6 +507,11 @@ def _was_sent_by_javis(account_id: str, chat: str, mid: str, text: str) -> bool:
 class ZernioBot(HangLuot):
     """One Zernio account, polled through the change feed. Same contract as the core transports."""
 
+    # 1.3.0 (issue #2515): reading the change feed takes nothing away from another reader, so a Javis that knows this
+    # flag (`chatbot_runtime.start_filing`) keeps this account syncing into the inbox while its bot is switched off:
+    # every DM is filed, no AI answers, staff reply by hand. An older Javis ignores it and stops as before.
+    FILES_WHILE_OFF = True
+
     def __init__(self, token, chat_id, answer_fn, command_fn=None, callback_fn=None,
                  download_dir=None, commands=None, precheck_fn=None, event_fn=None,
                  giau_trang_thai=False, stt_fn=None, account_id="", **_ignored):

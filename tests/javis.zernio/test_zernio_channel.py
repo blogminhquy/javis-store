@@ -14,6 +14,8 @@ the transport itself:
    broadcasts and standby messages are ignored, a chat the feed returns again unchanged is not read again, a burst of
    20 chats is read over two looks without loss, and a restart neither answers again nor misses the next message.
 5. Replying from the inbox (gui, send_file multipart), a revoked key stops the poller with a clear error.
+8. Bot switched off: the account keeps filing DMs into the inbox with no AI (needs a Javis OS with
+   `chatbot_runtime.start_filing`); with the bot limited to chosen people, a stranger's DM is filed, not answered.
 7. Reusing the Zernio connection of the Connections page: the form lists it (never its key), loads accounts through
    it, an account stores the connection id and not the key, a key changed on the Connections page carries over, and a
    removed connection stops the channel with a clear message instead of a key error.
@@ -333,6 +335,64 @@ async def scenario():
 
 
 asyncio.run(scenario())
+
+
+# ---- 8. bot switched off, or a stranger writes: DMs still land in the inbox, no AI (issue #2515) -------------------
+async def filing():
+    import httpx
+    import chatbot_runtime
+    import chatbot_store
+    import conversations
+    check("8. the channel says it may keep filing while its bot is off", getattr(m.ZernioBot, "FILES_WHILE_OFF", False))
+    if not hasattr(chatbot_runtime, "start_filing"):
+        print("skip 8. this Javis OS has no filing while off (needs a release after 0.751.0)")
+        return
+
+    async def no_model(*a, **k):
+        raise AssertionError("no model may run for a filed message")
+
+    chatbot_runtime.wire(answer=no_model, brain_root=lambda b: STATE, read_agent=lambda br, slug: ({}, ""))
+    bid, err = chatbot_store.create_bot({"name": "Shop IG", "agent_slug": "tro-ly", "brain": "b",
+                                         "account_ids": [acc_id]})
+    check("8. a bot on the TikTok account", bid and not err, err)
+    sent0 = len(DB["sent"])
+    check("8. switched off: one filing reader for the account", chatbot_runtime.start_filing(bid) == 1,
+          chatbot_runtime._FILING)
+    tb = (chatbot_runtime._FILING.get(bid) or {}).get(acc_id)
+    tb.stop()                       # driven by hand below instead of its timer
+    tb._stop = False
+    async with httpx.AsyncClient() as cl:
+        await tb.poll_once(cl)
+        add_msg(TT, "cv-off", "incoming", "Shop ơi còn áo đen không", name="Lan")
+        await tb.poll_once(cl)
+    rows = conversations.tin_gan_day("zernio", acc_id, "cv-off")
+    check("8. a DM while the bot is off is in the inbox", any("áo đen" in (r.get("text") or "") for r in rows), rows)
+    check("8. ...and nothing was sent to the customer", len(DB["sent"]) == sent0, DB["sent"][sent0:])
+    chatbot_runtime.stop_bot(bid)
+    check("8. stopping the bot stops the filing", bid not in chatbot_runtime._FILING)
+
+    ok, err = chatbot_store.update_bot(bid, {"audience": "chon", "people": "someone-else"})
+    check("8. the bot answers chosen people only", ok, err)
+    answers = []
+
+    async def answer(text, meta, progress):
+        answers.append(text)
+        return {"text": "should not be sent", "files": []}
+
+    live = m.ZernioBot(tok, "", answer, giau_trang_thai=True, account_id=acc_id,
+                       precheck_fn=chatbot_runtime._gan_tai_khoan(chatbot_runtime._make_precheck_fn(bid), acc_id, 1))
+    async with httpx.AsyncClient() as cl:
+        await live.poll_once(cl)
+        add_msg(TT, "cv-la", "incoming", "Cho mình hỏi giá", name="Người lạ")
+        await live.poll_once(cl)
+    rows = conversations.tin_gan_day("zernio", acc_id, "cv-la")
+    check("8. a stranger's DM is not answered", not answers and len(DB["sent"]) == sent0, (answers, DB["sent"][sent0:]))
+    check("8. ...but is in the inbox as a normal chat staff can answer",
+          any("hỏi giá" in (r.get("text") or "") for r in rows), rows)
+    chatbot_store.delete_bot(bid)
+
+
+asyncio.run(filing())
 # ---- 6. network logos: every declared logo survives the core's SVG filter ----------------------------------------
 check("6. the channel declares its networks' logos", {"line", "bluesky", "reddit", "discord", "imessage"} <= set(m.NETWORK_LOGOS)
       and "_doc" not in m.NETWORK_LOGOS, sorted(m.NETWORK_LOGOS))
