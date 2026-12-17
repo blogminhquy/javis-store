@@ -78,9 +78,10 @@ vài giây một lần, khách vẫn được trả lời.
 
 - **Luật sàn:** Shopee và TikTok Shop phạt shop khi chat kéo khách ra ngoài sàn (xin số điện thoại,
   mời qua Zalo, gửi link ngoài). Hãy dặn rõ điều này trong file Agent của bot.
-- **Nhân viên trả lời trên Pancake** thì tin đó hiện trong Hộp thư của Javis và bot tự nhường, như
-  với Zalo OA hay Messenger.
+- **Nhân viên trả lời trên Pancake** hoặc ngay trên app người bán của sàn (Shopee, TikTok Shop) thì
+  tin đó, kể cả ảnh và file, hiện trong Hộp thư của Javis và bot tự nhường, như với Zalo OA hay
+  Messenger.
 - **Tin tự động của page** (lời chào, trả lời nhanh của sàn) không làm bot nhường và không được bot
-  trả lời lại.
+  trả lời lại. Tin sàn tự trả lời mà không đánh dấu tự động vẫn hiện trong Hộp thư như tin của shop.
 - Javis mặc định hỏi Pancake 10 giây một lần, chỉnh được từ 5 đến 120 giây trong cài đặt của tài
   khoản kênh.
