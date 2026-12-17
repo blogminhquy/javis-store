@@ -18,7 +18,9 @@ API used (Shopee Open Platform v2, request signing and OAuth as in Shopee's docs
   POST /api/v2/auth/token/get {code, shop_id, partner_id}                    first tokens
   POST /api/v2/auth/access_token/get {refresh_token, shop_id, partner_id}    new tokens (the refresh token rotates)
   GET  /api/v2/shop/get_shop_info                                            name and region
-  GET  /api/v2/sellerchat/get_conversation_list?direction=latest&type=all&page_size=
+  GET  /api/v2/sellerchat/get_conversation_list?direction=older&type=all&page_size=
+      (no next_timestamp_nano: "older" walks back from now, newest first; "latest" with no cursor walks forward from
+      the start of the shop's history, so its first page is the OLDEST chats and a new one is never on it)
   GET  /api/v2/sellerchat/get_message?conversation_id=&page_size=
   POST /api/v2/sellerchat/send_message {to_id, message_type: text, content: {text}}
   POST /api/v2/sellerchat/upload_image (multipart "file") then a message of type image {image_url}
@@ -55,6 +57,10 @@ AUTHORIZE_PATH = "/ext/" + PLUGIN_SLUG + "/authorize"
 POLL_DEFAULT = 15
 POLL_MIN, POLL_MAX = 10, 120
 PAGE_SIZE = 25
+# get_conversation_list without a cursor: "older" pages back from now (newest chats first), "latest" pages forward from
+# the shop's first chat (oldest first). The poller needs the newest chats, so "older" (issue #2290, checked live on two
+# shops on 2026-12-12).
+CONV_DIRECTION = "older"
 MAX_CHATS_PER_POLL = 15
 MAX_SEEN = 3000
 MAX_MARKS = 600
@@ -453,7 +459,7 @@ async def verify_token(token: str) -> dict:
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(20.0)) as c:
             await call(c, creds, "GET", "/api/v2/sellerchat/get_conversation_list",
-                       {"direction": "latest", "type": "all", "page_size": 1})
+                       {"direction": CONV_DIRECTION, "type": "all", "page_size": 1})
     except ShopeeError as e:
         return {"ok": False, "code": "invalid_credentials" if e.auth else "provider_unavailable", "error": str(e)}
     return {"ok": True, "username": cr["shop_id"], "bot_name": creds.get("shop_name") or cr["shop_id"],
@@ -700,8 +706,9 @@ class ShopeeBot(HangLuot):
             self._state = self._load_state()
         st = self._state
         creds = self._creds_now()
+        # Newest chats first: see CONV_DIRECTION.
         data = await call(client, creds, "GET", "/api/v2/sellerchat/get_conversation_list",
-                          {"direction": "latest", "type": "all", "page_size": PAGE_SIZE})
+                          {"direction": CONV_DIRECTION, "type": "all", "page_size": PAGE_SIZE})
         convs = [c for c in (data.get("conversations") or []) if isinstance(c, dict) and c.get("conversation_id")
                  and c.get("to_id")]
         if st["baseline"] is None:

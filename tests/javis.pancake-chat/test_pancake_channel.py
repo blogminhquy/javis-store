@@ -73,15 +73,18 @@ def tick(s=5):
     return CLOCK[0]
 
 
-def add_msg(page, conv, frm, text="", attachments=None, customer=("cus-1", "Chị Hoa")):
+def add_msg(page, conv, frm, text="", attachments=None, customer=("cus-1", "Chị Hoa"), at=None):
+    """`at`: the message's own time when it reaches Pancake late (older than messages already there)."""
     DB["n"] += 1
     mid = f"m{DB['n']}"
-    t = tick()
+    t = tick() if at is None else at
     key = (page, conv)
     DB["msgs"].setdefault(key, []).append({
         "id": mid, "conversation_id": conv, "page_id": page, "type": "INBOX", "message": f"<div>{text}</div>",
         "original_message": text, "inserted_at": iso(t), "from": frm, "attachments": attachments or []})
-    DB["convs"].setdefault(page, {})[conv] = {"id": conv, "type": "INBOX", "page_id": page, "updated_at": iso(t),
+    # A late message still moves the chat on: Pancake writes it now, whatever time the message carries.
+    DB["convs"].setdefault(page, {})[conv] = {"id": conv, "type": "INBOX", "page_id": page,
+                                              "updated_at": iso(t if at is None else tick()),
                                               "from": {"id": customer[0], "name": customer[1]}, "snippet": text}
     return mid
 
@@ -317,10 +320,55 @@ async def scenario():
         check("5. a staff reply goes to the inbox as staff, not answered", len(answers) == 1 and events
               and events[-1][0] == "staff_sent" and events[-1][1].get("text") == "Chị chờ em check kho nhé"
               and events[-1][1].get("account_id") == acc_id, events)
-        add_msg(SHOP, "c1", {"id": SHOP}, "Cảm ơn bạn đã nhắn tin cho shop!")
+        check("5. the customer's turn carries Pancake's time as received_at",
+              meta.get("received_at") == m._ts(DB["msgs"][(SHOP, "c1")][1]["inserted_at"]), meta.get("received_at"))
+        add_msg(SHOP, "c1", {"id": SHOP, "is_automated": True}, "Cảm ơn bạn đã nhắn tin cho shop!")
+        add_msg(SHOP, "c1", {"id": SHOP}, "", attachments=[{"type": "system_message", "url": ""}])
         k = len(events)
         await b.poll_once(cl)
-        check("5. the page's automatic message is ignored", len(answers) == 1 and len(events) == k)
+        check("5. a flagged automation and a system card are ignored", len(answers) == 1 and len(events) == k,
+              events[k:])
+        # Issue #2448: a reply typed in the marketplace's seller app comes back as the page, with no staff name.
+        add_msg(SHOP, "c1", {"id": SHOP, "name": "Shop Demo"}, "Dạ shop gửi chị bảng size nhé")
+        add_msg(SHOP, "c1", {"id": SHOP, "name": "Shop Demo"}, "",
+                attachments=[{"type": "photo", "url": BASE + "/img.jpg"}])
+        await b.poll_once(cl)
+        new = events[k:]
+        check("5. a seller-app reply (the page, no staff name) goes to the inbox as staff", len(answers) == 1
+              and [e[0] for e in new] == ["staff_sent", "staff_sent"]
+              and new[0][1].get("text") == "Dạ shop gửi chị bảng size nhé", new)
+        fl = (new[1][1].get("files") if len(new) > 1 else None) or []
+        check("5. a picture the staff sent is downloaded into the event's files", len(fl) == 1
+              and fl[0]["kind"] == "image" and fl[0]["name"] == "img.jpg" and Path(fl[0]["path"]).is_file(), new[1:])
+        # A message that reaches Pancake late, with a time before what was already read, is still read once.
+        mark = b._state["marks"]["c1"][1]
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_id": "a1", "admin_name": "Lan"}, "Tin về trễ", at=int(mark) - 20)
+        k = len(events)
+        await b.poll_once(cl)
+        check("5. a message synced in late (older than the mark) is not lost", [e[1].get("text") for e in events[k:]]
+              == ["Tin về trễ"], events[k:] or "no event")
+        add_msg(SHOP, "c1", {"id": "cus-1", "name": "Chị Hoa"}, "Ok")
+        k = len(events)
+        await b.poll_once(cl)
+        await settle(b)
+        check("5. ...and only once", len(events) == k and answers[-1][0] == "Ok", events[k:])
+        answers.pop()
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_id": "a1", "admin_name": "Lan"}, "Lịch sử",
+                at=int(b._state["baseline_msg"]) - 10)
+        b._state["marks"]["c1"][1] = b._state["baseline_msg"] + 60     # the window now reaches past the first look
+        k = len(events)
+        await b.poll_once(cl)
+        check("5. the late window never reaches before the first look", len(events) == k, events[k:])
+        # A file Javis sent whose id comes back different is still Javis's, once.
+        m._remember_sent_file(SHOP, "c1", "id-pancake-never-shows")
+        add_msg(SHOP, "c1", {"id": SHOP, "uid": "u-owner", "admin_name": "Owner"}, "",
+                attachments=[{"type": "photo", "url": BASE + "/img.jpg"}])
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_id": "a1", "admin_name": "Lan"}, "",
+                attachments=[{"type": "photo", "url": BASE + "/img.jpg"}])
+        k = len(events)
+        await b.poll_once(cl)
+        check("5. Javis's own file is not staff, a staff file right after it is", len(events) == k + 1
+              and len(events[-1][1].get("files") or []) == 1, events[k:])
         add_msg(SHOP, "c2", {"id": "cus-2", "name": "Anh Minh"}, "",
                 attachments=[{"type": "photo", "url": BASE + "/img.jpg"}], customer=("cus-2", "Anh Minh"))
         await b.poll_once(cl)

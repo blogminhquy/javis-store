@@ -152,7 +152,7 @@
         "vi": "Đưa hộp thư và bình luận Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, không cần tên miền (webhook tùy chọn để trả lời tức thì). Kèm một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong.",
         "en": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... chats and comments of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed (optional webhook for instant replies). Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token."
       },
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": {
         "name": "Javis"
       },
@@ -177,9 +177,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-pancake-chat-1.3.0.zip",
-        "sha256": "d825a6f2743716309c70723dec7c16d2b66b108a98fbed8a48864bcd211a50c8",
-        "size": 53914
+        "url": "dist/javis-pancake-chat-1.3.1.zip",
+        "sha256": "37a4d44c61cf276e2e5e6aba9d14c63a72589e09f261e38edd96de75155c5893",
+        "size": 55476
       }
     },
     {
@@ -232,7 +232,7 @@
         "vi": "Đưa chat của người mua Shopee vào Hộp thư của Javis để bot trả lời khách và bạn trả lời tay, nối thẳng API chính chủ của Shopee, không qua bên thứ ba. Bot đọc được thẻ sản phẩm, thẻ đơn hàng và ảnh khách gửi, gửi lại chữ và ảnh. Chỉ dùng được khi Shopee đã mở quyền SellerChat cho app của bạn (phải xin Shopee); chưa có thì dùng gói Pancake hội thoại. Cần Javis có địa chỉ https và bản 0.675.1 trở lên.",
         "en": "Brings Shopee buyers' chats into the Javis inbox so a bot answers and you reply by hand, straight through Shopee's official API with no third party. The bot reads product cards, order cards and images, and replies with text and images. Works only once Shopee has opened the SellerChat API to your app (you must ask Shopee); until then use the Pancake chat pack. Needs Javis on an https address, version 0.675.1 or newer."
       },
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Javis"
       },
@@ -255,9 +255,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-shopee-chat-1.0.0.zip",
-        "sha256": "a9cf9ecbd26a1d3ccf9219c4f7a4ebd7314ac013f87b96d0153fd9961b626357",
-        "size": 29718
+        "url": "dist/javis-shopee-chat-1.0.1.zip",
+        "sha256": "7b8f3e4e45c0e128287d31135ec799c50cf894c0dabe2c538f3b9c86ffd3246c",
+        "size": 30122
       }
     },
     {
@@ -1315,7 +1315,7 @@
         "vi": "Đăng bài khắp mạng xã hội qua MCP chính chủ của Zernio, và đưa tin nhắn TikTok, WeChat, LINE, X... của các tài khoản đã nối trong Zernio vào Hộp thư của Javis để bot trả lời khách, không cần tên miền. Xem số liệu, giờ đăng tốt nhất, trả lời bình luận. Đăng ký miễn phí qua link của Javis, dán API key là xong.",
         "en": "Post across social networks through Zernio's official MCP, and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers, no domain needed. See analytics and best times to post, reply to comments. Sign up free through Javis's link and paste an API key."
       },
-      "version": "1.2.1",
+      "version": "1.3.0",
       "author": {
         "name": "Javis"
       },
@@ -1340,9 +1340,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-zernio-1.2.1.zip",
-        "sha256": "dfb0ba63778b8fb4f29a96ec20061108f502e5fe8d932cb78b5f17683cb6f27e",
-        "size": 30377
+        "url": "dist/javis-zernio-1.3.0.zip",
+        "sha256": "ae5e8c2371c482324dc3f4c0b5b583352a2bbb73a99a35f8edf19d8431c76d09",
+        "size": 30751
       }
     },
     {

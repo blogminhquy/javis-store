@@ -55,7 +55,8 @@ def check(name, cond, extra=""):
 
 PARTNER_ID, PARTNER_KEY, SHOP_ID = "2001234", "shpk4d5e6f7SECRET", "880011"
 DB = {"access": {}, "refresh": {}, "n": 0, "convs": {}, "msgs": {}, "sent": [], "uploads": 0, "bad_sign": 0,
-      "refreshes": 0, "life": 14400, "permission": True, "revoked": set()}
+      "refreshes": 0, "life": 14400, "permission": True, "revoked": set(),
+      "directions": set()}
 
 
 def shp_sign(path, ts, token="", shop=""):
@@ -137,7 +138,11 @@ class Fake(BaseHTTPRequestHandler):
         if p.startswith("/api/v2/sellerchat/") and not DB["permission"]:
             return self._json(200, {"error": "error_permission", "message": "No permission."})
         if p == "/api/v2/sellerchat/get_conversation_list":
-            cs = sorted(DB["convs"].values(), key=lambda c: c["last_message_timestamp"], reverse=True)
+            # As Shopee answers with no next_timestamp_nano (issue #2290): "older" pages back from now, newest first;
+            # "latest" pages forward from the shop's first chat, so its first page is the oldest chats.
+            DB["directions"].add(q.get("direction"))
+            cs = sorted(DB["convs"].values(), key=lambda c: c["last_message_timestamp"],
+                        reverse=q.get("direction") == "older")
             return self._json(200, {"error": "", "response": {"conversations": cs[: int(q.get("page_size", 25))],
                                                               "page_result": {"more": False}}})
         if p == "/api/v2/sellerchat/get_message":
@@ -265,6 +270,8 @@ async def scenario():
 
     bot = lambda: m.ShopeeBot(stored, "", answer, event_fn=event, giau_trang_thai=True, account_id=acc_id,
                               download_dir=lambda chat: Path(STATE) / "dl")
+    for i in range(30):                 # a shop with more chats than one page: the new ones must still be seen
+        add_msg(str(8000 + i), "text", {"text": "chat cũ"}, name=f"old{i}")
     add_msg("5001", "text", {"text": "tin cũ"})
     b = bot()
     async with httpx.AsyncClient() as cl:
@@ -354,6 +361,7 @@ async def scenario():
 
 asyncio.run(scenario())
 check("6. every request was correctly signed", DB["bad_sign"] == 0, DB["bad_sign"])
+check("6. the chat list is always read newest first", DB["directions"] == {"older"}, DB["directions"])
 check("6. secrets are redacted", "SECRET" not in m._redact("x?partner_key=abcSECRET&access_token=zz", "abcSECRET"))
 srv.shutdown()
 print()

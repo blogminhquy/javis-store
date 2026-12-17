@@ -85,6 +85,7 @@ MAX_TEXT = 1800             # characters per message sent; a longer answer goes 
 MAX_FILE_MB = 25            # Pancake takes up to 30 MB on Shopee, less elsewhere
 MAX_DOWNLOAD_MB = 20
 SENT_MEMORY_S = 900         # how long a text Javis sent is recognised when it comes back in the chat
+LATE_SYNC_S = 300           # a message may reach Pancake this long after a newer one (see `_read_chat`)
 MAX_COMMENT = 1000          # characters of one reply under a comment (a comment answer is never split into several)
 MAX_POST_TEXT = 300
 MAX_POSTS_CACHED = 200
@@ -575,6 +576,9 @@ def _data_dir() -> Path:
 # message ids from Pancake's answers, and the texts themselves for a while (in case an id comes back different).
 _SENT_IDS: dict = {}
 _SENT_TEXTS: dict = {}
+# Files Javis sent, per chat: (message id, when). A file has no words to match, so one whose id comes back different is
+# matched by being a file in the same chat soon after; each send matches once.
+_SENT_FILES: dict = {}
 
 
 def _remember_sent(page_id: str, chat: str, mid: str, text: str) -> None:
@@ -591,6 +595,35 @@ def _remember_sent(page_id: str, chat: str, mid: str, text: str) -> None:
         _SENT_TEXTS[key] = [(x, t) for x, t in _SENT_TEXTS[key] if now - t < SENT_MEMORY_S]
         if not _SENT_TEXTS[key]:
             _SENT_TEXTS.pop(key, None)
+
+
+def _remember_sent_file(page_id: str, chat: str, mid: str) -> None:
+    now = time.time()
+    q = [(i, t) for i, t in _SENT_FILES.get((page_id, chat), []) if now - t < SENT_MEMORY_S]
+    q.append((mid, now))
+    _SENT_FILES[(page_id, chat)] = q[-20:]
+
+
+def _file_sent_by_javis(page_id: str, chat: str, mid: str = "") -> bool:
+    """True, and the send used up, when a file in this chat is one Javis sent: by id, else (no id given) the oldest
+    send of the last SENT_MEMORY_S seconds."""
+    now = time.time()
+    q = [(i, t) for i, t in _SENT_FILES.get((page_id, chat), []) if now - t < SENT_MEMORY_S]
+    hit = next((k for k, (i, _t) in enumerate(q) if i and i == mid), -1) if mid else (0 if q else -1)
+    if hit >= 0:
+        q.pop(hit)
+    if q:
+        _SENT_FILES[(page_id, chat)] = q
+    else:
+        _SENT_FILES.pop((page_id, chat), None)
+    return hit >= 0
+
+
+def _has_media(m: dict) -> bool:
+    """The message carries a picture or a file a person sent (not a system card or template)."""
+    return any(isinstance(a, dict) and str(a.get("type") or "").lower() not in ("template", "system_message")
+               and str(a.get("url") or "").startswith(("https://", "http://"))
+               for a in (m.get("attachments") or []))
 
 
 def _was_sent_by_javis(page_id: str, chat: str, mid: str, text: str) -> bool:
@@ -793,7 +826,7 @@ class PancakeBot(HangLuot):
                 handed += 1
                 await self._on_comment(client, chat, text, m, card)
             elif who == "staff":
-                await self._on_staff(chat, m, str(f.get("name") or ""))
+                await self._on_staff(client, chat, m, str(f.get("name") or ""))
         st["marks"][cid] = [conv_updated, newest]
         return handed
 
@@ -857,7 +890,11 @@ class PancakeBot(HangLuot):
         cust = data.get("conv_from") if isinstance(data.get("conv_from"), dict) else (conv.get("from") or {})
         cust_id = str((cust or {}).get("id") or "")
         cust_name = str((cust or {}).get("name") or "").strip()
-        fresh = [m for m in msgs if _ts(m.get("inserted_at")) > mark and not self._seen(str(m["id"]))]
+        # A message can reach Pancake seconds after a newer one yet keep its own, older time (a reply the shop typed in
+        # the marketplace's seller app syncs in late, issue #2448), so the cut is LATE_SYNC_S before the mark; the seen
+        # ids keep what was already read from coming back. Never below the first look's baseline: older is history.
+        since = max(st["baseline_msg"] or 0.0, mark - LATE_SYNC_S)
+        fresh = [m for m in msgs if _ts(m.get("inserted_at")) > since and not self._seen(str(m["id"]))]
         fresh.sort(key=lambda m: _ts(m.get("inserted_at")))
         newest = max([mark] + [_ts(m.get("inserted_at")) for m in msgs])
         handed = 0
@@ -871,7 +908,7 @@ class PancakeBot(HangLuot):
                     handed += 1
                     await self._on_customer(client, cid, text, m, cust_id, cust_name)
             elif who == "staff":
-                await self._on_staff(cid, m, cust_name)
+                await self._on_staff(client, cid, m, cust_name)
         st["marks"][cid] = [conv_updated, newest]
         return handed
 
@@ -881,6 +918,7 @@ class PancakeBot(HangLuot):
         f = m.get("from") if isinstance(m.get("from"), dict) else {}
         mid = str(m.get("id") or "")
         if mid and mid in _SENT_IDS:
+            _file_sent_by_javis(self.page_id, chat, mid)
             return "javis"
         staff = bool(f.get("admin_id") or f.get("uid") or f.get("admin_name"))
         automatic = bool(f.get("ai_generated") or f.get("is_automated"))
@@ -888,13 +926,23 @@ class PancakeBot(HangLuot):
             # The customer. Checked BEFORE the text match below: a customer who answers "Dạ" right after the bot said
             # "Dạ" must still be heard.
             return "customer"
-        if _was_sent_by_javis(self.page_id, chat, "", message_words(m)):
+        words = message_words(m)
+        if _was_sent_by_javis(self.page_id, chat, "", words):
+            return "javis"
+        if not words and _has_media(m) and _file_sent_by_javis(self.page_id, chat):
             return "javis"
         if automatic:
             return "automatic"
         if staff:
             return "staff"
-        return "automatic"       # the page itself with no staff behind it: an auto-reply or another app
+        if not words and not _has_media(m):
+            return "automatic"   # a system card or template of the page, nothing a person wrote
+        # The page itself, with no staff name and no automation flag (issue #2448): what the shop typed in the
+        # marketplace's own seller app (Shopee, TikTok Shop) and Pancake synced back looks exactly like the
+        # marketplace's or the page's auto-reply. It goes on as staff, and Javis OS tells an automatic reply apart by
+        # its timing (`chatbot_runtime.is_auto_reply` against the customer's `received_at`, and nothing before the
+        # customer ever wrote), as it does for Messenger and Zalo OA, where every echo the bot did not send is staff.
+        return "staff"
 
     async def _message_text(self, client, m: dict, chat: str) -> str:
         parts = []
@@ -959,22 +1007,58 @@ class PancakeBot(HangLuot):
             "user_name": cust_name, "username": "", "user_id": cust_id or chat,
             "message_id": str(m.get("id") or ""), "bot_username": self.bot_username,
             "mentioned": False, "reply_to_bot": False, "network": self.network,
+            # Pancake's own clock, the one a staff message carries too (`_on_staff` "ts"), so an automatic reply right
+            # after this message is told apart however late the poller read the two (`chatbot_runtime.staff_yielding`).
+            "received_at": _ts(m.get("inserted_at")) or time.time(),
         }
         if self.chat_ids and chat not in self.chat_ids:
             return
         await self._dispatch(client, chat, text, meta)
 
-    async def _on_staff(self, chat: str, m: dict, cust_name: str):
-        """A shop staff member answered in Pancake: the inbox shows it and the bot steps aside (core rule)."""
+    async def _on_staff(self, client, chat: str, m: dict, cust_name: str):
+        """A shop staff member answered (in Pancake or the marketplace's seller app): the inbox shows the words and the
+        pictures or files they sent, and the bot steps aside (core rule)."""
         if not self.event_fn:
             return
         try:
+            files, notes = await self._staff_files(client, m, chat)
+            words = "\n".join(notes + ([message_words(m)] if message_words(m) else [])).strip()
             await self.event_fn("staff_sent", {
                 "chat_id": chat, "account_id": self.account_id, "customer_name": cust_name,
-                "platform": CHANNEL, "text": message_words(m), "message_id": str(m.get("id") or ""),
-                "files": [], "ts": _ts(m.get("inserted_at")) or time.time()})
+                "platform": CHANNEL, "text": words, "message_id": str(m.get("id") or ""),
+                "files": files, "ts": _ts(m.get("inserted_at")) or time.time()})
         except Exception as e:  # noqa: BLE001
             print(f"[pancake staff] {type(e).__name__}: {e}", file=sys.stderr)
+
+    async def _staff_files(self, client, m: dict, chat: str):
+        """The pictures and files of a staff message, downloaded as `staff_sent` wants them ({path, kind, name}), and a
+        line for what is not downloaded (a video, a sticker, a file that failed)."""
+        files, notes = [], []
+        for a in (m.get("attachments") or []):
+            if not isinstance(a, dict):
+                continue
+            kind = str(a.get("type") or "").lower()
+            url = str(a.get("url") or "")
+            if kind in ("template", "system_message"):
+                continue
+            if kind == "sticker":
+                notes.append("[sticker]")
+                continue
+            if not url.startswith(("https://", "http://")):
+                continue
+            if kind == "video":
+                notes.append(f"[video: {url}]")
+                continue
+            try:
+                path = await self._download(client, url, chat)
+            except Exception as e:  # noqa: BLE001 - one broken file never loses the message
+                notes.append(f"[{kind or 'file'}: {type(e).__name__}]")
+                continue
+            image = kind in ("photo", "image")
+            mm = re.search(r"/([^/?#]+\.[A-Za-z0-9]{2,5})(?:[?#]|$)", url)
+            name = str(a.get("name") or "").strip() or (mm.group(1) if mm else "") or path.name
+            files.append({"path": str(path), "kind": "image" if image else "file", "name": name[:120]})
+        return files, notes
 
     # ---- Sending ------------------------------------------------------------------------
     async def _send_one(self, client, chat: str, text: str):
@@ -1078,6 +1162,7 @@ class PancakeBot(HangLuot):
                 out = await call_api(c, self._cr, "POST", "v1",
                                      f"/conversations/{quote(str(chat), safe='')}/messages", body=body)
                 _remember_sent(self.page_id, str(chat), str(out.get("id") or ""), "")
+                _remember_sent_file(self.page_id, str(chat), str(out.get("id") or ""))
         except PancakeError as e:
             return False, str(e)
         return True, ""
