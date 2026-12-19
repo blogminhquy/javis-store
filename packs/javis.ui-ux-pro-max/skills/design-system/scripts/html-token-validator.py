@@ -67,8 +67,10 @@ FORBIDDEN_PATTERNS = [
     (r'rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)', 'rgb color'),
     (r'rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*[\d.]+\s*\)', 'rgba color'),
     (r'hsl\([^)]+\)', 'hsl color'),
-    (r"font-family:\s*'[^v][^a][^r][^']*',", 'hardcoded font'),  # Exclude var()
-    (r'font-family:\s*"[^v][^a][^r][^"]*",', 'hardcoded font'),
+    # Any font-family that isn't a var() token or a CSS-wide keyword: one family
+    # or a stack, quoted or not. The lookahead needs its own \s*: with only the
+    # outer one, the match can take no spaces, see " var(" and flag a token.
+    (r"font-family:(?!\s*(?:var\(|(?:inherit|initial|unset|revert)\b))\s*[^;}<>\n]+", 'hardcoded font'),
 ]
 
 # Allowed rgba patterns (brand colors with transparency - CSS limitation)
@@ -111,7 +113,7 @@ def load_css_variables() -> Dict[str, str]:
     """Load CSS variables from design-tokens.css."""
     variables = {}
     if TOKENS_CSS_PATH.exists():
-        content = TOKENS_CSS_PATH.read_text()
+        content = TOKENS_CSS_PATH.read_text(encoding="utf-8")
         # Extract --var-name: value patterns
         for match in re.finditer(r'(--[\w-]+):\s*([^;]+);', content):
             variables[match.group(1)] = match.group(2).strip()
@@ -173,6 +175,10 @@ def validate_html(content: str, file_path: Path, verbose: bool = False) -> Valid
                     result.add_warning(f"Allowed in <script>: {match_text}")
                 continue
 
+            # An @font-face rule has to name the family it defines
+            if description == 'hardcoded font' and is_inside_block(content, match_pos, '@font-face', '}'):
+                continue
+
             # Skip if in allowed exception context (external URLs)
             if is_allowed_exception(context):
                 if verbose:
@@ -221,7 +227,7 @@ def validate_file(file_path: Path, verbose: bool = False) -> ValidationResult:
         result.add_error("File not found")
         return result
 
-    content = file_path.read_text()
+    content = file_path.read_text(encoding="utf-8")
     return validate_html(content, file_path, verbose)
 
 

@@ -144,6 +144,20 @@ def _newest_session_cwd_matches(project_dir: Path, normalized: str) -> bool:
     return False
 
 
+def claude_projects_root() -> Path:
+    """Claude Code's transcript store root.
+
+    Claude Code keeps its data under CLAUDE_CONFIG_DIR when that variable is
+    set, so transcripts live in $CLAUDE_CONFIG_DIR/projects rather than
+    ~/.claude/projects. An empty value is treated as unset: taken literally
+    it would resolve to a relative 'projects' directory, making the result
+    depend on the directory the script was started from.
+    """
+    config_dir = os.environ.get('CLAUDE_CONFIG_DIR')
+    base = Path(config_dir) if config_dir else Path.home() / '.claude'
+    return base / 'projects'
+
+
 def get_claude_project_dir(project_path: str) -> Path:
     """Resolve Claude Code's project-specific session storage path.
 
@@ -157,7 +171,7 @@ def get_claude_project_dir(project_path: str) -> Path:
     session file.
     """
     normalized = normalize_path(project_path)
-    projects_root = Path.home() / '.claude' / 'projects'
+    projects_root = claude_projects_root()
 
     primary = _claude_sanitize(normalized)
     candidates = [primary]
@@ -199,21 +213,29 @@ def claude_session_cwd(session_file: Path) -> Optional[str]:
                 if not line:
                     break
                 data = json_loads(line)
-                if data:
-                    cwd = data.get('cwd')
-                    if isinstance(cwd, str) and cwd:
-                        return cwd
+                if isinstance(data, dict) and 'cwd' in data:
+                    # An invalid first identity cannot be repaired by a later record.
+                    cwd = data['cwd']
+                    if not isinstance(cwd, str) or '\0' in cwd:
+                        return None
+                    return cwd if cwd.startswith('/') or Path(cwd).is_absolute() else None
     except OSError:
         return None
     return None
 
 
 def same_project_path(left: str, right: str) -> bool:
-    """Compare two absolute paths the way the host filesystem would."""
-    a, b = normalize_for_compare(left), normalize_for_compare(right)
-    if os.name == 'nt':
-        a, b = a.lower(), b.lower()
-    return a == b
+    """Match recorded cwd against the requested project without inferring a base."""
+    if not Path(left).is_absolute():
+        # Windows can compare two explicit POSIX paths literally. Never supply
+        # a missing drive from the caller's current directory.
+        return left.startswith('/') and left == right
+    try:
+        if os.name == 'nt' and right.startswith('/'):
+            right = normalize_path(right)  # Git Bash project argument
+        return Path(left).resolve() == Path(os.path.expanduser(right)).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
 
 
 def frame_untrusted_context(kind: str, text: str, limit: int = 65536) -> str:
@@ -272,7 +294,6 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
     transcript disclosure and indirect prompt injection.
     Returns (sessions_to_use, notice).
     """
-    project_cmp = normalize_path(project_path)
     mine: List[Path] = []
     unknown: List[Path] = []
     foreign: List[str] = []
@@ -280,7 +301,7 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
         cwd = claude_session_cwd(session)
         if cwd is None:
             unknown.append(session)
-        elif same_project_path(cwd, project_cmp):
+        elif same_project_path(cwd, project_path):
             mine.append(session)
         else:
             foreign.append(cwd)
@@ -297,8 +318,8 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
         return [], (
             "[planning-with-files] Session catchup skipped: "
             f"{safe_project_label(sorted(set(foreign))[0])} and "
-            f"{safe_project_label(project_cmp)} share one "
-            "~/.claude/projects directory, so no transcript here belongs to "
+            f"{safe_project_label(normalize_path(project_path))} share one "
+            "transcript-store directory, so no transcript here belongs to "
             "the requested project."
         )
     if unknown:
@@ -365,7 +386,7 @@ def is_codex_project_session(session: Path, project_cmp: str) -> bool:
     if isinstance(source, dict) and 'subagent' in source:
         return False
     cwd = codex_meta_cwd(meta)
-    return bool(cwd and normalize_for_compare(cwd) == project_cmp)
+    return bool(cwd and same_project_path(cwd, project_cmp))
 
 
 def get_codex_sessions(project_path: str) -> Iterable[Path]:
@@ -502,27 +523,25 @@ def emit_metadata_report(runtime_name: str, unsynced_count: int) -> None:
     print(f"Runtime: {runtime_name}")
     print(f"Unsynced entries: {unsynced_count}")
     print("Transcript excerpts are excluded from metadata mode.")
-    print("Run session-catchup.py --replay to inspect bounded same-project excerpts.")
+    print("Viewing excerpts requires a separate explicit request from the user.")
 
 
 def parse_cli_args(argv: List[str]) -> Tuple[str, str]:
     """Return (mode, project_path), defaulting to zero host-history access."""
-    mode = 'no-history'
+    mode: Optional[str] = None
     project_path: Optional[str] = None
     for arg in argv[1:]:
-        if arg == '--no-history':
-            mode = 'no-history'
-        elif arg == '--metadata':
-            mode = 'metadata'
-        elif arg == '--replay':
-            mode = 'replay'
+        if arg in ('--no-history', '--metadata', '--replay'):
+            if mode is not None and mode != arg[2:]:
+                raise SystemExit("select only one history mode")
+            mode = arg[2:]
         elif arg.startswith('-'):
             raise SystemExit(f"unknown option: {arg}")
         elif project_path is None:
             project_path = arg
         else:
             raise SystemExit("only one project path may be provided")
-    return mode, project_path or os.getcwd()
+    return mode or 'no-history', project_path or os.getcwd()
 
 
 def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
@@ -680,12 +699,6 @@ def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
             current_session = msg.get('session')
             print(f"\n[Session: {current_session}...]")
         print(frame_untrusted_context('transcript', f"  {msg['summary']}"))
-
-    print("\n--- RECOMMENDED ---")
-    print("1. Run: git diff --stat")
-    print("2. Read: task_plan.md, progress.md, findings.md")
-    print("3. Update planning files based on above context")
-    print("4. Continue with task")
 
 
 def parse_session_messages(session_file: Path) -> List[Dict[str, Any]]:
@@ -992,12 +1005,6 @@ def main():
                 print(frame_untrusted_context('transcript', f"{assistant_label}: {msg['content'][:300]}"))
             if msg.get('tools'):
                 print(frame_untrusted_context('transcript', f"  Tools: {', '.join(msg['tools'][:4])}"))
-
-    print("\n--- RECOMMENDED ---")
-    print("1. Run: git diff --stat")
-    print("2. Read: task_plan.md, progress.md, findings.md")
-    print("3. Update planning files based on above context")
-    print("4. Continue with task")
 
 
 if __name__ == '__main__':

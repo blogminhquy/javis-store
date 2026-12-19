@@ -12,7 +12,7 @@ argument-hint: "[url]"
 license: MIT
 metadata:
   author: AgriciDaniel
-  version: "2.5.0"
+  version: "3.0.0"
   category: seo
 ---
 
@@ -21,7 +21,10 @@ metadata:
 ## Checks
 
 ### Alt Text
-- Present on all `<img>` elements (except decorative: `role="presentation"`)
+- Classify images before counting: `parse_html.py` sets `image_class` (`"content"`, `"control"`, or `"decorative"`), `classification_reason`, and `decorative` on every `<img>`, and summarizes counts per class in `images_summary` (`content`, `control`, and `decorative`, each with `total`, `with_alt`, `empty_alt`, `missing_alt`).
+- Content images (product/article photos, CDN product paths, large intrinsic dimensions) must have descriptive alt text (`images-missing-alt`). Only **content-image** alt gaps drive the SEO content-image alt ratio.
+- Interactive images (`role="button"`/`"link"`, `tabindex="0"`, `onclick`, `usemap`) and images inside buttons, links (including empty `href=""`), or other Name-from-Content controls are functional, not decorative; an accompanying icon inside an already-labeled enclosing control is decorative only when the image sets `alt=""`, while a self-interactive image remains a control (named via `alt`, `aria-label`, resolved `aria-labelledby`, or `title`). Keep unlabeled control images as a separate accessibility finding (`control-images-missing-alt`).
+- Decorative/UI images include explicitly marked or hidden decoration (`aria-hidden="true"`, non-layout `role="presentation"`/`"none"`, or hidden controls) and unmarked UI assets outside content paths/filenames and controls (tracking pixels, icons/badges/sprites, graphics `<= 48px`, local tooltip/badge wrappers). Leave tracking pixels and explicit/hidden decoration out of `missing_alt` counts and findings, and report unmarked decorative images that omit `alt=""` as a separate **Low**-severity finding (`decorative-images-missing-alt`). A tracker-like URL never overrides an explicit size above 48px, and images from content/product paths stay content at any size. The size and URL rules are heuristics: a small meaningful image outside a content path (a height-only logo, for example) can still be classed decorative, so check the Low finding's samples before dismissing them.
 - Descriptive: describes the image content, not "image.jpg" or "photo"
 - Includes relevant keywords where natural, not keyword-stuffed
 - Length: 10-125 characters
@@ -58,6 +61,26 @@ Recommend compression to target thresholds where possible without quality loss.
 | SVG | 100% | Icons, logos, illustrations |
 
 Recommend WebP/AVIF over JPEG/PNG. Check for `<picture>` element with format fallbacks.
+
+#### Judge the served format, not the URL extension
+
+Many sites serve WebP or AVIF from a `.jpg`/`.png` URL when the browser asks for it (WordPress WebP
+plugins such as EWWW, ShortPixel, WebP Express and Imagify, Cloudflare Polish, image CDNs). The extension
+is not the format visitors receive. Run
+`bash "$(d="${CLAUDE_SKILL_DIR}"; echo "${d:-skills/seo}")/../seo/scripts/claude-seo" run parse_html.py --url <url> --probe-images --json`,
+which fetches each image with a browser `Accept` header and adds to every image entry (for a lazy-loaded image it probes `resolved_src`, the real source, because `src` is then a placeholder):
+
+| Field | Meaning |
+|---|---|
+| `served_format` | Format actually served (`webp`, `avif`, `jpeg`, `png`, `gif`, `svg`, `jxl`), from the magic bytes, else `null` |
+| `served_bytes` | Size actually served (Content-Length), or `null` when the server omits it |
+| `negotiated` | `true` when the response has `Vary: Accept`, so the format depends on the browser |
+| `probe_error` | Why the image could not be checked (fetch failed, malformed URL, or the response is not a recognized image, such as an HTML error or hotlink-protection page), else `null` |
+
+- Flag "Wrong Format" and size savings only from `served_format` / `served_bytes`. A `.jpg` URL with
+  `served_format: webp` is already optimized: do not recommend converting it.
+- If `probe_error` is set, report the format as unverified. Never infer it from the extension.
+- Never suggest a replacement image URL (e.g. `photo.webp`) without confirming it returns HTTP 200.
 
 #### Recommended `<picture>` Element Pattern
 
@@ -165,6 +188,20 @@ Add `decoding="async"` to non-LCP images to prevent image decoding from blocking
 - Recommend CDN for image-heavy sites
 - Check for edge caching headers
 
+### Duplicate content
+
+Do not decide that two images are duplicates by looking at them. Run:
+
+```bash
+bash "$(d="${CLAUDE_SKILL_DIR}"; echo "${d:-skills/seo}")/../seo/scripts/claude-seo" run image_duplicates.py --url <url> --json
+```
+
+- `exact_duplicates`: the same bytes at more than one URL. Keep one URL.
+- `near_duplicates`: different bytes whose difference hash is within `near_distance` (6). Say they look alike. Do not call them identical.
+- A group can chain (A looks like B, B like C); `max_distance` is its widest pair. If `near_status` is `not_checked`, only exact duplicates were compared; if it is `partial`, the images in `not_hashed` (with their reason) were left out of the near-duplicate check.
+- Decorative images and tracking pixels are listed under `skipped` and are not duplicates.
+- `indexed_image_search` is `not performed`. Do not claim the image was checked against Google's index.
+
 ## Output
 
 ### Image Audit Summary
@@ -172,11 +209,15 @@ Add `decoding="async"` to non-LCP images to prevent image decoding from blocking
 | Metric | Status | Count |
 |--------|--------|-------|
 | Total Images | - | XX |
-| Missing Alt Text | ❌ | XX |
+| Content Images | - | XX |
+| Missing Alt (Content) | ❌ | XX |
+| Missing Alt (Controls) | ❌ | XX |
+| Decorative / UI Missing `alt=""` (Low) | ⚠️ | XX |
 | Oversized (>200KB) | ⚠️ | XX |
 | Wrong Format | ⚠️ | XX |
 | No Dimensions | ⚠️ | XX |
 | Not Lazy Loaded | ⚠️ | XX |
+| Exact duplicate groups | ⚠️ | XX |
 
 ### Prioritized Optimization List
 
@@ -188,7 +229,7 @@ Sorted by file size impact (largest savings first):
 
 ### Recommendations
 1. Convert X images to WebP format (est. XX KB savings)
-2. Add alt text to X images
+2. Add alt text to X content images
 3. Add dimensions to X images
 4. Enable lazy loading on X below-fold images
 5. Compress X oversized images
@@ -430,7 +471,7 @@ For maximum image SEO, run this pipeline on each image:
 |----------|--------|
 | URL unreachable | Report connection error with status code. Suggest verifying URL and checking if site requires authentication. |
 | No images found on page | Report that no `<img>` elements were detected. Suggest checking if images are loaded via JavaScript or CSS background-image. |
-| Images behind CDN or authentication | Note that image files could not be directly accessed for size analysis. Report available metadata (alt text, dimensions, format from markup) and flag inaccessible resources. |
+| Images behind CDN or authentication | Note that image files could not be directly accessed for size analysis. Report available metadata (alt text, dimensions) and flag inaccessible resources. Mark their format as unverified: the URL extension is not the served format. |
 | exiftool not installed | Fall back to ImageMagick for metadata. Recommend: `sudo apt install libimage-exiftool-perl` |
 | cwebp not installed | Fall back to ImageMagick or FFmpeg for WebP conversion. Recommend: `sudo apt install webp` |
 | DataForSEO MCP not available | Skip Image SERP Analysis section. Note extension is not installed. |
