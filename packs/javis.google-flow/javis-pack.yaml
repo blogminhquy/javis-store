@@ -8,7 +8,7 @@
 format: javis-pack
 spec: 1
 id: javis.google-flow
-version: 1.0.0
+version: 1.0.1
 name: {vi: "Google Flow", en: "Google Flow"}
 description: {vi: "Quản lý dự án video AI trên Google Flow (Veo, Omni): xem credit, liệt kê và tạo, đổi tên, xoá dự án, xem video và ảnh trong dự án, chờ video dựng xong, tải về máy chạy Javis, đưa vào hoặc lấy ra khỏi Thùng rác. Chạy được trên máy chủ. LƯU Ý: Flow chưa có API chính chủ nên phải mượn PHIÊN ĐĂNG NHẬP trình duyệt (cookie Google), và lệnh tạo video vẫn gửi từ trang Flow.", en: "Manage AI video projects on Google Flow (Veo, Omni): credit balance, list, create, rename and delete projects, see the videos and images in a project, wait for a render, download to the machine running Javis, move to or out of Trash. Runs on a server. NOTE: Flow has no official API, so this borrows your browser SIGN-IN (Google cookies), and a generation is still submitted from the Flow page."}
 author: {name: Javis}

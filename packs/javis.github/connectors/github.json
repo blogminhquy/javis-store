@@ -108,6 +108,7 @@
       "create_automation",
       "update_automation",
       "run_automation",
+      "remove_automation_from_group",
       "pull_request_artifact_write",
       "update_code_scanning_alert",
       "update_dependabot_alert",
@@ -152,7 +153,7 @@
       "key": "method",
       "else": "danger",
       "write_values": ["upsert"],
-      "danger_values": ["delete"]
+      "danger_values": ["publish", "update", "delete"]
     }
   },
   "ghi_da_can_nhac": [
@@ -166,5 +167,35 @@
     "list_available_automation_triggers"
   ],
   "default_perm": "readonly",
-  "risk": "Mức Chỉ đọc: đọc code, issue, Pull Request, log CI, tìm kiếm. Không đổi gì.\n\nMức Ghi nháp: Javis SỬA THẬT trên GitHub, gồm đẩy commit thẳng vào nhánh, tạo nhánh, sửa file, mở Pull Request, viết issue và bình luận, gửi review, ẩn hoặc hiện bình luận, mời người review, gỡ reaction và gỡ issue con, tạo và sửa nhãn, thêm và sửa mục Project, trả lời thảo luận, tạo và sửa artifact của issue và Pull Request. Mọi thứ vẫn nằm trong lịch sử git nên quay lại được, nhưng bình luận và review thì người khác đã thấy.\n\nMức Toàn quyền mở thêm nhóm nguy hiểm: TRỘN Pull Request vào nhánh chính, CHẠY lại hoặc huỷ workflow GitHub Actions (có thể deploy thật, tốn phút Actions), xoá file, XOÁ REPO, xoá nhãn, xoá mục và view trong Project, xoá bình luận thảo luận, xoá artifact của issue và Pull Request, ĐÓNG hoặc mở lại cảnh báo bảo mật (code scanning, Dependabot, lộ khoá bí mật: đóng nhầm là giấu mất lỗ hổng thật), đặt luật bảo vệ nhánh, giao việc cho Copilot, kể cả giao cảnh báo bảo mật cho Copilot sửa (tiêu lượt Copilot trả phí và phút Actions), tạo, sửa, chạy hay xoá Copilot automation (một agent tự chạy theo lịch hoặc sự kiện trên repo, cũng tiêu lượt Copilot trả phí).\n\nToken là hàng rào thật: chỉ chọn những repo và quyền bạn muốn Javis đụng tới. Không cấp Administration thì Javis không xoá được repo dù đang ở Toàn quyền."
+  "risk": "Mức Chỉ đọc: đọc code, issue, Pull Request, log CI, tìm kiếm. Không đổi gì.\n\nMức Ghi nháp: Javis SỬA THẬT trên GitHub, gồm đẩy commit thẳng vào nhánh, tạo nhánh, sửa file, mở Pull Request, viết issue và bình luận, gửi review, ẩn hoặc hiện bình luận, mời người review, gỡ reaction và gỡ issue con, tạo và sửa nhãn, thêm và sửa mục Project, trả lời thảo luận, tạo và sửa artifact của issue. Với máy chủ GitHub MCP cũ, mức này cũng cho phép lệnh upsert cho artifact của Pull Request. Mọi thứ vẫn nằm trong lịch sử git nên quay lại được, nhưng bình luận và review thì người khác đã thấy.\n\nMức Toàn quyền mở thêm nhóm nguy hiểm: TRỘN Pull Request hoặc bật tự động trộn, gỡ một tự động hóa khỏi nhóm, xuất bản, cập nhật hoặc xoá artifact của Pull Request, CHẠY lại hoặc huỷ workflow GitHub Actions (có thể deploy thật, tốn phút Actions), xoá file, XOÁ REPO, xoá nhãn, xoá mục và view trong Project, xoá bình luận thảo luận, xoá artifact của issue, ĐÓNG hoặc mở lại cảnh báo bảo mật (code scanning, Dependabot, lộ khoá bí mật: đóng nhầm là giấu mất lỗ hổng thật), đặt luật bảo vệ nhánh, giao việc cho Copilot, kể cả giao cảnh báo bảo mật cho Copilot sửa (tiêu lượt Copilot trả phí và phút Actions), tạo, sửa, chạy hay xoá Copilot automation (một agent tự chạy theo lịch hoặc sự kiện trên repo, cũng tiêu lượt Copilot trả phí).\n\nToken là hàng rào thật: chỉ chọn những repo và quyền bạn muốn Javis đụng tới. Không cấp Administration thì Javis không xoá được repo dù đang ở Toàn quyền.",
+  "i18n": {
+    "en": {
+      "name": "GitHub",
+      "description": "Read and edit files, create branches, push commits, open and merge pull requests, manage issues and reviews, run GitHub Actions and read CI logs and security alerts. Connect to GitHub's MCP with a personal access token.",
+      "risk": "Read only allows browsing code, issues, reviews and CI logs. Draft access can already write files, push commits to branches and open pull requests. Older GitHub MCP servers also allow pull request artifact upserts at this level. Full access can merge changes, enable auto-merge, remove an automation from a group, publish, update or delete pull request artifacts, run or cancel workflows and perform destructive actions. Restrict token permissions and repositories. Protect important branches and keep secrets out of chat.",
+      "steps": [
+        {
+          "text": "Open the GitHub page for creating fine-grained personal access tokens.",
+          "link_label": "Create a GitHub token"
+        },
+        {
+          "text": "Name the token, set an expiry and select only the repositories you need."
+        },
+        {
+          "text": "Grant the minimum permissions required for your work. For edits, choose Read and write for the relevant resources such as Contents, Pull requests, Issues or Actions."
+        },
+        {
+          "text": "Generate the token, copy it when shown and paste it below. Click Connect.",
+          "link_label": "GitHub instructions"
+        }
+      ],
+      "guide": "1. Open the GitHub page for creating fine-grained personal access tokens.\n2. Name the token, set an expiry and select only the repositories you need.\n3. Grant the minimum permissions required for your work. For edits, choose Read and write for the relevant resources such as Contents, Pull requests, Issues or Actions.\n4. Generate the token, copy it when shown and paste it below. Click Connect.",
+      "fields": {
+        "pat": {
+          "label": "GitHub personal access token",
+          "placeholder": "github_pat_... or ghp_..."
+        }
+      }
+    }
+  }
 }

@@ -1,6 +1,6 @@
 name: Javis Gate
 slug: javis-gate
-version: 2.3.0
+version: 2.3.1
 description: Cổng cho ChatGPT, Claude, Gemini và AI khác làm việc cùng Javis qua connector MCP có OAuth. AI đó đọc hội thoại và nhắn vào khung chat như bạn gõ. Bấm Mở trang để lấy địa chỉ, chọn mức quyền, ngắt kết nối.
 author: Javis
 enabled: true
@@ -12,3 +12,5 @@ tools: []
 hooks: []
 # Trang riêng của gói: thẻ plugin có nút "Mở trang" trỏ vào /ext/javis-gate/
 page: ""
+name_en: "Javis Gate"
+description_en: "A gate for ChatGPT, Claude, Gemini, Cursor, n8n and other AI tools to work with Javis. The AI reads your Javis chats, advises you, and once you agree posts straight into the chat so Javis carries on, with the model and effort it picks. You watch the progress, the bell rings when long work is done, Javis remembers it next time. Needs Javis 0.440.0 or newer, an admin password and an https domain."

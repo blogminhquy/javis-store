@@ -77,5 +77,43 @@
   "ghi_da_can_nhac": [
     "get_orders"
   ],
-  "risk": "MCP này hiện chỉ có tool đọc (đơn hàng, doanh thu, tồn kho, khách hàng), nên ở mức nào Javis cũng không sửa được gì trên Nhanh.vn.\n\nAccess Token thấy mọi dữ liệu bán hàng của doanh nghiệp trong 1 năm. Lộ thì vào open.nhanh.vn tạo lại token."
+  "risk": "MCP này hiện chỉ có tool đọc (đơn hàng, doanh thu, tồn kho, khách hàng), nên ở mức nào Javis cũng không sửa được gì trên Nhanh.vn.\n\nAccess Token thấy mọi dữ liệu bán hàng của doanh nghiệp trong 1 năm. Lộ thì vào open.nhanh.vn tạo lại token.",
+  "i18n": {
+    "en": {
+      "name": "Nhanh.vn",
+      "description": "Check orders, revenue, top sellers, stock and customers in Nhanh.vn. Read only. Requires an access token, app ID and business ID.",
+      "risk": "Read only. Orders, revenue and customer details are private. Limit access to the intended business and protect your access token.",
+      "steps": [
+        {
+          "text": "Create an app at open.nhanh.vn and record the app ID and secret key.",
+          "link_label": "Open Nhanh developer portal"
+        },
+        {
+          "text": "Sign in to Nhanh.vn as a director and find the business ID under General settings."
+        },
+        {
+          "text": "Follow the Nhanh authorization flow to exchange the app credentials for an access token.",
+          "link_label": "MCP setup wizard"
+        },
+        {
+          "text": "Enter the access token, app ID and business ID, then click Connect."
+        }
+      ],
+      "guide": "1. Create an app at open.nhanh.vn and record the app ID and secret key.\n2. Sign in to Nhanh.vn as a director and find the business ID under General settings.\n3. Follow the Nhanh authorization flow to exchange the app credentials for an access token.\n4. Enter the access token, app ID and business ID, then click Connect.",
+      "fields": {
+        "access_token": {
+          "label": "Access token",
+          "placeholder": "Enter Access token"
+        },
+        "app_id": {
+          "label": "App ID",
+          "placeholder": "Enter App ID"
+        },
+        "business_id": {
+          "label": "Business ID",
+          "placeholder": "Enter Business ID"
+        }
+      }
+    }
+  }
 }

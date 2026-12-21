@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.pancake-pos
-version: 1.0.0
-name: {vi: "Pancake POS"}
-description: {vi: "Đơn hàng, doanh thu, khách hàng, tồn kho, quảng cáo từ Pancake POS. Mỗi cửa hàng 1 API key - thêm nhiều tài khoản cho nhiều shop."}
+version: 1.0.1
+name: {vi: "Pancake POS", en: "Pancake POS"}
+description: {vi: "Đơn hàng, doanh thu, khách hàng, tồn kho, quảng cáo từ Pancake POS. Mỗi cửa hàng 1 API key - thêm nhiều tài khoản cho nhiều shop.", en: "Review orders, revenue, customers, inventory and ads in Pancake POS. Use one API key per shop and add a separate connection for each shop."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

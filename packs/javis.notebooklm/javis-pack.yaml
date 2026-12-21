@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.notebooklm
-version: 1.0.3
-name: {vi: "Google NotebookLM"}
-description: {vi: "Đọc và thao tác notebook trên Google NotebookLM: liệt kê notebook, đọc nguồn, hỏi đáp ngay trong notebook, thêm nguồn, lưu ghi chú, tạo tóm tắt/audio ở Studio. LƯU Ý: NotebookLM chưa có API chính chủ nên phải mượn PHIÊN ĐĂNG NHẬP trình duyệt (cookie Google), không phải OAuth giới hạn phạm vi như Gmail hay Lịch."}
+version: 1.0.4
+name: {vi: "Google NotebookLM", en: "Google NotebookLM"}
+description: {vi: "Đọc và thao tác notebook trên Google NotebookLM: liệt kê notebook, đọc nguồn, hỏi đáp ngay trong notebook, thêm nguồn, lưu ghi chú, tạo tóm tắt/audio ở Studio. LƯU Ý: NotebookLM chưa có API chính chủ nên phải mượn PHIÊN ĐĂNG NHẬP trình duyệt (cookie Google), không phải OAuth giới hạn phạm vi như Gmail hay Lịch.", en: "Read sources, ask questions, add sources and notes and create Studio summaries and audio in Google NotebookLM. This connection uses your Google browser session cookies. They can grant much broader access than scoped OAuth."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

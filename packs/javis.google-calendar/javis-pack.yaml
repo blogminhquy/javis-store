@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.google-calendar
-version: 1.0.1
-name: {vi: "Google Calendar"}
-description: {vi: "Lịch Google qua MCP chính chủ của Google: xem lịch, tìm chỗ trống, tạo/sửa sự kiện, nhắc hẹn. Đăng nhập Google trong dashboard, chạy được cả trên VPS. Cần tạo OAuth client + ghi danh Developer Preview của Google 1 lần (~10 phút)."}
+version: 1.0.2
+name: {vi: "Google Calendar", en: "Google Calendar"}
+description: {vi: "Lịch Google qua MCP chính chủ của Google: xem lịch, tìm chỗ trống, tạo/sửa sự kiện, nhắc hẹn. Đăng nhập Google trong dashboard, chạy được cả trên VPS. Cần tạo OAuth client + ghi danh Developer Preview của Google 1 lần (~10 phút).", en: "Check availability, create or edit events and set reminders through Google's Calendar MCP. Sign in from the dashboard, including on a VPS. Requires an OAuth client and Google Developer Preview enrollment."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

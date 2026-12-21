@@ -15,6 +15,8 @@ steps:
     lời đề xuất cho từng khách gấp, và một dòng tổng số. Không gửi tin cho khách.'
   max_retries: 1
 updated: '2026-09-20'
+name_en: "Daily customer review"
+description_en: "Review customer conversations and identify people waiting for a reply."
 ---
 
 Chạy một lần mỗi sáng hoặc mỗi chiều. Kết quả là bản tóm tắt để chủ đọc trong 1 phút rồi

@@ -24,6 +24,8 @@ steps:
   verify_agent: em-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Re-engage inactive subscribers"
+description_en: "Prepare a campaign for subscribers who have stopped responding."
 ---
 
 Chuỗi email kéo lại người đã lâu không mở, và dọn danh sách một cách tử tế.

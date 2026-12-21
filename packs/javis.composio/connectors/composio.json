@@ -36,5 +36,19 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Composio là cổng đa ứng dụng: mọi hành động lên app thật (đọc mail, gửi mail, sửa sheet, tạo issue...) đều chạy qua MỘT tool chung nên Javis KHÔNG tách được lệnh đọc với lệnh ghi bên trong.\n\nMức Chỉ đọc: chỉ tìm và xem mô tả tool, chưa chạy được hành động nào.\n\nMức Ghi nháp: thêm quyền nối app mới (Composio đưa link đăng nhập, bạn tự đăng nhập, Javis không thấy mật khẩu).\n\nMức Toàn quyền: Javis chạy được MỌI hành động của các app bạn đã nối qua Composio, kể cả gửi tin, sửa và xoá dữ liệu thật.\nChỉ nâng khi thật sự cần; phạm vi đúng bằng quyền bạn đã cấp cho từng app bên Composio."
+  "risk": "Composio là cổng đa ứng dụng: mọi hành động lên app thật (đọc mail, gửi mail, sửa sheet, tạo issue...) đều chạy qua MỘT tool chung nên Javis KHÔNG tách được lệnh đọc với lệnh ghi bên trong.\n\nMức Chỉ đọc: chỉ tìm và xem mô tả tool, chưa chạy được hành động nào.\n\nMức Ghi nháp: thêm quyền nối app mới (Composio đưa link đăng nhập, bạn tự đăng nhập, Javis không thấy mật khẩu).\n\nMức Toàn quyền: Javis chạy được MỌI hành động của các app bạn đã nối qua Composio, kể cả gửi tin, sửa và xoá dữ liệu thật.\nChỉ nâng khi thật sự cần; phạm vi đúng bằng quyền bạn đã cấp cho từng app bên Composio.",
+  "i18n": {
+    "en": {
+      "description": "Connect over 500 apps including Gmail, Notion, Google Sheets, GitHub, Linear and Slack with one Composio API key (ck_...). Find tools, link individual accounts and run actions through Composio.",
+      "risk": "Composio is a multi-app gateway: every action on a real app (read mail, send mail, edit a sheet, create an issue...) runs through ONE shared tool.\nJavis inspects EACH inner command by name: a read verb (LIST, GET, FETCH, SEARCH...) counts as a read, anything else counts as a write.\n\nRead-only: read data from linked apps (view calendars, read mail, list files) and see which accounts are linked. Any command that is not clearly a read is blocked.\n\nDraft: also allows linking new apps (Composio gives you a sign-in link, you sign in yourself, Javis never sees the password).\n\nFull access: Javis can run EVERY action of the apps you linked through Composio, including sending messages and editing or deleting real data.\nOnly raise it when you really need to; the reach is exactly the permissions you granted each app on Composio.",
+      "guide": "One-time setup:\n1. Go to Composio For You → Connect my agent and pick the MCP client app.\n2. Copy the consumer key (ck_*) from the connection guide. Javis sends it in the x-consumer-api-key header to https://connect.composio.dev/mcp.\nDo not use a Project API key (ak_*) or an MCP server created in Platform.\n3. Paste the key here and press Connect. If Javis is already connected, choose Reconnect on the Composio card to swap the key, then press Test.\n\nLink Calendar or other apps under Composio For You → Connect Apps.\nLinking apps does not update the consumer key saved in Javis. Once connected, Javis can find tools, open app sign-in links and run actions through Composio.\n\nNOTE: at Read-only, Javis can read data from linked apps (view calendars, read mail, list files...) and see the list of linked accounts. To let Javis edit, send or delete, raise it to Full access.",
+      "fields": {
+        "api_key": {
+          "label": "API key (Composio)",
+          "placeholder": "e.g. ck_..."
+        }
+      },
+      "name": "Composio"
+    }
+  }
 }

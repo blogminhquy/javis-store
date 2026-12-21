@@ -69,5 +69,38 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Mức Chỉ đọc (mặc định) chỉ TRA CỨU sản phẩm, giá, tồn kho của cửa hàng. Không tiêu tiền, không tạo gì cả.\n\nMức Ghi nháp thêm quyền DỰNG GIỎ HÀNG trên shop thật.\nGiỏ hàng CHƯA phải đơn hàng và chưa trừ tiền: Shopify trả về một đường link để người thật bấm vào thanh toán.\nJavis KHÔNG khai năng lực thanh toán nên không tự trả tiền được.\n\nMức Toàn quyền thêm quyền HUỶ giỏ hàng đã dựng.\n\nĐây là kết nối tới cửa hàng công khai, ai biết địa chỉ shop cũng đấu được.\nNó KHÔNG cho xem doanh thu, đơn hàng hay khách hàng của shop - muốn số liệu quản trị đó thì cần kết nối quản trị viên riêng, không phải kênh này."
+  "risk": "Mức Chỉ đọc (mặc định) chỉ TRA CỨU sản phẩm, giá, tồn kho của cửa hàng. Không tiêu tiền, không tạo gì cả.\n\nMức Ghi nháp thêm quyền DỰNG GIỎ HÀNG trên shop thật.\nGiỏ hàng CHƯA phải đơn hàng và chưa trừ tiền: Shopify trả về một đường link để người thật bấm vào thanh toán.\nJavis KHÔNG khai năng lực thanh toán nên không tự trả tiền được.\n\nMức Toàn quyền thêm quyền HUỶ giỏ hàng đã dựng.\n\nĐây là kết nối tới cửa hàng công khai, ai biết địa chỉ shop cũng đấu được.\nNó KHÔNG cho xem doanh thu, đơn hàng hay khách hàng của shop - muốn số liệu quản trị đó thì cần kết nối quản trị viên riêng, không phải kênh này.",
+  "i18n": {
+    "en": {
+      "name": "Shopify",
+      "description": "Look up products, prices and availability and prepare a cart for one Shopify store through its public MCP endpoint (UCP). All you need is the store address.",
+      "risk": "Read only looks up products, prices and stock. Draft access can build a real cart. Full access can also cancel a cart. Review checkout details yourself and verify the store address before connecting.",
+      "steps": [
+        {
+          "text": "Find the shop's custom domain or its myshopify.com address."
+        },
+        {
+          "text": "Enter the store address. Public product search needs no API key or sign-in."
+        },
+        {
+          "text": "Keep the default UCP agent profile URL. It identifies the client to the store.",
+          "link_label": "About agent profiles"
+        },
+        {
+          "text": "Click Connect. Javis will check whether the shop can be reached."
+        }
+      ],
+      "guide": "1. Find the shop's custom domain or its myshopify.com address.\n2. Enter the store address. Public product search needs no API key or sign-in.\n3. Keep the default UCP agent profile URL. It identifies the client to the store.\n4. Click Connect. Javis will check whether the shop can be reached.",
+      "fields": {
+        "shop_domain": {
+          "label": "Shopify store address",
+          "placeholder": "yourshop.myshopify.com"
+        },
+        "agent_profile": {
+          "label": "UCP agent profile URL (advanced)",
+          "placeholder": "Keep the default URL"
+        }
+      }
+    }
+  }
 }

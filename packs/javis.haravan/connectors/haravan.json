@@ -148,5 +148,31 @@
     "haravan_orders_count",
     "haravan_orders_get"
   ],
-  "ghi_chu_tool_meta": "Chạy với --tools all (70 tool, haravan-mcp 0.1.0). Mặc định của MCP chỉ có 17 tool đọc; mở hết để mức quyền của Javis là chỗ chặn, không phải bộ lọc của MCP. Mẫu `*orders_*`, `*webhooks_*`, `*script_tags_*` ở nhóm danger chỉ áp cho tool KHÔNG có tên trong nhóm đọc, nên tool đơn hàng mới thêm sau tự rơi về danger."
+  "ghi_chu_tool_meta": "Chạy với --tools all (70 tool, haravan-mcp 0.1.0). Mặc định của MCP chỉ có 17 tool đọc; mở hết để mức quyền của Javis là chỗ chặn, không phải bộ lọc của MCP. Mẫu `*orders_*`, `*webhooks_*`, `*script_tags_*` ở nhóm danger chỉ áp cho tool KHÔNG có tên trong nhóm đọc, nên tool đơn hàng mới thêm sau tự rơi về danger.",
+  "i18n": {
+    "en": {
+      "name": "Haravan",
+      "description": "Review orders, sales, stock and customer segments in Haravan and get restocking suggestions. Connect with the access token from a private Haravan app.",
+      "risk": "Draft access can change real products, variants, customers, pages and inventory. Full access also allows order changes, cancellations, payment records and deletions. Use Read only for reports and limit app permissions.",
+      "steps": [
+        {
+          "text": "Open Haravan admin and go to Apps, Private apps, Create."
+        },
+        {
+          "text": "Name your app and select only the permissions you need. Use read access for reports."
+        },
+        {
+          "text": "Save the app, copy its access token and enter it below. Click Connect.",
+          "link_label": "Haravan MCP"
+        }
+      ],
+      "guide": "1. Open Haravan admin and go to Apps, Private apps, Create.\n2. Name your app and select only the permissions you need. Use read access for reports.\n3. Save the app, copy its access token and enter it below. Click Connect.",
+      "fields": {
+        "access_token": {
+          "label": "Access token",
+          "placeholder": "Enter Access token"
+        }
+      }
+    }
+  }
 }

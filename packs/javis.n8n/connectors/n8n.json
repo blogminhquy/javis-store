@@ -74,5 +74,38 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Mức Ghi nháp cho phép Javis TẠO và SỬA workflow thật trên n8n của bạn.\n\nMức Toàn quyền thêm quyền CHẠY workflow - đây là chỗ nguy hiểm nhất.\nMột workflow chạy lên có thể gửi mail, đăng bài, gọi API tính tiền, đẩy dữ liệu ra ngoài.\nJavis không nhìn được bên trong workflow làm gì, và chạy rồi thì không hoàn tác được.\n\nChỉ cần xem và soạn workflow thì giữ mức Chỉ đọc hoặc Ghi nháp.\n\nLưu ý: token này thấy MỌI workflow và cả danh sách credential mà tài khoản n8n của bạn thấy."
+  "risk": "Mức Ghi nháp cho phép Javis TẠO và SỬA workflow thật trên n8n của bạn.\n\nMức Toàn quyền thêm quyền CHẠY workflow - đây là chỗ nguy hiểm nhất.\nMột workflow chạy lên có thể gửi mail, đăng bài, gọi API tính tiền, đẩy dữ liệu ra ngoài.\nJavis không nhìn được bên trong workflow làm gì, và chạy rồi thì không hoàn tác được.\n\nChỉ cần xem và soạn workflow thì giữ mức Chỉ đọc hoặc Ghi nháp.\n\nLưu ý: token này thấy MỌI workflow và cả danh sách credential mà tài khoản n8n của bạn thấy.",
+  "i18n": {
+    "en": {
+      "name": "n8n",
+      "description": "Find and edit n8n workflows, review execution history and run workflows through the official n8n MCP. Enter your n8n address and MCP access token.",
+      "risk": "Draft access creates and edits real workflows. Full access can execute workflows using their connected services and credentials, including sending messages, changing data and making payments. Review workflows before running them.",
+      "steps": [
+        {
+          "text": "Sign in to your n8n instance."
+        },
+        {
+          "text": "Open Settings, then MCP Access. The token belongs to your account."
+        },
+        {
+          "text": "On the Access Token tab copy the token while it is visible."
+        },
+        {
+          "text": "Enter the n8n URL and token below and click Connect.",
+          "link_label": "n8n instructions"
+        }
+      ],
+      "guide": "1. Sign in to your n8n instance.\n2. Open Settings, then MCP Access. The token belongs to your account.\n3. On the Access Token tab copy the token while it is visible.\n4. Enter the n8n URL and token below and click Connect.",
+      "fields": {
+        "base_url": {
+          "label": "n8n URL",
+          "placeholder": "https://n8n.example.com"
+        },
+        "mcp_token": {
+          "label": "MCP access token",
+          "placeholder": "Enter MCP access token"
+        }
+      }
+    }
+  }
 }

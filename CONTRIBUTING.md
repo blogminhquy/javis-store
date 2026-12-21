@@ -10,6 +10,12 @@ Javis của họ - đọc được mọi khoá API và mọi tệp mà Javis đ�
 2. Tạo `packs/<id>/` với `javis-pack.yaml` ở gốc. `id` phải **trùng đúng tên thư mục**, chỉ gồm
    chữ thường, số và `. - _`, và **bằng tiếng Anh** (`javis.crm`, không phải `javis.khach-hang-crm`).
    Tên thương hiệu như `javis.kiotviet` giữ nguyên. Tên hiển thị thì vẫn viết cả tiếng Việt lẫn tiếng Anh.
+   Khai `name` và `description` với cả `vi` và `en` trong manifest và danh mục, thêm cả hai bản
+   cho `category_label` trong danh mục. Với connector, đặt chữ tiếng Anh trong `i18n.en` của
+   chính tệp JSON. Dùng khoá của ô nhập cho `fields`, giữ đúng thứ tự và số lượng của
+   `steps`, `setup.links` và `warnings`. Chỉ dịch chữ hiển thị, giữ nguyên URL và thao tác.
+   Với trợ lý, thêm `name_en` và `role_en`. Với quy trình, plugin và skill, thêm `name_en`
+   và `description_en`. Hướng dẫn trả lời cần tôn trọng ngôn ngữ người dùng chọn trong Javis.
 3. Đóng gói và lấy dấu vân tay:
 
        python tools/dong-goi.py <id>

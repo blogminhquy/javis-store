@@ -1,9 +1,12 @@
 ---
 name: Deploy lên Cloudflare
-description: Dựng và deploy Worker hoặc web tĩnh lên Cloudflare bằng Wrangler: tạo cấu hình, chạy thử, deploy thật, trả link chạy được.
+description: "Dựng và deploy Worker hoặc web tĩnh lên Cloudflare bằng Wrangler: tạo cấu hình, chạy thử, deploy thật, trả link chạy được."
 description_en: "Build and deploy a Worker or static site to Cloudflare with Wrangler: config, dry run, real deploy, live link."
 group: Lập trình
+name_en: "Deploy to Cloudflare"
 ---
+
+Follow the response language selected in Javis. In automatic mode, follow the user's message. The language of these instructions and examples does not set the reply language. Use the requested language for deliverables and the customer's language for customer replies.
 
 # Deploy lên Cloudflare
 

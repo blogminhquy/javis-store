@@ -24,6 +24,8 @@ steps:
   verify_agent: bh-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Turn a skill into a digital product"
+description_en: "Shape your expertise into a product and an offer for a specific audience."
 ---
 
 Từ những gì bạn đã biết làm, ra ý tưởng sản phẩm số bán được kèm lời chào hoàn chỉnh.

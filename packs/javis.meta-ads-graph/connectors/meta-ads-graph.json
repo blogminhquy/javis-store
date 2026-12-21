@@ -91,5 +91,70 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Connector này CHỈ ĐỌC số liệu quảng cáo: không tạo hay sửa chiến dịch, không tiêu tiền.\n\nToken chỉ thao tác được trên tài khoản quảng cáo mà chính bạn là admin."
+  "risk": "Connector này CHỈ ĐỌC số liệu quảng cáo: không tạo hay sửa chiến dịch, không tiêu tiền.\n\nToken chỉ thao tác được trên tài khoản quảng cáo mà chính bạn là admin.",
+  "i18n": {
+    "en": {
+      "name": "Meta Ads (Facebook & Instagram)",
+      "description": "View Facebook and Instagram ad accounts, campaigns and performance with your own Meta app ID and secret. Read only, with no campaign edits or ad spending. The same app works with Messenger and other Meta connections.",
+      "risk": "Read only. Javis can inspect advertising data on accounts you administer. It cannot create or edit campaigns or spend money through this connector.",
+      "steps": [
+        {
+          "text": "Create a Meta app. Select Other, then Business. Name the app and enter a contact email.",
+          "link_label": "Create app"
+        },
+        {
+          "text": "Look at the left sidebar. Products indicates the old layout, Use cases the new layout. Follow the matching step below.",
+          "link_label": "My apps"
+        },
+        {
+          "text": "Old layout: under Products, add Facebook Login and open its settings. Choose the standard login, not Facebook Login for Business."
+        },
+        {
+          "text": "New layout: under Use cases, open the Facebook Login authentication use case and customize its settings."
+        },
+        {
+          "text": "For a local development app, skip Valid OAuth Redirect URIs. For a VPS or custom domain, add the exact HTTPS callback URL below and save."
+        },
+        {
+          "text": "For a VPS or custom domain, add the domain below under App settings, Basic, App Domains. Leave out https:// and the path."
+        },
+        {
+          "text": "Keep the app in Development mode. Use an account that administers both the app and the ad account."
+        },
+        {
+          "text": "For your own test account, business verification and app review are unnecessary. Recheck those requirements before allowing other users."
+        },
+        {
+          "text": "If an Invalid Scopes message appears for ads_read or business_management, check app roles and the permissions shown before continuing."
+        },
+        {
+          "text": "Under App settings, Basic, copy the app ID and app secret into the fields below, then connect with Facebook."
+        },
+        {
+          "text": "The token lasts about 60 days. Javis renews it automatically. If it expires, reconnect from the card."
+        }
+      ],
+      "guide": "1. Create a Meta app. Select Other, then Business. Name the app and enter a contact email.\n2. Look at the left sidebar. Products indicates the old layout, Use cases the new layout. Follow the matching step below.\n3. Old layout: under Products, add Facebook Login and open its settings. Choose the standard login, not Facebook Login for Business.\n4. New layout: under Use cases, open the Facebook Login authentication use case and customize its settings.\n5. For a local development app, skip Valid OAuth Redirect URIs. For a VPS or custom domain, add the exact HTTPS callback URL below and save.\n6. For a VPS or custom domain, add the domain below under App settings, Basic, App Domains. Leave out https:// and the path.\n7. Keep the app in Development mode. Use an account that administers both the app and the ad account.\n8. For your own test account, business verification and app review are unnecessary. Recheck those requirements before allowing other users.\n9. If an Invalid Scopes message appears for ads_read or business_management, check app roles and the permissions shown before continuing.\n10. Under App settings, Basic, copy the app ID and app secret into the fields below, then connect with Facebook.\n11. The token lasts about 60 days. Javis renews it automatically. If it expires, reconnect from the card.",
+      "setup": {
+        "links": [
+          {
+            "label": "Create app"
+          },
+          {
+            "label": "My apps"
+          }
+        ]
+      },
+      "fields": {
+        "client_id": {
+          "label": "Facebook app ID",
+          "placeholder": "Enter Facebook app ID"
+        },
+        "client_secret": {
+          "label": "Facebook app secret",
+          "placeholder": "Enter Facebook app secret"
+        }
+      }
+    }
+  }
 }

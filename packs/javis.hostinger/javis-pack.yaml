@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.hostinger
-version: 1.0.3
-name: {vi: "Hostinger"}
-description: {vi: "Quản lý hosting Hostinger ngay trong chat: xem tên miền và ngày hết hạn, sửa bản ghi DNS, xem website và WordPress, VPS, hộp thư, hoá đơn và gói đang chạy. MCP chính chủ của Hostinger, dán API token là xong."}
+version: 1.0.4
+name: {vi: "Hostinger", en: "Hostinger"}
+description: {vi: "Quản lý hosting Hostinger ngay trong chat: xem tên miền và ngày hết hạn, sửa bản ghi DNS, xem website và WordPress, VPS, hộp thư, hoá đơn và gói đang chạy. MCP chính chủ của Hostinger, dán API token là xong.", en: "Manage Hostinger domains, renewal dates, DNS, websites, WordPress, VPS instances, email, invoices and subscriptions in chat. Connect through Hostinger's MCP with an API token."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

@@ -3,7 +3,10 @@ name: Đặt giá bán
 description: Đặt giá bán từ giá vốn - phân biệt biên lợi nhuận với markup, cộng VAT, làm tròn số đẹp. Dùng kèm tool javis_tinh_gia_ban.
 description_en: "Set a selling price from cost: margin versus markup, VAT, tidy rounding. Pairs with the javis_tinh_gia_ban tool."
 group: Bán hàng
+name_en: "Set a selling price"
 ---
+
+Follow the response language selected in Javis. In automatic mode, follow the user's message. The language of these instructions and examples does not set the reply language. Use the requested language for deliverables and the customer's language for customer replies.
 
 # Đặt giá bán
 

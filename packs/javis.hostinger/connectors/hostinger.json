@@ -416,5 +416,35 @@
       ]
     }
   },
-  "ghi_chu_call_rules": "read_values lấy đúng các lệnh hostinger-api-mcp 2.7.3 gắn readOnlyHint, trừ 4 lệnh trao quyền truy cập: domains_portfolio_authorization-code, hosting_databases_phpmyadmin-link, mail_api-tokens_list, wordpress_installations_jwt-token. Lệnh mới ngoài danh sách tự rơi về danger."
+  "ghi_chu_call_rules": "read_values lấy đúng các lệnh hostinger-api-mcp 2.7.3 gắn readOnlyHint, trừ 4 lệnh trao quyền truy cập: domains_portfolio_authorization-code, hosting_databases_phpmyadmin-link, mail_api-tokens_list, wordpress_installations_jwt-token. Lệnh mới ngoài danh sách tự rơi về danger.",
+  "i18n": {
+    "en": {
+      "name": "Hostinger",
+      "description": "Manage Hostinger domains, renewal dates, DNS, websites, WordPress, VPS instances, email, invoices and subscriptions in chat. Connect through Hostinger's MCP with an API token.",
+      "risk": "Read only is recommended for monitoring. Draft access grants no extra actions here. Full access allows DNS changes, removal of resources, domain transfers, database and WordPress access and purchases such as domains, VPS instances and renewals. These can incur real charges, cause downtime or expose private data. Limit the token's scope.",
+      "steps": [
+        {
+          "text": "Sign in to Hostinger hPanel."
+        },
+        {
+          "text": "Under Profile, open API and create a token. Give it a name and expiration date.",
+          "link_label": "Open hPanel API"
+        },
+        {
+          "text": "Copy the token now. You cannot view it again after closing the window."
+        },
+        {
+          "text": "Enter the token below and click Connect.",
+          "link_label": "Hostinger instructions"
+        }
+      ],
+      "guide": "1. Sign in to Hostinger hPanel.\n2. Under Profile, open API and create a token. Give it a name and expiration date.\n3. Copy the token now. You cannot view it again after closing the window.\n4. Enter the token below and click Connect.",
+      "fields": {
+        "api_token": {
+          "label": "API token",
+          "placeholder": "Enter API token"
+        }
+      }
+    }
+  }
 }

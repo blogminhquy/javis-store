@@ -81,5 +81,32 @@
     "get_publishable_keys"
   ],
   "default_perm": "readonly",
-  "risk": "Mức Chỉ đọc: xem tổ chức, dự án, danh sách bảng, migration, Edge Function, log, cảnh báo bảo mật, tra tài liệu. Không đổi gì.\n\nMức Ghi nháp: thêm sửa cấu hình storage (giới hạn dung lượng tệp, bật tắt tính năng ảnh).\n\nMức Toàn quyền mở nhóm nguy hiểm: CHẠY SQL tuỳ ý và áp migration lên cơ sở dữ liệu thật (một câu DELETE hay DROP là mất dữ liệu khách hàng), deploy Edge Function, TẠO nhánh cơ sở dữ liệu (mỗi nhánh tính tiền theo giờ chạy), trộn và reset nhánh, tạm dừng hay khôi phục dự án, và TẠO DỰ ÁN MỚI (TIÊU TIỀN theo gói Supabase của bạn).\n\nSupabase khuyên chỉ nối MCP vào dự án phát triển, không nối vào dữ liệu thật đang chạy. Dữ liệu trong bảng có thể chứa câu lệnh gài sẵn nhằm lừa AI làm việc khác, nên đừng để Javis ở Toàn quyền trên dự án có dữ liệu do người lạ nhập vào."
+  "risk": "Mức Chỉ đọc: xem tổ chức, dự án, danh sách bảng, migration, Edge Function, log, cảnh báo bảo mật, tra tài liệu. Không đổi gì.\n\nMức Ghi nháp: thêm sửa cấu hình storage (giới hạn dung lượng tệp, bật tắt tính năng ảnh).\n\nMức Toàn quyền mở nhóm nguy hiểm: CHẠY SQL tuỳ ý và áp migration lên cơ sở dữ liệu thật (một câu DELETE hay DROP là mất dữ liệu khách hàng), deploy Edge Function, TẠO nhánh cơ sở dữ liệu (mỗi nhánh tính tiền theo giờ chạy), trộn và reset nhánh, tạm dừng hay khôi phục dự án, và TẠO DỰ ÁN MỚI (TIÊU TIỀN theo gói Supabase của bạn).\n\nSupabase khuyên chỉ nối MCP vào dự án phát triển, không nối vào dữ liệu thật đang chạy. Dữ liệu trong bảng có thể chứa câu lệnh gài sẵn nhằm lừa AI làm việc khác, nên đừng để Javis ở Toàn quyền trên dự án có dữ liệu do người lạ nhập vào.",
+  "i18n": {
+    "en": {
+      "name": "Supabase",
+      "description": "Manage Supabase projects, tables, migrations, Edge Functions, branches and storage. Run SQL, read logs and security alerts and generate TypeScript types. Connect with a personal access token.",
+      "risk": "Use a development project. Read only exposes project metadata, logs and security reports. Draft access can change storage settings. Full access can run arbitrary SQL, apply migrations, deploy functions and delete data. A personal token may reach multiple projects. Limit access and back up data before changes.",
+      "steps": [
+        {
+          "text": "Go to Access Tokens in your Supabase account.",
+          "link_label": "Open Access Tokens"
+        },
+        {
+          "text": "Choose Generate new token and give it a name such as Javis."
+        },
+        {
+          "text": "Copy the sbp_ token while it is visible, paste it below and click Connect.",
+          "link_label": "Supabase instructions"
+        }
+      ],
+      "guide": "1. Go to Access Tokens in your Supabase account.\n2. Choose Generate new token and give it a name such as Javis.\n3. Copy the sbp_ token while it is visible, paste it below and click Connect.",
+      "fields": {
+        "access_token": {
+          "label": "Access token",
+          "placeholder": "Enter Access token"
+        }
+      }
+    }
+  }
 }

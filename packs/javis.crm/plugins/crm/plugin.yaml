@@ -17,3 +17,5 @@ tools:
   - crm_gan_tag
   - crm_xuat_csv
 hooks: []
+name_en: "Customer management (CRM)"
+description_en: "A customer book on top of the Conversations page: customers from Telegram, Zalo Bot and personal Zalo; per-person profile and history, tags, notes, unanswered queue, stats, Excel export. Ships a support agent and a daily review workflow. Needs Javis 0.440.0 or newer."

@@ -109,7 +109,7 @@
   "i18n": {
     "en": {
       "name": "Google Flow",
-      "description": "Manage AI video projects on Google Flow (Veo, Omni): credit balance, list, create, rename and delete projects, see the videos and images in a project, wait for a render, download to the machine running Javis, move to or out of Trash. Runs on a server and uses the credits of your Google AI plan. NOTE: Flow has no official API, so this borrows your browser SIGN-IN (Google cookies). It does not press Generate: a generation is still submitted from the Flow page.",
+      "description": "Manage AI video projects on Google Flow (Veo, Omni): credit balance, list, create, rename and delete projects, see the videos and images in a project, wait for a render, download to the machine running Javis, move to or out of Trash. Runs on a server. NOTE: Flow has no official API, so this borrows your browser SIGN-IN (Google cookies), and a generation is still submitted from the Flow page.",
       "guide": "Google Flow has no official API, so Javis borrows your browser SIGN-IN.\n\nWARNING: what you paste here is your Google session cookies, the same as being signed in to the WHOLE Google account (Gmail, Drive...), not a permission limited to Flow. Use a spare Google account kept for video work.\n\nDo this once, on your own computer:\n1. Install the Cookie-Editor extension for Chrome or Edge.\n2. Open flow.google.com and sign in to the account with the Google AI plan.\n3. Click Cookie-Editor, choose Export, then JSON.\n4. Paste it into the box above and press Connect.\n\nWhen the session expires, export the cookies again and paste the new text. Google may ask you to verify when the session is used from another network address (Javis on a server): verify in your own browser, then export again.\n\nFor several Google accounts, add one connection per account.",
       "risk": "This connection uses Google SESSION COOKIES, the same as being signed in to your whole Google account, not a limited permission like Gmail or Calendar. Use a spare Google account.\n\nRead only (default): credits, models, projects, the videos and images in a project, waiting for a render. Changes nothing.\n\nDraft: adds creating and renaming projects, downloading a video or image to the machine running Javis, and restoring from Flow's Trash. Costs no credits.\n\nFull access: adds moving a video or image to Flow's Trash (restorable) and PERMANENTLY deleting a project with everything in it. Javis must name the project by its exact title to delete it.\n\nThis connection does not submit generations, upload files or export 1080p, so by itself it spends no credits.\n\nThis MCP is UNOFFICIAL and runs on Flow's internal protocol. Google can change it and break the connection, ask you to verify, or restrict an account used by automation.",
       "fields": {
@@ -118,23 +118,24 @@
           "placeholder": "Example: [{\"domain\":\".google.com\",\"name\":\"SID\",\"value\":\"...\"}, ...]"
         },
         "user_agent": {
-          "label": "User-Agent of the signed-in browser (optional)"
+          "label": "User-Agent of the signed-in browser (optional)",
+          "placeholder": "Mozilla/5.0 ..."
         }
       },
       "steps": [
         {
-          "text": "WARNING: these are Google session cookies (the same as being signed in to the whole account). Use a spare Google account."
+          "text": "A Google session cookie may grant access to the entire account. Use a separate account for Flow."
         },
         {
-          "text": "Open flow.google.com in your own browser and sign in.",
+          "text": "Sign in to Google Flow in your browser.",
           "link_label": "Open Google Flow"
         },
         {
-          "text": "Click Cookie-Editor, choose Export, then JSON.",
-          "link_label": "Install Cookie-Editor"
+          "text": "Use the linked guide for the JSON format. Never share session data in chat.",
+          "link_label": "Cookie-Editor"
         },
         {
-          "text": "Paste it into the box below and press Connect."
+          "text": "Enter the session data in the private field below and click Connect."
         }
       ],
       "setup": {
@@ -143,7 +144,7 @@
             "label": "Open Google Flow"
           },
           {
-            "label": "Install Cookie-Editor"
+            "label": "Cookie-Editor"
           }
         ]
       }

@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.x-twitter
-version: 1.0.0
-name: {vi: "X (Twitter)"}
-description: {vi: "Tìm kiếm và đọc bài đăng, xem hồ sơ và số liệu công khai trên X (Twitter) qua MCP chính chủ của X. Dán Bearer Token (App-only) từ X Developer Portal - dùng để đọc/tìm; đăng bài cần OAuth người dùng (sẽ bổ sung nếu cần)."}
+version: 1.0.1
+name: {vi: "X (Twitter)", en: "X (Twitter)"}
+description: {vi: "Tìm kiếm và đọc bài đăng, xem hồ sơ và số liệu công khai trên X (Twitter) qua MCP chính chủ của X. Dán Bearer Token (App-only) từ X Developer Portal - dùng để đọc/tìm; đăng bài cần OAuth người dùng (sẽ bổ sung nếu cần).", en: "Search posts and view profiles and public metrics on X (Twitter) through X's MCP. An app-only bearer token from the X Developer Portal allows reading and searching. Posting requires user OAuth."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

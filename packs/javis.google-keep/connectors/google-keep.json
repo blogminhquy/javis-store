@@ -159,5 +159,66 @@
     "delete_list_item",
     "restore_note",
     "remove_label_from_note"
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "description": "Search, write, label, pin and archive Google Keep notes and lists. Important: the connector uses a master token with full Google account access. Javis works with notes only, but a leaked token can expose your entire account.",
+      "group_line": "Keep notes: find, create, pin. Uses a FULL ACCESS account token, think it over.",
+      "risk": "This connection uses a Google MASTER TOKEN, a token with FULL ACCESS to the Google account (Gmail, Drive, Photos), not scoped OAuth like Gmail or Calendar.\n\nDraft lets Javis create and edit notes, pin, archive and label for real in Keep.\n\nFull access adds permission to TRASH and DELETE notes and SHARE notes with other people.\n\nIf you typed true in the UNSAFE_MODE box, Javis can touch the notes you wrote by hand too, not only the ones it created.",
+      "guide": "Google Keep has no official API for regular Gmail accounts, so Javis signs in with an App Password and exchanges it for a token.\n\nWARNING: the resulting token has FULL ACCESS to your Google account (Gmail, Drive, Photos...), the same as your password.\n\nOne-time setup:\n1. Turn on 2-Step Verification for the Google account.\n2. Press the button below, create an App Password and copy the 16-character string.\n3. Paste the email and that string below, then press Connect.\n\nJavis exchanges it for a token, stores the token, and does NOT keep the App Password. Copying the spaces too is fine.\n\nIf Google refuses (common when Javis runs on a VPS), get a master token on your own computer and paste it into the Master token box.\n\nLeave unsafe_mode empty and Javis can only edit notes it created itself. Type true and Javis can edit every note, including the ones you wrote by hand.\n\nIf it says 'Google refused the sign-in' even though the string is right: Google is gradually tightening the App Password route. Fallback with oauth_token:\n1. Press 'Open the oauth_token page' below in a PRIVATE WINDOW, sign in to the right account and press I agree.\n2. In that same tab press F12 > Application > Cookies > accounts.google.com and find the cookie named oauth_token (its value starts with oauth2_4/).\n3. Copy that value into the oauth_token box and press Connect RIGHT AWAY (the cookie works once and expires fast). Javis exchanges it for a master token and does not keep the cookie.",
+      "fields": {
+        "google_email": {
+          "label": "Google email",
+          "placeholder": "e.g. name@gmail.com"
+        },
+        "app_password": {
+          "label": "16-character App Password (Javis exchanges it for a token and does NOT keep this string)",
+          "placeholder": "e.g. abcd efgh ijkl mnop"
+        },
+        "oauth_token": {
+          "label": "Or paste an oauth_token taken from the browser (fallback when Google refuses the App Password, see the end of the guide)",
+          "placeholder": "e.g. oauth2_4/..."
+        },
+        "master_token": {
+          "label": "Or paste a master token if you already have one (leave empty if you use the App Password above)",
+          "placeholder": "e.g. aas_et/..."
+        },
+        "unsafe_mode": {
+          "label": "Allow editing EVERY note: type true to allow (empty = only notes Javis created)",
+          "placeholder": "Leave empty to stay safe"
+        }
+      },
+      "steps": [
+        {
+          "text": "WARNING: Keep has no official API, so it needs a FULL ACCESS Google account token (the same as your password). Think it over before connecting."
+        },
+        {
+          "text": "Turn on 2-Step Verification for the Google account (required to create an App Password).",
+          "link_label": "Open Security"
+        },
+        {
+          "text": "Create an App Password and copy the 16-character string (copying the spaces is fine).",
+          "link_label": "Create App Password"
+        },
+        {
+          "text": "Paste the email and App Password below, then press Connect. Javis exchanges it for a token and does NOT keep the App Password."
+        },
+        {
+          "text": "If Google refuses the App Password: open the EmbeddedSetup page in a private window, sign in, press I agree, then take the oauth_token cookie (F12 > Application > Cookies, value starting with oauth2_4/), paste it into the oauth_token box and press Connect RIGHT AWAY; the cookie works only once.",
+          "link_label": "Open EmbeddedSetup"
+        }
+      ],
+      "setup": {
+        "links": [
+          {
+            "label": "Create App Password"
+          },
+          {
+            "label": "Open the oauth_token page"
+          }
+        ]
+      },
+      "name": "Google Keep"
+    }
+  }
 }

@@ -25,6 +25,8 @@ steps:
   verify_agent: nd-kiem-chung
   max_retries: 1
 updated: '2026-09-05'
+name_en: "Monthly content calendar"
+description_en: "Plan a month of topics and posts for your audience."
 ---
 
 Từ chủ đề và sản phẩm đang bán, lên lịch nội dung một tháng có nhịp bán xen nhịp cho đi.

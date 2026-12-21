@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.cloudflare
-version: 1.0.1
-name: {vi: "Cloudflare"}
-description: {vi: "Toàn bộ API Cloudflare ngay trong chat qua MCP chính chủ: DNS, Workers, Pages, KV, R2, D1, tường lửa, SSL, cache, thống kê lưu lượng, Zero Trust. Dán API token là xong, quyền của token quyết định Javis được làm gì."}
+version: 1.0.2
+name: {vi: "Cloudflare", en: "Cloudflare"}
+description: {vi: "Toàn bộ API Cloudflare ngay trong chat qua MCP chính chủ: DNS, Workers, Pages, KV, R2, D1, tường lửa, SSL, cache, thống kê lưu lượng, Zero Trust. Dán API token là xong, quyền của token quyết định Javis được làm gì.", en: "Manage DNS, Workers, Pages, KV, R2, D1, firewalls, SSL, caching, analytics and Zero Trust through Cloudflare's MCP. Your API token limits what Javis can do."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

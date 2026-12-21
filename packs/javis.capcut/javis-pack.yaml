@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.capcut
-version: 1.0.0
-name: {vi: "CapCut"}
-description: {vi: "Tạo ảnh và video bằng AI của CapCut từ mô tả chữ, tìm template CapCut theo ý tưởng, qua MCP chính chủ của CapCut. Đăng nhập CapCut 1 chạm - không cần tạo app hay dán key. Lưu ý: mỗi lần tạo tiêu credit CapCut của bạn, CapCut không phục vụ mạng đặt ở Mỹ, và chưa hỗ trợ tải file từ máy lên để dựng."}
+version: 1.0.1
+name: {vi: "CapCut", en: "CapCut"}
+description: {vi: "Tạo ảnh và video bằng AI của CapCut từ mô tả chữ, tìm template CapCut theo ý tưởng, qua MCP chính chủ của CapCut. Đăng nhập CapCut 1 chạm - không cần tạo app hay dán key. Lưu ý: mỗi lần tạo tiêu credit CapCut của bạn, CapCut không phục vụ mạng đặt ở Mỹ, và chưa hỗ trợ tải file từ máy lên để dựng.", en: "Generate images and videos from text and find CapCut templates by idea. Sign in with CapCut. Each generation uses credits. US networks and local file uploads for editing are unsupported."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

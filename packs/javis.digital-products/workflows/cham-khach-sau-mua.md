@@ -24,6 +24,8 @@ steps:
   verify_agent: bh-kiem-chung
   max_retries: 1
 updated: '2026-09-05'
+name_en: "Customer onboarding"
+description_en: "Plan follow-up messages after a purchase to help the customer get started."
 ---
 
 Chuỗi dẫn khách mới tới kết quả đầu tiên rồi xin lời chứng thực dùng được.
