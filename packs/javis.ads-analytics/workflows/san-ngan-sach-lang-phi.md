@@ -25,6 +25,8 @@ steps:
   verify_agent: qc-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Find wasted ad spend"
+description_en: "Identify inefficient spending and verify the evidence before recommending changes."
 ---
 
 Tìm nhóm quảng cáo đang tiêu tiền mà không ra đơn, ước tính số tiền cứu được.

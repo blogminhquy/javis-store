@@ -88,5 +88,39 @@
     "pancake_posts_list"
   ],
   "default_perm": "readonly",
-  "risk": "Mức Chỉ đọc (mặc định) chỉ xem hội thoại, tin nhắn, khách hàng và thống kê. An toàn.\n\nMức Ghi nháp cho phép Javis gắn hoặc gỡ thẻ, đánh dấu đã đọc, phân công hội thoại cho nhân viên và thêm ghi chú khách. Nhân viên của page thấy ngay các thay đổi này.\n\nMức Toàn quyền thêm quyền GỬI TIN và GỬI ẢNH cho khách thật dưới tên page, cả trả lời bình luận công khai. Ảnh chỉ lấy từ file ảnh trong máy (jpg, png, gif, webp). Tin đã gửi không thu hồi được.\n\nChỉ nâng quyền khi bạn thật sự muốn Javis trả lời khách thay mình."
+  "risk": "Mức Chỉ đọc (mặc định) chỉ xem hội thoại, tin nhắn, khách hàng và thống kê. An toàn.\n\nMức Ghi nháp cho phép Javis gắn hoặc gỡ thẻ, đánh dấu đã đọc, phân công hội thoại cho nhân viên và thêm ghi chú khách. Nhân viên của page thấy ngay các thay đổi này.\n\nMức Toàn quyền thêm quyền GỬI TIN và GỬI ẢNH cho khách thật dưới tên page, cả trả lời bình luận công khai. Ảnh chỉ lấy từ file ảnh trong máy (jpg, png, gif, webp). Tin đã gửi không thu hồi được.\n\nChỉ nâng quyền khi bạn thật sự muốn Javis trả lời khách thay mình.",
+  "i18n": {
+    "en": {
+      "name": "Pancake chat",
+      "description": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... chats and comments of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed (optional webhook for instant replies). Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token.",
+      "risk": "Draft access can change tags, read status and assignments in live conversations. Full access also sends messages and images to customers and replies to comments publicly as the page. Check the destination before sending.",
+      "steps": [
+        {
+          "text": "Open your page on pages.fm as a page administrator.",
+          "link_label": "Open Pancake"
+        },
+        {
+          "text": "Open Settings, Tools and copy the page access token. Create one if needed."
+        },
+        {
+          "text": "Find the numeric page ID in the page address on pages.fm."
+        },
+        {
+          "text": "Enter the page ID and token below, then click Connect.",
+          "link_label": "Pancake API documentation"
+        }
+      ],
+      "guide": "1. Open your page on pages.fm as a page administrator.\n2. Open Settings, Tools and copy the page access token. Create one if needed.\n3. Find the numeric page ID in the page address on pages.fm.\n4. Enter the page ID and token below, then click Connect.",
+      "fields": {
+        "page_id": {
+          "label": "Page ID",
+          "placeholder": "Numeric ID from the page address"
+        },
+        "page_access_token": {
+          "label": "Page access token",
+          "placeholder": "Enter Page access token"
+        }
+      }
+    }
+  }
 }

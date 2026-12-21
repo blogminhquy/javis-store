@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.haravan
-version: 1.0.2
-name: {vi: "Haravan"}
-description: {vi: "Đơn hàng, sản phẩm, khách hàng, tồn kho và báo cáo doanh thu, phân nhóm khách, gợi ý nhập hàng từ Haravan. Tạo một ứng dụng riêng trong Haravan, dán Access Token là xong."}
+version: 1.0.3
+name: {vi: "Haravan", en: "Haravan"}
+description: {vi: "Đơn hàng, sản phẩm, khách hàng, tồn kho và báo cáo doanh thu, phân nhóm khách, gợi ý nhập hàng từ Haravan. Tạo một ứng dụng riêng trong Haravan, dán Access Token là xong.", en: "Review orders, sales, stock and customer segments in Haravan and get restocking suggestions. Connect with the access token from a private Haravan app."}
 author: {name: Javis}
 license: MIT
 homepage: "https://git.javisos.com/javis-store"

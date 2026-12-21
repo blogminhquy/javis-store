@@ -1,9 +1,12 @@
 ---
 name: Lên đơn TTS Dropship
-description: Việc hằng ngày trên sàn TTS Dropship: tìm hàng, thêm vào giỏ, tách địa chỉ từ tin nhắn khách, tránh tạo khách trùng, báo giá ship, xem trước rồi mới lên đơn thật, theo dõi đơn và tiền về.
+description: "Việc hằng ngày trên sàn TTS Dropship: tìm hàng, thêm vào giỏ, tách địa chỉ từ tin nhắn khách, tránh tạo khách trùng, báo giá ship, xem trước rồi mới lên đơn thật, theo dõi đơn và tiền về."
 description_en: "Daily TTS dropship work: find products, add to cart, parse a customer's chat message, avoid duplicate customers, quote shipping, preview before placing the real order, track orders and payouts."
 group: Bán hàng
+name_en: "TTS Dropship orders"
 ---
+
+Follow the response language selected in Javis. In automatic mode, follow the user's message. The language of these instructions and examples does not set the reply language. Use the requested language for deliverables and the customer's language for customer replies.
 
 # Lên đơn TTS Dropship
 

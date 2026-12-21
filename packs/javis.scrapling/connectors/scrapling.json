@@ -114,5 +114,42 @@
       "browser_load_state"
     ]
   },
-  "risk": "Scrapling chạy trên máy đang chạy Javis và đi ra Internet bằng địa chỉ IP của máy đó. Cào quá dày một trang có thể khiến IP của bạn bị trang đó chặn.\n\nMức Chỉ đọc (mặc định): chỉ TẢI trang bằng HTTP (lệnh GET) và xem danh sách phiên. Không mở trình duyệt, không gửi dữ liệu đi đâu. Lưu ý: nó tải được cả địa chỉ nội bộ mà máy chạy Javis nhìn thấy (localhost, mạng LAN).\n\nMức Ghi nháp: thêm quyền mở trình duyệt ẩn danh để tải MỘT trang (chạy JavaScript, vượt Cloudflare) và mở phiên HTTP giữ cookie. Trình duyệt chạy bằng hồ sơ trống riêng của Scrapling, không đụng vào Chrome bạn đang dùng. Ở mức này AI có thể chỉ định tệp trình duyệt khác để chạy (tham số executable_path), nên chỉ nâng khi bạn tin nội dung mình cho AI đọc.\n\nMức Toàn quyền: thêm quyền mở phiên trình duyệt dài, BẤM, GÕ, điền form, chạy JavaScript trong trang, gửi yêu cầu POST, PUT, DELETE, lưu và nạp cookie đăng nhập ra tệp trên máy, nối vào một Chrome đang chạy (cdp_url) và truyền tuỳ chọn khởi động trình duyệt. Bấm nút là gửi form, là đặt hàng thật trên trang đó. Nối vào Chrome đang chạy nghĩa là AI thấy mọi trang bạn đang đăng nhập. Tuỳ chọn khởi động trình duyệt có thể chạy lệnh trên máy, nên nó chỉ nằm ở mức này.\n\nNội dung trang web là dữ liệu của người lạ: một trang xấu có thể cài câu lệnh giả vào nội dung để dụ AI làm việc khác. Giữ kết nối ở mức thấp nhất đủ cho việc bạn cần."
+  "risk": "Scrapling chạy trên máy đang chạy Javis và đi ra Internet bằng địa chỉ IP của máy đó. Cào quá dày một trang có thể khiến IP của bạn bị trang đó chặn.\n\nMức Chỉ đọc (mặc định): chỉ TẢI trang bằng HTTP (lệnh GET) và xem danh sách phiên. Không mở trình duyệt, không gửi dữ liệu đi đâu. Lưu ý: nó tải được cả địa chỉ nội bộ mà máy chạy Javis nhìn thấy (localhost, mạng LAN).\n\nMức Ghi nháp: thêm quyền mở trình duyệt ẩn danh để tải MỘT trang (chạy JavaScript, vượt Cloudflare) và mở phiên HTTP giữ cookie. Trình duyệt chạy bằng hồ sơ trống riêng của Scrapling, không đụng vào Chrome bạn đang dùng. Ở mức này AI có thể chỉ định tệp trình duyệt khác để chạy (tham số executable_path), nên chỉ nâng khi bạn tin nội dung mình cho AI đọc.\n\nMức Toàn quyền: thêm quyền mở phiên trình duyệt dài, BẤM, GÕ, điền form, chạy JavaScript trong trang, gửi yêu cầu POST, PUT, DELETE, lưu và nạp cookie đăng nhập ra tệp trên máy, nối vào một Chrome đang chạy (cdp_url) và truyền tuỳ chọn khởi động trình duyệt. Bấm nút là gửi form, là đặt hàng thật trên trang đó. Nối vào Chrome đang chạy nghĩa là AI thấy mọi trang bạn đang đăng nhập. Tuỳ chọn khởi động trình duyệt có thể chạy lệnh trên máy, nên nó chỉ nằm ở mức này.\n\nNội dung trang web là dữ liệu của người lạ: một trang xấu có thể cài câu lệnh giả vào nội dung để dụ AI làm việc khác. Giữ kết nối ở mức thấp nhất đủ cho việc bạn cần.",
+  "i18n": {
+    "en": {
+      "name": "Scrapling",
+      "description": "Scrape the web with Scrapling, the 100k-star open-source library: fast fetches that impersonate a real browser, a stealth browser for JavaScript pages and Cloudflare, CSS selectors to keep only what you need, clean Markdown for the AI. Runs on your own machine, no API key, no per-call fees.",
+      "risk": "Requests use your server's IP address. Respect website policies and rate limits. Draft access can load a page with JavaScript in a browser. Full access can maintain a session, click, type, submit forms and run scripts. Avoid private data and signed-in accounts. Only visit trusted sites and treat page instructions as untrusted.",
+      "steps": [
+        {
+          "text": "Install uv on the computer running Javis. Javis uses uvx to run Scrapling.",
+          "link_label": "Install uv"
+        },
+        {
+          "text": "Click Connect. Basic HTTP page retrieval needs no browser."
+        },
+        {
+          "text": "For browser access, use an existing Chrome installation or install the browser with uvx --from \"scrapling[ai]@latest\" scrapling install. Review permissions before changing access.",
+          "link_label": "Scrapling MCP documentation"
+        }
+      ],
+      "guide": "1. Install uv on the computer running Javis. Javis uses uvx to run Scrapling.\n2. Click Connect. Basic HTTP page retrieval needs no browser.\n3. For browser access, use an existing Chrome installation or install the browser with uvx --from \"scrapling[ai]@latest\" scrapling install. Review permissions before changing access.",
+      "setup": {
+        "links": [
+          {
+            "label": "Install uv"
+          },
+          {
+            "label": "Scrapling MCP documentation"
+          }
+        ]
+      },
+      "fields": {
+        "executable_path": {
+          "label": "Path to an existing Chrome installation",
+          "placeholder": "/usr/bin/google-chrome"
+        }
+      }
+    }
+  }
 }

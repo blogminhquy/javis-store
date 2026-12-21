@@ -103,5 +103,46 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Mức Chỉ đọc (mặc định) chỉ xem hàng hoá, khách hàng, hoá đơn, trả hàng, chi nhánh. An toàn.\n\nMức Ghi nháp cho phép Javis TẠO và SỬA hàng hoá (tên, giá, mô tả) trên gian hàng thật.\n\nMức Toàn quyền thêm quyền XOÁ hàng hoá, TẠO, SỬA và HUỶ HOÁ ĐƠN. Hoá đơn là doanh thu và tồn kho thật của cửa hàng, huỷ hay xoá rồi không hoàn tác được.\n\nChỉ nâng quyền khi bạn thật sự cần Javis thao tác thay mình."
+  "risk": "Mức Chỉ đọc (mặc định) chỉ xem hàng hoá, khách hàng, hoá đơn, trả hàng, chi nhánh. An toàn.\n\nMức Ghi nháp cho phép Javis TẠO và SỬA hàng hoá (tên, giá, mô tả) trên gian hàng thật.\n\nMức Toàn quyền thêm quyền XOÁ hàng hoá, TẠO, SỬA và HUỶ HOÁ ĐƠN. Hoá đơn là doanh thu và tồn kho thật của cửa hàng, huỷ hay xoá rồi không hoàn tác được.\n\nChỉ nâng quyền khi bạn thật sự cần Javis thao tác thay mình.",
+  "i18n": {
+    "en": {
+      "name": "KiotViet",
+      "description": "Look up products, categories, customers, invoices, returns and branches for KiotViet retail or food service. Enter your client ID, client secret and store name. Use one connection per store.",
+      "risk": "Draft access can create and change real products, prices and descriptions. Full access also permits product deletion and invoice creation, changes and cancellation, affecting revenue and inventory. Use Read only for reports.",
+      "steps": [
+        {
+          "text": "Sign in to KiotViet as the store owner."
+        },
+        {
+          "text": "Open Store settings, then API connection settings and enable API access."
+        },
+        {
+          "text": "Copy the client ID and client secret."
+        },
+        {
+          "text": "Your store name is the part before .kiotviet.vn in your login address. Enter all three values and click Connect.",
+          "link_label": "KiotViet MCP"
+        }
+      ],
+      "guide": "1. Sign in to KiotViet as the store owner.\n2. Open Store settings, then API connection settings and enable API access.\n3. Copy the client ID and client secret.\n4. Your store name is the part before .kiotviet.vn in your login address. Enter all three values and click Connect.",
+      "fields": {
+        "retailer": {
+          "label": "Store name",
+          "placeholder": "The part before .kiotviet.vn"
+        },
+        "client_id": {
+          "label": "Client ID",
+          "placeholder": "Enter Client ID"
+        },
+        "client_secret": {
+          "label": "Client secret",
+          "placeholder": "Enter Client secret"
+        },
+        "base_url": {
+          "label": "API URL (KiotViet Food & Beverage only)",
+          "placeholder": "Leave blank for retail. Food service: https://publicfnb.kiotapi.com"
+        }
+      }
+    }
+  }
 }

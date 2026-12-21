@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.sapo
-version: 1.0.1
-name: {vi: "Sapo"}
-description: {vi: "Đơn hàng, sản phẩm, khách hàng, tồn kho, khuyến mãi và báo cáo doanh thu từ Sapo (Omni, Web). Tạo một ứng dụng riêng trong Sapo, dán API Key và API Secret là xong."}
+version: 1.0.2
+name: {vi: "Sapo", en: "Sapo"}
+description: {vi: "Đơn hàng, sản phẩm, khách hàng, tồn kho, khuyến mãi và báo cáo doanh thu từ Sapo (Omni, Web). Tạo một ứng dụng riêng trong Sapo, dán API Key và API Secret là xong.", en: "View orders, products, customers, stock, promotions and revenue reports in Sapo Omni and Web. Create a private app in Sapo and enter its API key and secret."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

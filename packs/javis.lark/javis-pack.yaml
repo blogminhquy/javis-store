@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.lark
-version: 1.0.1
-name: {vi: "Lark"}
-description: {vi: "Nhắn tin, tài liệu (Docs), bảng dữ liệu (Base/Bitable), wiki và danh bạ trong Lark qua MCP chính chủ. Chạy local bằng app của bạn (dán App ID + App Secret). Cần tạo một Lark app và cấp quyền tương ứng."}
+version: 1.0.2
+name: {vi: "Lark", en: "Lark"}
+description: {vi: "Nhắn tin, tài liệu (Docs), bảng dữ liệu (Base/Bitable), wiki và danh bạ trong Lark qua MCP chính chủ. Chạy local bằng app của bạn (dán App ID + App Secret). Cần tạo một Lark app và cấp quyền tương ứng.", en: "Work with messages, Docs, Base tables, wikis and contacts through Lark's MCP. Runs locally with the ID and secret of a Lark app you create and authorize."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

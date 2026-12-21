@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.mineflow
-version: 1.0.1
-name: {vi: "Mineflow"}
-description: {vi: "Nền tảng dữ liệu khách hàng (CDP) & tự động hóa marketing all-in-one trên Zalo, qua MCP chính chủ của Mineflow. Để AI xem và dựng landing page, mini app, biểu mẫu, bảng dữ liệu khách hàng và workflow tự động hóa trên Zalo. Đăng nhập Mineflow 1 chạm - không cần dán key. Ưu đãi riêng cho người dùng Javis: tặng 3 tháng gói Pro và các gói setup Zalo OA, ZNS, Mini App - xem hướng dẫn."}
+version: 1.0.2
+name: {vi: "Mineflow", en: "Mineflow"}
+description: {vi: "Nền tảng dữ liệu khách hàng (CDP) & tự động hóa marketing all-in-one trên Zalo, qua MCP chính chủ của Mineflow. Để AI xem và dựng landing page, mini app, biểu mẫu, bảng dữ liệu khách hàng và workflow tự động hóa trên Zalo. Đăng nhập Mineflow 1 chạm - không cần dán key. Ưu đãi riêng cho người dùng Javis: tặng 3 tháng gói Pro và các gói setup Zalo OA, ZNS, Mini App - xem hướng dẫn.", en: "Manage customer data, landing pages, mini apps, forms and marketing workflows on Zalo with Mineflow. Sign in directly. See the guide for the Javis offer on Pro, Zalo OA, ZNS and Mini App setup."}
 author: {name: Javis}
 license: MIT
 homepage: "https://git.javisos.com/javis-store"

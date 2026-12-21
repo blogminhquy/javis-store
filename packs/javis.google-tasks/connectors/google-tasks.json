@@ -106,5 +106,57 @@
     ]
   },
   "default_perm": "safe",
-  "risk": "Mức Ghi nháp (mặc định) cho phép Javis TẠO và SỬA việc thật trong Google Tasks: thêm việc, đổi hạn, đánh dấu xong, kể cả xoá một việc lẻ (tool gộp manage_task có hành động delete).\n\nMức Toàn quyền thêm quyền TẠO, ĐỔI TÊN và XOÁ cả DANH SÁCH việc. Xoá danh sách là mất toàn bộ việc bên trong, không hoàn tác được.\n\nKết nối này chỉ xin quyền Google Tasks, không đọc được Gmail, Drive hay Lịch."
+  "risk": "Mức Ghi nháp (mặc định) cho phép Javis TẠO và SỬA việc thật trong Google Tasks: thêm việc, đổi hạn, đánh dấu xong, kể cả xoá một việc lẻ (tool gộp manage_task có hành động delete).\n\nMức Toàn quyền thêm quyền TẠO, ĐỔI TÊN và XOÁ cả DANH SÁCH việc. Xoá danh sách là mất toàn bộ việc bên trong, không hoàn tác được.\n\nKết nối này chỉ xin quyền Google Tasks, không đọc được Gmail, Drive hay Lịch.",
+  "i18n": {
+    "en": {
+      "description": "List and create tasks, set due dates and mark tasks complete in Google Tasks. Requests access only to Tasks. Bring your own Google OAuth client.",
+      "group_line": "To-dos: view lists, add tasks, set due dates, mark done. Only asks for Tasks access.",
+      "risk": "Draft (the default) lets Javis CREATE and EDIT real tasks in Google Tasks: add tasks, change due dates, mark them done, and delete a single task (the combined manage_task tool has a delete action).\n\nFull access adds permission to CREATE, RENAME and DELETE whole task LISTS. Deleting a list loses every task in it, and it cannot be undone.\n\nThis connection only asks for Google Tasks access; it cannot read Gmail, Drive or Calendar.",
+      "guide": "This connection runs ON THE MACHINE WHERE JAVIS IS INSTALLED: the first time a Google Tasks tool is called, that machine's own\nbrowser opens for you to approve. A machine with no screen (a VPS) cannot use this route.\n\nOne-time setup, about 10 minutes. If Google Workspace is already connected, reuse the same Client ID and Secret\nand only do step 2:\n1. Go to console.cloud.google.com and create a project, or use an existing one.\n2. Enable the Google Tasks API for that project.\n3. OAuth consent screen: choose External, then add your Google email under Test users.\nSkip this and Google blocks the sign-in right away.\n4. Create an OAuth client of type 'Desktop app'.\nThis type needs NO redirect URI at all, so an empty section is correct.\n5. Download the client's JSON file and drop it on the box below, or copy the Client ID and Secret by hand.\n6. Fill in the Google email box too, then press Connect.\n\nOn the first tool call, if you see an 'app isn't verified' warning, press Advanced, then Continue,\nbecause this is your own app. Remember to TICK EVERY permission box.",
+      "fields": {
+        "client_id": {
+          "label": "OAuth Client ID",
+          "placeholder": "e.g. xxxx.apps.googleusercontent.com"
+        },
+        "client_secret": {
+          "label": "OAuth Client Secret",
+          "placeholder": "e.g. GOCSPX-..."
+        },
+        "user_email": {
+          "label": "Your Google email (recommended: leave it empty and every tool call asks for the email again)",
+          "placeholder": "e.g. name@gmail.com"
+        }
+      },
+      "steps": [
+        {
+          "text": "BEFORE YOU START, read this: this connection runs on the machine where Javis is installed, and the first tool call opens THAT MACHINE'S browser for you to approve. If Javis runs on a VPS with no screen, this route will not work."
+        },
+        {
+          "text": "If Google Workspace or another Google service is already connected, REUSE its key (the Reuse key row at the top of this box), and only do the enable-API step."
+        },
+        {
+          "text": "Create a project in Google Cloud (or use an existing one) and enable the Google Tasks API.",
+          "link_label": "Enable Tasks API"
+        },
+        {
+          "text": "OAuth consent screen: choose External, then add your Google email under Test users. Skip this and Google blocks the sign-in right away.",
+          "link_label": "Open consent screen"
+        },
+        {
+          "text": "Create an OAuth client of type 'Desktop app'. This type needs NO redirect URI at all, so an empty section is correct.",
+          "link_label": "Create OAuth client"
+        },
+        {
+          "text": "Download the client's JSON file and drop it on the box below; Javis fills in the Client ID and Secret. Or copy those two values into the two boxes by hand."
+        },
+        {
+          "text": "Fill in the Google email box too, then press Connect. Leave it empty and the server asks which account to use on every tool call."
+        },
+        {
+          "text": "The first time Javis calls a Google Tasks tool, a browser opens on the machine running Javis. If you see an 'app isn't verified' warning, press Advanced, then Continue: this is your own app. Remember to TICK EVERY permission box."
+        }
+      ],
+      "name": "Google Tasks"
+    }
+  }
 }

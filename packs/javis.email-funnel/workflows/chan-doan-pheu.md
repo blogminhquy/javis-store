@@ -16,6 +16,8 @@ steps:
   verify_agent: em-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Diagnose funnel drop-off"
+description_en: "Locate weak points in your funnel and suggest targeted improvements."
 ---
 
 Từ số liệu từng khâu, chỉ ra khâu mất khách nhiều nhất và việc cần sửa trước.

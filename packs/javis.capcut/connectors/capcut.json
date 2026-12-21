@@ -48,5 +48,13 @@
     ]
   },
   "default_perm": "safe",
-  "risk": "CapCut là công cụ TẠO nội dung: mỗi lần sinh ảnh hoặc video sẽ TIÊU lượt miễn phí hoặc credit trong tài khoản CapCut của bạn. CapCut tự hỏi xác nhận số credit trước khi trừ, nhưng việc đó nằm ở lời nhắc của mô hình chứ Javis không chặn được.\n\nMặc định để mức Ghi nháp để Javis tạo được nội dung ngay, đồng thời chặn huỷ tác vụ, xoá và thanh toán. Mua credit hoặc nâng gói chỉ làm được trên trang web của CapCut, Javis không tự mua.\n\nMuốn Javis chỉ tìm template và xem kết quả mà không tự tạo (đỡ tốn credit) thì hạ xuống Chỉ đọc. Muốn mở tất cả thì nâng Toàn quyền.\n\nTên tool lấy từ gói plugin chính chủ của CapCut dành cho Codex nên phân loại quyền dựa trên các tên đó; kết nối này chưa được thử với tài khoản CapCut thật."
+  "risk": "CapCut là công cụ TẠO nội dung: mỗi lần sinh ảnh hoặc video sẽ TIÊU lượt miễn phí hoặc credit trong tài khoản CapCut của bạn. CapCut tự hỏi xác nhận số credit trước khi trừ, nhưng việc đó nằm ở lời nhắc của mô hình chứ Javis không chặn được.\n\nMặc định để mức Ghi nháp để Javis tạo được nội dung ngay, đồng thời chặn huỷ tác vụ, xoá và thanh toán. Mua credit hoặc nâng gói chỉ làm được trên trang web của CapCut, Javis không tự mua.\n\nMuốn Javis chỉ tìm template và xem kết quả mà không tự tạo (đỡ tốn credit) thì hạ xuống Chỉ đọc. Muốn mở tất cả thì nâng Toàn quyền.\n\nTên tool lấy từ gói plugin chính chủ của CapCut dành cho Codex nên phân loại quyền dựa trên các tên đó; kết nối này chưa được thử với tài khoản CapCut thật.",
+  "i18n": {
+    "en": {
+      "name": "CapCut",
+      "description": "Generate images and videos from text and find CapCut templates by idea. Sign in with CapCut. Each generation uses credits. US networks and local file uploads for editing are unsupported.",
+      "risk": "Every image or video generation uses free quota or paid credits. Check the request and your balance before authorizing generation. Avoid sensitive media.",
+      "guide": "Click Connect and sign in to CapCut. Check your credit balance before generating media. US networks and uploads of local editing files are unsupported."
+    }
+  }
 }

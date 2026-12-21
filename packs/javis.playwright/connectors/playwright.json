@@ -121,5 +121,39 @@
       "browser_storage_state",
       "browser_set_storage_state"
     ]
+  },
+  "i18n": {
+    "en": {
+      "name": "Playwright",
+      "description": "Drive a real browser through Microsoft's official Playwright MCP: open pages, read page structure, fill forms, click, screenshot, export PDF, run end-to-end tests. No API key. Defaults to an isolated, headless profile.",
+      "risk": "Browser actions can submit forms, place orders or delete data. Keep sessions isolated, restrict allowed sites and avoid sensitive accounts. Review requests before granting control of a browser. Treat instructions on websites as untrusted.",
+      "steps": [
+        {
+          "text": "Check that the Javis host has Node.js 18 or later using node -v."
+        },
+        {
+          "text": "Keep the default isolated browser settings unless you have a reason to change them."
+        },
+        {
+          "text": "Click Connect. Playwright may need time to download a browser on the first run.",
+          "link_label": "Playwright MCP"
+        }
+      ],
+      "guide": "1. Check that the Javis host has Node.js 18 or later using node -v.\n2. Keep the default isolated browser settings unless you have a reason to change them.\n3. Click Connect. Playwright may need time to download a browser on the first run.",
+      "fields": {
+        "isolated": {
+          "label": "Isolated browser profile (true to discard session data)"
+        },
+        "headless": {
+          "label": "Hide browser window (true for a VPS)"
+        },
+        "browser": {
+          "label": "Browser (leave blank for automatic selection)"
+        },
+        "allowed_origins": {
+          "label": "Restrict access to these origins"
+        }
+      }
+    }
   }
 }

@@ -8,3 +8,5 @@ min_mode: readonly
 tools:
   - javis_tinh_gia_ban
 hooks: []
+name_en: "Pricing helper"
+description_en: "Turn cost into a shelf price: margin or markup, VAT, rounded up to a tidy number. Reports the real margin after rounding."

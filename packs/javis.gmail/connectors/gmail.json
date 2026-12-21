@@ -122,5 +122,59 @@
   },
   "default_perm": "readonly",
   "risk": "Mức Ghi nháp cho phép Javis SOẠN NHÁP thư và gắn, gỡ nhãn trong hộp thư của bạn.\n\nMức Toàn quyền thêm quyền GỬI thư thật (gửi, trả lời, chuyển tiếp), bỏ thư vào thùng rác, đánh dấu spam và tạo bộ lọc Gmail.\n\nChỉ cần đọc và tìm thư thì giữ mức Chỉ đọc.",
-  "_tool_meta_doc": "2026-11-27: Google's Gmail server now also sends, replies, forwards, trashes and marks spam. Before this entry named them, send_message fell to write by its name (allowed at Draft) and mark_thread_spam to read (allowed at Read only). Same list as the core gmail card in Javis 0.647.0."
+  "_tool_meta_doc": "2026-11-27: Google's Gmail server now also sends, replies, forwards, trashes and marks spam. Before this entry named them, send_message fell to write by its name (allowed at Draft) and mark_thread_spam to read (allowed at Read only). Same list as the core gmail card in Javis 0.647.0.",
+  "i18n": {
+    "en": {
+      "description": "Read and search Gmail, draft messages and organize labels through Google's MCP. Sending, replying, forwarding and moving mail to Trash require Full access. Set up a Google OAuth client once.",
+      "group_line": "Read and search mail, write drafts, add labels. Sending real mail needs Full access.",
+      "risk": "Draft lets Javis WRITE DRAFT emails and add or remove labels in your inbox.\n\nFull access adds SENDING real mail (send, reply, forward), moving mail to trash, marking spam and creating Gmail filters.\n\nIf you only need to read and search mail, keep Read-only.",
+      "guide": "1. You can reuse the OAuth client from Google Calendar. Enable the two Gmail APIs in the same project.\n2. Choose or create a Google Cloud project. Enable both Gmail API and Gmail MCP API.\n3. OAuth consent screen: choose External and add your email under Test users.\n4. Data Access > Add or remove scopes: paste all 4 Gmail scopes (gmail.modify, gmail.readonly, gmail.compose, gmail.labels). The last three are inside gmail.modify, so this widens nothing; it only matches the per-tool list Google accepts.\n5. Create a Web application OAuth client, check “Use this client for an AI-powered agent” and add the address below to Authorized redirect URIs.\n6. Download the client's JSON file (or copy the Client ID and Secret), drop the file on the box below, then press Connect. If you see an 'app isn't verified' warning, press Advanced, then Continue.\n7. SIGNED IN AGAIN AND GOOGLE DID NOT SHOW THE PERMISSION BOXES? That is how Google works: permissions already granted are passed straight through next time without asking. To see every box again, open your Google account's permissions page, remove Javis from the app list, then come back and press Connect; Google will ask from scratch.",
+      "fields": {
+        "client_id": {
+          "label": "OAuth Client ID",
+          "placeholder": "e.g. xxxx.apps.googleusercontent.com"
+        },
+        "client_secret": {
+          "label": "OAuth Client Secret",
+          "placeholder": "e.g. GOCSPX-..."
+        }
+      },
+      "steps": [
+        {
+          "text": "You can reuse the OAuth client from Google Calendar. Enable the two Gmail APIs in the same project."
+        },
+        {
+          "text": "Choose or create a Google Cloud project. Enable both Gmail API and Gmail MCP API.",
+          "link_label": "Enable Gmail MCP API"
+        },
+        {
+          "text": "OAuth consent screen: choose External and add your email under Test users.",
+          "link_label": "Open consent screen"
+        },
+        {
+          "text": "Data Access > Add or remove scopes: paste all 4 Gmail scopes (gmail.modify, gmail.readonly, gmail.compose, gmail.labels). The last three are inside gmail.modify, so this widens nothing; it only matches the per-tool list Google accepts.",
+          "link_label": "Open Data Access"
+        },
+        {
+          "text": "Create a Web application OAuth client, check “Use this client for an AI-powered agent” and add the address below to Authorized redirect URIs.",
+          "link_label": "Create OAuth client"
+        },
+        {
+          "text": "Download the client's JSON file (or copy the Client ID and Secret), drop the file on the box below, then press Connect. If you see an 'app isn't verified' warning, press Advanced, then Continue."
+        },
+        {
+          "text": "SIGNED IN AGAIN AND GOOGLE DID NOT SHOW THE PERMISSION BOXES? That is how Google works: permissions already granted are passed straight through next time without asking. To see every box again, open your Google account's permissions page, remove Javis from the app list, then come back and press Connect; Google will ask from scratch.",
+          "link_label": "Remove old access at Google"
+        }
+      ],
+      "setup": {
+        "links": [
+          {
+            "label": "Enable Gmail MCP API"
+          }
+        ]
+      },
+      "name": "Gmail"
+    }
+  }
 }

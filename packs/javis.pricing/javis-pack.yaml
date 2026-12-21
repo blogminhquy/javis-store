@@ -8,7 +8,7 @@ spec: 1
 # `id` phải TRÙNG ĐÚNG tên thư mục. Hai chỗ nói hai kiểu là Javis từ chối cài, chứ không
 # im lặng chọn một bên.
 id: javis.pricing
-version: 1.1.0
+version: 1.1.1
 replaces:
   - javis.tinh-gia
 name:

@@ -122,7 +122,10 @@ def doc_manifest(thu_muc: Path):
         if con:
             d[khoa] = con
 
-    for dong in tep.read_text(encoding="utf-8").splitlines():
+    # Generated packs wrap the inline description map before its second language.
+    text = re.sub(r"(?m)^((?:name|description):\s*\{[^\n]+,)\n[ \t]+(?=[a-z]{2}:)",
+                  r"\1 ", tep.read_text(encoding="utf-8"))
+    for dong in text.splitlines():
         if not dong.strip() or dong.lstrip().startswith("#"):
             continue
         if dong[0] in " 	":
@@ -137,7 +140,7 @@ def doc_manifest(thu_muc: Path):
         khoa, gt = m.group(1), m.group(2).strip()
         if gt.startswith("{") and gt.endswith("}"):
             d[khoa] = {k.strip(): v.strip().strip('"').strip("'")
-                       for k, v in (x.split(":", 1) for x in gt[1:-1].split(",") if ":" in x)}
+                       for k, v in (x.split(":", 1) for x in re.split(r",\s*(?=[a-zA-Z_]+:)", gt[1:-1]) if ":" in x)}
         elif gt:
             d[khoa] = gt.strip('"').strip("'")
     dong_khoi()
@@ -170,6 +173,11 @@ for tm in thu_muc_goi:
     check(f"{ten}: id khớp tên thư mục", man.get("id") == ten, man.get("id"))
     check(f"{ten}: có version", bool(man.get("version")))
     check(f"{ten}: có name", bool(man.get("name")))
+    for field in ("name", "description"):
+        value = man.get(field)
+        for lang in ("vi", "en"):
+            check(f"{ten}: manifest {field}.{lang}", isinstance(value, dict)
+                  and isinstance(value.get(lang), str) and bool(value[lang].strip()))
     check(f"{ten}: format đúng", man.get("format") == "javis-pack", man.get("format"))
     check(f"{ten}: spec = 1", str(man.get("spec")) == "1", man.get("spec"))
 
@@ -187,6 +195,29 @@ for tm in thu_muc_goi:
         connector_theo_goi[ten].append(con)
         cid = con.get("id") or ""
         check(f"{ten}: connector có id", bool(cid))
+        # A connector is also displayed after installation, without the Store index.
+        english = (con.get("i18n") or {}).get("en") or {}
+        auth = con.get("auth") or {}
+        for field in ("name", "description", "risk", "group_line", "guide"):
+            if con.get(field) or auth.get(field):
+                check(f"{ten}/{cid}: English {field}", bool(str(english.get(field) or "").strip()))
+        for field in auth.get("fields") or []:
+            translated = (english.get("fields") or {}).get(field.get("key")) or {}
+            for key in ("label", "placeholder"):
+                if field.get(key):
+                    check(f"{ten}/{cid}: English {field['key']} {key}", bool(translated.get(key)))
+        for key in ("steps", "warnings"):
+            check(f"{ten}/{cid}: English {key}", len(english.get(key) or []) == len(auth.get(key) or []))
+        check(f"{ten}/{cid}: English warning text",
+              all(isinstance(w, str) and w.strip() for w in english.get("warnings") or []))
+        for step, translation in zip(auth.get("steps") or [], english.get("steps") or []):
+            for key in ("text", "link_label"):
+                if step.get(key):
+                    check(f"{ten}/{cid}: English step {key}", bool(translation.get(key)))
+        links = (auth.get("setup") or {}).get("links") or []
+        labels = (english.get("setup") or {}).get("links") or []
+        check(f"{ten}/{cid}: English setup links", len(links) == len(labels) and all(x.get("label") for x in labels))
+
         for truong in ("name", "category", "description", "transport"):
             check(f"{ten}/{cid}: có {truong}", bool(con.get(truong)))
 
@@ -271,6 +302,11 @@ check("id trong danh mục không trùng nhau", len(ids) == len(set(ids)))
 
 for g in idx.get("packs") or []:
     gid = g.get("id") or "?"
+    for field in ("name", "description", "category_label"):
+        value = g.get(field)
+        for lang in ("vi", "en"):
+            check(f"{gid}: {field}.{lang}", isinstance(value, dict) and isinstance(value.get(lang), str)
+                  and bool(value[lang].strip()))
     tm = GOC / "packs" / gid
     if not check(f"danh mục: {gid} có thư mục gói", tm.is_dir()):
         continue

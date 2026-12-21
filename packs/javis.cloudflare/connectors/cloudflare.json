@@ -56,5 +56,40 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "MCP của Cloudflare chỉ có 3 công cụ: docs (tra tài liệu), search (tìm API cần gọi) và execute (chạy đoạn mã gọi API Cloudflare thật).\n\nexecute gọi được MỌI API mà token cho phép, từ đọc thống kê tới XOÁ tên miền, sửa DNS, deploy Worker, xoá bucket R2. Javis không phân biệt được một lần execute là đọc hay xoá, nên nó nằm ở nhóm nguy hiểm.\n\nMức Chỉ đọc và Ghi nháp: Javis chỉ tra tài liệu và tìm API, chưa đụng tới tài khoản.\n\nMức Toàn quyền: Javis tự thao tác thật. Sai một bản ghi DNS là website hoặc email tắt ngay, xoá Worker hay bucket là mất dữ liệu.\n\nCách an toàn nhất: muốn Javis chỉ đọc số liệu thì tạo token CHỈ CÓ quyền Read rồi mới nâng Toàn quyền. Khi đó execute có chạy cũng không sửa được gì."
+  "risk": "MCP của Cloudflare chỉ có 3 công cụ: docs (tra tài liệu), search (tìm API cần gọi) và execute (chạy đoạn mã gọi API Cloudflare thật).\n\nexecute gọi được MỌI API mà token cho phép, từ đọc thống kê tới XOÁ tên miền, sửa DNS, deploy Worker, xoá bucket R2. Javis không phân biệt được một lần execute là đọc hay xoá, nên nó nằm ở nhóm nguy hiểm.\n\nMức Chỉ đọc và Ghi nháp: Javis chỉ tra tài liệu và tìm API, chưa đụng tới tài khoản.\n\nMức Toàn quyền: Javis tự thao tác thật. Sai một bản ghi DNS là website hoặc email tắt ngay, xoá Worker hay bucket là mất dữ liệu.\n\nCách an toàn nhất: muốn Javis chỉ đọc số liệu thì tạo token CHỈ CÓ quyền Read rồi mới nâng Toàn quyền. Khi đó execute có chạy cũng không sửa được gì.",
+  "i18n": {
+    "en": {
+      "description": "Manage DNS, Workers, Pages, KV, R2, D1, firewalls, SSL, caching, analytics and Zero Trust through Cloudflare's MCP. Your API token limits what Javis can do.",
+      "group_line": "API key: only needed to deploy with Wrangler.",
+      "risk": "Cloudflare's MCP has only 3 tools: docs (search the documentation), search (find the API to call) and execute (run code that calls the real Cloudflare API).\n\nexecute can call EVERY API the permissions you granted allow, from reading analytics to DELETING a domain, editing DNS, deploying a Worker or deleting an R2 bucket.\nJavis cannot tell whether one execute call reads or deletes, so it sits in the dangerous group.\n\nRead-only and Draft: Javis only searches the docs and the API list, without touching your account.\n\nFull access: Javis acts for real. One wrong DNS record takes a website or email down at once; deleting a Worker or bucket loses data.\n\nThe safest setup: if you only want Javis to read figures, create a token with ONLY Read permissions before raising it to Full access. Then even a run of execute cannot change anything.",
+      "guide": "One-time setup:\n1. Go to dash.cloudflare.com > My Profile > API Tokens > Create Token.\n2. For Javis to do everything, pick Create Custom Token.\nAdd Edit for the areas you use (Zone, DNS, Workers Scripts, Pages, Workers KV, R2, D1, Firewall...) plus Account Resources : Read.\nFor viewing only, pick Read.\n3. Under Zone Resources choose All zones or just the domains to manage.\n4. To deploy with the 'Cloudflare Deploy (Wrangler)' pack, the token also needs Workers Scripts : Edit and Cloudflare Pages : Edit.\n5. Do NOT turn on Client IP Address Filtering: Cloudflare's MCP does not support IP-filtered tokens yet.\n6. Create it, copy the token RIGHT AWAY (it is not shown again) and paste it below. Fill Account ID only when the token sees several accounts.\n\nThe token is the real fence: Javis can only do what it allows. If the token leaks, go back to that page and press Roll or Delete.",
+      "fields": {
+        "api_token": {
+          "label": "API token (Cloudflare)",
+          "placeholder": "Paste the API token created at dash.cloudflare.com..."
+        },
+        "account_id": {
+          "label": "Account ID (optional)",
+          "placeholder": "Only needed when the token sees several accounts. Find it on the Cloudflare overview page, right column"
+        }
+      },
+      "steps": [
+        {
+          "text": "Open Cloudflare's API Tokens page and press Create Token.",
+          "link_label": "Open API Tokens"
+        },
+        {
+          "text": "Pick Create Custom Token. For full access grant Edit to the areas you use (Zone, DNS, Workers, Pages, KV, R2, D1, Firewall) and add Account Resources : Read. For viewing only grant Read."
+        },
+        {
+          "text": "Do not turn on IP filtering: Cloudflare's MCP does not accept IP-filtered tokens yet."
+        },
+        {
+          "text": "Copy the token as soon as it appears, paste it below and press Connect.",
+          "link_label": "Cloudflare's guide"
+        }
+      ],
+      "name": "Cloudflare"
+    }
+  }
 }

@@ -1,9 +1,12 @@
 ---
 name: Chăm sóc khách hàng đa kênh
-description: Rà Inbox khách từ Telegram, Zalo Bot, Zalo cá nhân bằng tool crm_*: khách chờ trả lời, hồ sơ, gắn tag, ghi chú, xuất CSV, thống kê.
+description: "Rà Inbox khách từ Telegram, Zalo Bot, Zalo cá nhân bằng tool crm_*: khách chờ trả lời, hồ sơ, gắn tag, ghi chú, xuất CSV, thống kê."
 description_en: "Work the multi-channel customer inbox with the crm_* tools: unanswered customers, profiles, tags, notes, CSV export, stats."
 group: Bán hàng
+name_en: "Multi-channel customer support"
 ---
+
+Follow the response language selected in Javis. In automatic mode, follow the user's message. The language of these instructions and examples does not set the reply language. Use the requested language for deliverables and the customer's language for customer replies.
 
 # Chăm sóc khách hàng đa kênh
 

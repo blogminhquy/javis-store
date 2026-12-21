@@ -20,6 +20,8 @@ steps:
   verify_agent: nd-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Turn an idea into a post"
+description_en: "Develop an angle, draft a post and review it."
 ---
 
 Tìm góc tiếp cận, viết bài, biên tập, rồi kiểm chứng trước khi đăng.

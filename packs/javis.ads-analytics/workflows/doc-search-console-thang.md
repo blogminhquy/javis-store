@@ -24,6 +24,8 @@ steps:
   verify_agent: qc-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Monthly Search Console review"
+description_en: "Review search queries and landing pages for the month."
 ---
 
 Từ dữ liệu Search Console ra danh sách trang và từ khoá đáng làm tiếp.

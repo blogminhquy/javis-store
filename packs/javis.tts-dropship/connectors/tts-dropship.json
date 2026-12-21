@@ -105,5 +105,62 @@
     "tts_orders"
   ],
   "default_perm": "readonly",
-  "risk": "Mức Chỉ đọc (mặc định) chỉ xem sản phẩm, đơn hàng, vận đơn, khách hàng và tiền về. An toàn.\n\nMức Ghi nháp thêm quyền thêm/sửa giỏ hàng, TẠO KHÁCH HÀNG MỚI, viết bài đăng bán, lưu sản phẩm và theo dõi nhà cung cấp. Sàn TTS KHÔNG có đường sửa hay xoá khách hàng, nên một khách tạo nhầm sẽ nằm lại trong danh sách vĩnh viễn. Javis tự chặn tạo khách trùng số điện thoại và tự đối chiếu địa chỉ với danh mục của sàn trước khi tạo.\n\nMức Toàn quyền cho phép Javis TẠO ĐƠN HÀNG THẬT (sàn thu tiền COD của khách và trừ tiền hàng của bạn), HUỶ ĐƠN, ĐÁNH GIÁ đơn, mở KHIẾU NẠI và xoá bài đăng bán.\n\nBa điều không hoàn tác được, cần biết trước:\n1. Đơn đã tạo thì KHÔNG SỬA ĐƯỢC. Sàn không có đường cập nhật đơn, sai một chữ trong địa chỉ là phải huỷ rồi lên lại từ đầu.\n2. Đánh giá đơn chỉ gửi được một lần và nó mở khoá tiền đối soát.\n3. Huỷ đơn là dứt điểm, không khôi phục lại được.\n\nVì vậy tts_create_order, tts_cancel_order và tts_order_action luôn bắt xác nhận hai bước: lần gọi đầu chỉ trả về bản xem trước, phải gọi lại với confirm=true mới chạy thật. Gọi lại y hệt một đơn vừa tạo thì Javis tự chặn để khỏi ra hai đơn, và lệnh tạo đơn không bao giờ tự gửi lại khi mạng chập chờn. Loop chạy nền không bao giờ được tự lên đơn, kể cả khi kết nối đã ở mức Toàn quyền.\n\nGói này KHÔNG có tool rút tiền. Nó chỉ đọc được biểu phí rút, cố ý bỏ hẳn đường chuyển tiền ra ngoài."
+  "risk": "Mức Chỉ đọc (mặc định) chỉ xem sản phẩm, đơn hàng, vận đơn, khách hàng và tiền về. An toàn.\n\nMức Ghi nháp thêm quyền thêm/sửa giỏ hàng, TẠO KHÁCH HÀNG MỚI, viết bài đăng bán, lưu sản phẩm và theo dõi nhà cung cấp. Sàn TTS KHÔNG có đường sửa hay xoá khách hàng, nên một khách tạo nhầm sẽ nằm lại trong danh sách vĩnh viễn. Javis tự chặn tạo khách trùng số điện thoại và tự đối chiếu địa chỉ với danh mục của sàn trước khi tạo.\n\nMức Toàn quyền cho phép Javis TẠO ĐƠN HÀNG THẬT (sàn thu tiền COD của khách và trừ tiền hàng của bạn), HUỶ ĐƠN, ĐÁNH GIÁ đơn, mở KHIẾU NẠI và xoá bài đăng bán.\n\nBa điều không hoàn tác được, cần biết trước:\n1. Đơn đã tạo thì KHÔNG SỬA ĐƯỢC. Sàn không có đường cập nhật đơn, sai một chữ trong địa chỉ là phải huỷ rồi lên lại từ đầu.\n2. Đánh giá đơn chỉ gửi được một lần và nó mở khoá tiền đối soát.\n3. Huỷ đơn là dứt điểm, không khôi phục lại được.\n\nVì vậy tts_create_order, tts_cancel_order và tts_order_action luôn bắt xác nhận hai bước: lần gọi đầu chỉ trả về bản xem trước, phải gọi lại với confirm=true mới chạy thật. Gọi lại y hệt một đơn vừa tạo thì Javis tự chặn để khỏi ra hai đơn, và lệnh tạo đơn không bao giờ tự gửi lại khi mạng chập chờn. Loop chạy nền không bao giờ được tự lên đơn, kể cả khi kết nối đã ở mức Toàn quyền.\n\nGói này KHÔNG có tool rút tiền. Nó chỉ đọc được biểu phí rút, cố ý bỏ hẳn đường chuyển tiền ra ngoài.",
+  "i18n": {
+    "en": {
+      "name": "TTS Dropship (thitruongsi.com)",
+      "description": "Find products by margin, prepare carts, parse shipping addresses, create customers, quote shipping and track orders and payouts on TTS. Uses a browser session token with optional renewal. Placing and canceling orders require two confirmations.",
+      "risk": "A session token can expose your seller account. Draft access can edit carts, create customers and save products and sales content. Full access allows real orders, COD collection, charges and cancellations. Order creation, cancellation and order actions require two confirmations. Review buyer, phone, shipping address, items, quantities, price and fees before confirming.",
+      "steps": [
+        {
+          "text": "Read the setup guide for the required account information.",
+          "link_label": "Connection guide"
+        },
+        {
+          "text": "Sign in to your own seller account on TTS Dropship on your computer.",
+          "link_label": "Open TTS Dropship"
+        },
+        {
+          "text": "Follow the linked guide to obtain your login token. Keep this credential private."
+        },
+        {
+          "text": "Paste the complete login token into its field."
+        },
+        {
+          "text": "Optional renewal requires the refresh token from the same account. Keep it private."
+        },
+        {
+          "text": "Leave the renewal URL blank. Save and ask Javis to check your TTS Dropship connection."
+        }
+      ],
+      "guide": "1. Read the setup guide for the required account information.\n2. Sign in to your own seller account on TTS Dropship on your computer.\n3. Follow the linked guide to obtain your login token. Keep this credential private.\n4. Paste the complete login token into its field.\n5. Optional renewal requires the refresh token from the same account. Keep it private.\n6. Leave the renewal URL blank. Save and ask Javis to check your TTS Dropship connection.",
+      "setup": {
+        "links": [
+          {
+            "label": "Connection guide"
+          },
+          {
+            "label": "Open TTS Dropship"
+          },
+          {
+            "label": "Order history"
+          }
+        ]
+      },
+      "fields": {
+        "access_token": {
+          "label": "Login token",
+          "placeholder": "Enter Login token"
+        },
+        "refresh_token": {
+          "label": "Refresh token (optional)",
+          "placeholder": "Enter Refresh token (optional)"
+        },
+        "refresh_url": {
+          "label": "Token renewal URL (leave blank for the default)",
+          "placeholder": "Leave blank to use the default renewal URL"
+        }
+      }
+    }
+  }
 }

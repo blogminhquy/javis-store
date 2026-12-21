@@ -106,5 +106,19 @@
     "remove-contact-from-segment"
   ],
   "default_perm": "readonly",
-  "risk": "Resend gửi email THẬT tới người nhận thật: email đã gửi không thu hồi được, và gửi sai hàng loạt có thể làm tên miền của bạn bị đánh dấu spam.\n\nMặc định để Chỉ đọc: Javis xem được email đã gửi và nhận, thống kê, nhật ký, mẫu, danh bạ, phân khúc, broadcast và tên miền, nhưng không gửi hay sửa gì.\n\nNâng lên Ghi nháp thì Javis soạn và sửa mẫu email, tạo và sửa broadcast ở dạng nháp (chưa gửi), thêm và sửa danh bạ, phân khúc, chủ đề. Vẫn chặn mọi việc gửi mail (email lẻ, hàng loạt, broadcast, event kích hoạt automation), huỷ hay hẹn lại email, xuất bản mẫu, bật hoặc sửa automation, xoá bất cứ thứ gì, và đổi API key, tên miền, webhook.\n\nMuốn Javis tự gửi mail thì nâng Toàn quyền, và nên tạo API key loại Sending access chỉ cho đúng tên miền dùng để gửi.\n\ncreate-broadcast, update-broadcast, duplicate-broadcast, compose-broadcast chỉ tạo hoặc sửa bản nháp, phải gọi send-broadcast mới gửi; remove-contact-from-segment chỉ gỡ danh bạ khỏi một phân khúc và thêm lại được, nên xếp vào Ghi nháp.\n\nHộp thư (Inboxes, đang beta): gửi thư mới, trả lời, chuyển tiếp, gửi bản nháp, xoá, tạo hoặc đổi cấu hình hộp thư và trợ lý tự trả lời đều xếp Toàn quyền (mọi tool bắt đầu bằng send-, reply-, forward-, remove-). Soạn nháp và gắn nhãn thư trong Hộp thư ở mức Ghi nháp; tìm và đọc thư ở mức Chỉ đọc.\n\nTên tool lấy từ mã nguồn máy chủ MCP chính chủ của Resend (github.com/resend/resend-mcp); phân loại quyền dựa trên các tên đó."
+  "risk": "Resend gửi email THẬT tới người nhận thật: email đã gửi không thu hồi được, và gửi sai hàng loạt có thể làm tên miền của bạn bị đánh dấu spam.\n\nMặc định để Chỉ đọc: Javis xem được email đã gửi và nhận, thống kê, nhật ký, mẫu, danh bạ, phân khúc, broadcast và tên miền, nhưng không gửi hay sửa gì.\n\nNâng lên Ghi nháp thì Javis soạn và sửa mẫu email, tạo và sửa broadcast ở dạng nháp (chưa gửi), thêm và sửa danh bạ, phân khúc, chủ đề. Vẫn chặn mọi việc gửi mail (email lẻ, hàng loạt, broadcast, event kích hoạt automation), huỷ hay hẹn lại email, xuất bản mẫu, bật hoặc sửa automation, xoá bất cứ thứ gì, và đổi API key, tên miền, webhook.\n\nMuốn Javis tự gửi mail thì nâng Toàn quyền, và nên tạo API key loại Sending access chỉ cho đúng tên miền dùng để gửi.\n\ncreate-broadcast, update-broadcast, duplicate-broadcast, compose-broadcast chỉ tạo hoặc sửa bản nháp, phải gọi send-broadcast mới gửi; remove-contact-from-segment chỉ gỡ danh bạ khỏi một phân khúc và thêm lại được, nên xếp vào Ghi nháp.\n\nHộp thư (Inboxes, đang beta): gửi thư mới, trả lời, chuyển tiếp, gửi bản nháp, xoá, tạo hoặc đổi cấu hình hộp thư và trợ lý tự trả lời đều xếp Toàn quyền (mọi tool bắt đầu bằng send-, reply-, forward-, remove-). Soạn nháp và gắn nhãn thư trong Hộp thư ở mức Ghi nháp; tìm và đọc thư ở mức Chỉ đọc.\n\nTên tool lấy từ mã nguồn máy chủ MCP chính chủ của Resend (github.com/resend/resend-mcp); phân loại quyền dựa trên các tên đó.",
+  "i18n": {
+    "en": {
+      "name": "Resend",
+      "description": "Send transactional emails and broadcasts, manage templates, contacts, segments and domains, and check logs and analytics. Hosted by Resend. Connect with an API key. Read only by default.",
+      "risk": "Email goes to real recipients. Broadcasts can incur costs, disclose customer data or harm domain reputation. Changes to contacts, templates, domains and sender settings can affect production mail. Use Read only for monitoring and a restricted API key where possible. Check the audience, sender and content before sending.",
+      "guide": "Sign in to Resend. Add your sending domain under Domains and set the DNS records shown. Until verification you can send only to your registered address. Create an API key scoped to your needs and enter it below.",
+      "fields": {
+        "api_key": {
+          "label": "API key",
+          "placeholder": "Enter API key"
+        }
+      }
+    }
+  }
 }

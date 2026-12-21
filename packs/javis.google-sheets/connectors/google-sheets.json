@@ -57,5 +57,24 @@
     ]
   },
   "risk": "Mức Ghi nháp (mặc định) cho phép Javis TẠO và SỬA bảng tính thật trong Drive, kể cả ghi đè dữ liệu đang có.\n\nMức Toàn quyền thêm quyền CHIA SẺ bảng tính cho người khác. Chia sẻ là đẩy số liệu kinh doanh ra ngoài nên xếp mức nguy hiểm, giống việc chia sẻ ghi chú ở Google Keep.\n\nJavis chỉ đụng được thư mục Drive mà bạn đã share cho service account.",
-  "default_perm": "safe"
+  "default_perm": "safe",
+  "i18n": {
+    "en": {
+      "description": "Read and write Google Sheets. Export sales, inventory and outstanding balances automatically using a service account.",
+      "group_line": "Read and write Google Sheets spreadsheets.",
+      "risk": "Draft (the default) lets Javis CREATE and EDIT real spreadsheets in Drive, including overwriting existing data.\n\nFull access adds permission to SHARE spreadsheets with other people. Sharing pushes business numbers outside, so it counts as dangerous, just like sharing a Google Keep note.\n\nJavis can only touch the Drive folder you shared with the service account.",
+      "guide": "One-time setup:\n1. Go to console.cloud.google.com and create a project.\n2. Enable the Google Sheets API and the Google Drive API.\n3. Under IAM > Service Accounts, create an account, then create a JSON key.\n4. Share the Drive folder with the service account's email, as Editor.\n5. Paste the JSON file's content and the folder ID here.\n\nWhen done, press Test to make sure it works.",
+      "fields": {
+        "service_account": {
+          "label": "Service account JSON (paste the WHOLE key file)",
+          "placeholder": "e.g. { \"type\": \"service_account\", \"project_id\": ... }"
+        },
+        "folder_id": {
+          "label": "Working Drive folder ID (shared with the service account's email)",
+          "placeholder": "From the folder URL, e.g. 1AbCdEf..."
+        }
+      },
+      "name": "Google Sheets"
+    }
+  }
 }

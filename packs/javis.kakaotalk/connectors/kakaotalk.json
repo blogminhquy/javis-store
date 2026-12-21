@@ -83,8 +83,30 @@
     "en": {
       "name": "KakaoTalk PC",
       "description": "Let Javis drive KakaoTalk PC on your Windows machine: see open chat rooms, read messages, pull shared links, send messages and images, send one message to several rooms, watch a room for keywords. Works only when Javis is installed directly on Windows and KakaoTalk PC is open, signed in and set to Korean. Community MCP, unofficial: while it works it borrows the mouse, keyboard and clipboard.",
-      "guide": "This connection drives the KakaoTalk PC app running on your machine, like someone clicking for you. No API key or password: it uses the KakaoTalk session you are already signed in to.\n\nYou need all four:\n1. Javis installed directly on Windows 10 or 11. Javis in Docker, on a VPS, Linux or macOS cannot run this connection.\n2. KakaoTalk PC open, signed in, with the Korean interface. The MCP finds the main window by its Korean title 카카오톡 and only reads Korean-style times (오전/오후).\n3. The chat room you want read or written to already open in its own window (double-click the room). The room name must match the window title exactly.\n4. The screen unlocked while Javis works.\n\nClick Connect. The first run downloads the MCP from GitHub and installs its libraries, about a minute.\n\nWhile Javis reads or sends, KakaoTalk jumps to the front, the mouse moves on its own and the clipboard is overwritten. Do not type at the same time. Keyword watching repeats every few seconds, so remember to ask Javis to stop it.\n\nThe connection starts at Read only. To let Javis send messages, raise it to Full access on the Connections page.",
-      "risk": "This connection uses the KakaoTalk account signed in on your machine, and borrows the machine's mouse, keyboard and clipboard while it works.\n\nRead only (default): check that KakaoTalk is running, list open rooms, read messages and pull links from a room that is already open, see keyword-watch results, stop the watch. Reading still brings the window to the front, clicks into the chat and copies with Ctrl+A, Ctrl+C, so whatever is on your clipboard is replaced by the whole chat.\n\nDraft: adds opening a chat room by name, copying the newest images from KakaoTalk's cache to a folder, and starting a keyword watch. Opening a room marks its messages as seen for the sender, and without an exact name match it may open the wrong room. The copied images are the newest from ALL rooms, not one room. While a watch runs, every few seconds KakaoTalk jumps to the front and the mouse clicks into the chat, so the machine is close to unusable until it stops.\n\nFull access: adds SENDING messages, sending an image from any file on the machine, sending one message to several rooms, and sending with an @ mention. Javis cannot recall a sent message. Sending to several rooms looks each room up by name and, without an exact match, may send into another open chat window. @ mentions can only type Korean names: Vietnamese or English names cannot be typed, so KakaoTalk may mention the wrong person.\n\nKakaoTalk has no API for personal accounts, so this is an unofficial route. Kakao may treat automation as against its terms, rapid sending can look like spam, and the account may be restricted. The MCP is a community project (kronenz); the store pins the exact release whose code it read."
+      "guide": "1. Use a native installation of Javis on Windows 10 or 11. This connection does not support Docker, VPS, Linux or macOS.\n2. Open KakaoTalk PC, sign in and keep its interface in Korean.\n3. Double-click the chat room you want Javis to read or send messages to.\n4. Click Connect. Allow about a minute for the first MCP download.",
+      "risk": "This connection uses the KakaoTalk account signed in on your machine, and borrows the machine's mouse, keyboard and clipboard while it works.\n\nRead only (default): check that KakaoTalk is running, list open rooms, read messages and pull links from a room that is already open, see keyword-watch results, stop the watch. Reading still brings the window to the front, clicks into the chat and copies with Ctrl+A, Ctrl+C, so whatever is on your clipboard is replaced by the whole chat.\n\nDraft: adds opening a chat room by name, copying the newest images from KakaoTalk's cache to a folder, and starting a keyword watch. Opening a room marks its messages as seen for the sender, and without an exact name match it may open the wrong room. The copied images are the newest from ALL rooms, not one room. While a watch runs, every few seconds KakaoTalk jumps to the front and the mouse clicks into the chat, so the machine is close to unusable until it stops.\n\nFull access: adds SENDING messages, sending an image from any file on the machine, sending one message to several rooms, and sending with an @ mention. Javis cannot recall a sent message. Sending to several rooms looks each room up by name and, without an exact match, may send into another open chat window. @ mentions can only type Korean names: Vietnamese or English names cannot be typed, so KakaoTalk may mention the wrong person.\n\nKakaoTalk has no API for personal accounts, so this is an unofficial route. Kakao may treat automation as against its terms, rapid sending can look like spam, and the account may be restricted. The MCP is a community project (kronenz); the store pins the exact release whose code it read.",
+      "steps": [
+        {
+          "text": "Use a native installation of Javis on Windows 10 or 11. This connection does not support Docker, VPS, Linux or macOS."
+        },
+        {
+          "text": "Open KakaoTalk PC, sign in and keep its interface in Korean."
+        },
+        {
+          "text": "Double-click the chat room you want Javis to read or send messages to."
+        },
+        {
+          "text": "Click Connect. Allow about a minute for the first MCP download.",
+          "link_label": "MCP source code"
+        }
+      ],
+      "setup": {
+        "links": [
+          {
+            "label": "MCP source code"
+          }
+        ]
+      }
     }
   }
 }

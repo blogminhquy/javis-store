@@ -28,6 +28,8 @@ steps:
   verify_agent: nd-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Turn an article into a series"
+description_en: "Split a long article into independent posts in a suggested publishing order."
 ---
 
 Từ một bài dài hoặc một tài liệu, tách thành chuỗi post đăng dần, mỗi post đứng một mình vẫn đọc được.

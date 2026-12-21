@@ -23,6 +23,8 @@ steps:
   verify_agent: bh-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Build a sales page"
+description_en: "Develop an offer, draft the page and review its claims."
 ---
 
 Từ sản phẩm ra hồ sơ khách rồi ra bài bán hàng, có bước soát lời hứa quá tay.

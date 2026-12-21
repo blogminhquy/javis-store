@@ -1,6 +1,6 @@
 name: Cloudflare Deploy (Wrangler)
 slug: cloudflare-deploy
-version: 1.0.3
+version: 1.0.4
 description: Deploy Worker và trang web tĩnh lên Cloudflare bằng Wrangler, dùng lại API token của kết nối Cloudflare. Chạy được ở mọi bộ não, kể cả bộ não API không có lệnh shell.
 author: Javis
 enabled: true
@@ -10,3 +10,5 @@ tools:
   - cf_worker_deploy
   - cf_pages_deploy
 hooks: []
+name_en: "Cloudflare Deploy (Wrangler)"
+description_en: "Deploy Workers and static sites using Wrangler in chat with any Javis model. Reuses your Cloudflare API token connection. Live deployments require Full access and Node.js 20 or later on the Javis host."

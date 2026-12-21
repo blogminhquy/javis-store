@@ -122,5 +122,64 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Mức Chỉ đọc (mặc định) chỉ xem sản phẩm, trạng thái duyệt, lỗi tài khoản, nguồn dữ liệu và báo cáo, không sửa được gì trong gian hàng.\n\nMức Ghi nháp cho Javis TẠO nguồn dữ liệu (feed) mới và bắt Google KÉO LẠI một feed ngay. Kéo lại feed làm sản phẩm trong gian hàng đổi theo tệp nguồn ở thời điểm đó.\n\nBản alpha của Google chưa có tool nào sửa giá, sửa hay xoá sản phẩm. Nếu Google thêm tool sửa hoặc xoá dữ liệu đang chạy thì nó chỉ chạy ở mức Toàn quyền; sửa giá hay xoá sản phẩm có hiệu lực ngay trên gian hàng thật.\n\nQuyền Google cấp cho lần đăng nhập này là quyền đọc và ghi Merchant Center (Google không có bản chỉ đọc), nên việc giữ ở mức đọc là do Javis chặn."
+  "risk": "Mức Chỉ đọc (mặc định) chỉ xem sản phẩm, trạng thái duyệt, lỗi tài khoản, nguồn dữ liệu và báo cáo, không sửa được gì trong gian hàng.\n\nMức Ghi nháp cho Javis TẠO nguồn dữ liệu (feed) mới và bắt Google KÉO LẠI một feed ngay. Kéo lại feed làm sản phẩm trong gian hàng đổi theo tệp nguồn ở thời điểm đó.\n\nBản alpha của Google chưa có tool nào sửa giá, sửa hay xoá sản phẩm. Nếu Google thêm tool sửa hoặc xoá dữ liệu đang chạy thì nó chỉ chạy ở mức Toàn quyền; sửa giá hay xoá sản phẩm có hiệu lực ngay trên gian hàng thật.\n\nQuyền Google cấp cho lần đăng nhập này là quyền đọc và ghi Merchant Center (Google không có bản chỉ đọc), nên việc giữ ở mức đọc là do Javis chặn.",
+  "i18n": {
+    "en": {
+      "name": "Google Merchant Center",
+      "description": "Google Merchant Center through Google's own MCP server (alpha): products, approval status, account issues, data sources (feeds), performance reports. Read-only by default. Sign in with Google in the dashboard, works on a VPS, nothing to install.",
+      "risk": "Read only shows products, approval issues, data sources and reports. Draft access can create feeds and trigger immediate imports that affect live product data. Review data sources before refreshing. Google's alpha tool set may change.",
+      "steps": [
+        {
+          "text": "If you have already connected Google Ads, Gmail or Calendar, you can use the same Google Cloud project."
+        },
+        {
+          "text": "Choose or create a project in Google Cloud and enable the Merchant API.",
+          "link_label": "Enable Merchant API"
+        },
+        {
+          "text": "As a Merchant Center administrator, register the project under Settings, Merchant API or Developer registration.",
+          "link_label": "Open Merchant Center"
+        },
+        {
+          "text": "Select External on the OAuth consent screen and add your email under Test users.",
+          "link_label": "OAuth consent screen"
+        },
+        {
+          "text": "Under Data Access, add https://www.googleapis.com/auth/content to the scopes.",
+          "link_label": "Open Data Access"
+        },
+        {
+          "text": "Create a Web application OAuth client and add the address below to Authorized redirect URIs.",
+          "link_label": "Create OAuth client"
+        },
+        {
+          "text": "Enter the client ID and secret. Click Connect and sign in with an account that has access to Merchant Center."
+        }
+      ],
+      "guide": "1. If you have already connected Google Ads, Gmail or Calendar, you can use the same Google Cloud project.\n2. Choose or create a project in Google Cloud and enable the Merchant API.\n3. As a Merchant Center administrator, register the project under Settings, Merchant API or Developer registration.\n4. Select External on the OAuth consent screen and add your email under Test users.\n5. Under Data Access, add https://www.googleapis.com/auth/content to the scopes.\n6. Create a Web application OAuth client and add the address below to Authorized redirect URIs.\n7. Enter the client ID and secret. Click Connect and sign in with an account that has access to Merchant Center.",
+      "setup": {
+        "links": [
+          {
+            "label": "Enable Merchant API"
+          },
+          {
+            "label": "Open Merchant Center"
+          },
+          {
+            "label": "Configure scopes in Data Access"
+          }
+        ]
+      },
+      "fields": {
+        "client_id": {
+          "label": "Client ID",
+          "placeholder": "Enter Client ID"
+        },
+        "client_secret": {
+          "label": "Client secret",
+          "placeholder": "Enter Client secret"
+        }
+      }
+    }
+  }
 }

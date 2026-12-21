@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.google-workspace
-version: 1.0.4
-name: {vi: "Google Workspace (Gmail, Lịch, Drive, Docs)"}
-description: {vi: "Gmail, Calendar, Drive, Docs, Sheets, Slides, Forms, Tasks... trong MỘT kết nối. Tạo OAuth client 1 lần, khoảng 10 phút, có hướng dẫn từng bước. Lần đầu gọi tool Google, trình duyệt TRÊN MÁY CHẠY JAVIS mở ra để bấm đồng ý, nên máy phải có màn hình."}
+version: 1.0.5
+name: {vi: "Google Workspace (Gmail, Lịch, Drive, Docs)", en: "Google Workspace (Gmail, Calendar, Drive, Docs)"}
+description: {vi: "Gmail, Calendar, Drive, Docs, Sheets, Slides, Forms, Tasks... trong MỘT kết nối. Tạo OAuth client 1 lần, khoảng 10 phút, có hướng dẫn từng bước. Lần đầu gọi tool Google, trình duyệt TRÊN MÁY CHẠY JAVIS mở ra để bấm đồng ý, nên máy phải có màn hình.", en: "Access Gmail, Calendar, Drive, Docs, Sheets, Slides, Forms and Tasks from one connection. Set up an OAuth client once. The first Google tool call opens a browser on the computer running Javis, so it needs a display."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"
