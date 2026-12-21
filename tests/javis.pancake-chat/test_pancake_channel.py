@@ -10,7 +10,7 @@ the transport itself:
 3. The plugin's Check page route answers one option with the network, and never echoes the token on a refusal.
 4. An account is created through POST /channels/accounts; a Facebook page needs the duplicate acknowledgement.
 5. The poller: the first look is history (nothing answered), a new customer message is answered once, Javis's own
-   reply is not taken for a staff reply, a staff reply goes to the inbox as staff, the page's auto message is ignored,
+   reply is not taken for a staff reply, a staff reply goes to the inbox as staff, the page's auto message is kept as context,
    a photo is downloaded, and a restart neither answers again nor misses the next message.
 6. Replying from the inbox (gui, send_file), settings validation, a bad token stops the poller with a clear error.
 9. Comments (1.3.0): old comments are history when comments switch on, a new comment becomes a `cmt:` thread with its
@@ -328,8 +328,26 @@ async def scenario():
         add_msg(SHOP, "c1", {"id": SHOP}, "", attachments=[{"type": "system_message", "url": ""}])
         k = len(events)
         await b.poll_once(cl)
-        check("5. a flagged automation and a system card are ignored", len(answers) == 1 and len(events) == k,
-              events[k:])
+        check("5. only the greeting is kept as automatic context",
+              len(answers) == 1 and [e[0] for e in events[k:]] == ["automatic_sent"], events[k:])
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_name": " Public API "}, "From another bot")
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_name": "Lan"}, "Ad", attachments=[{"type": "ad_click"}])
+        add_msg(SHOP, "c1", {"id": "cus-1"}, "", attachments=[{"type": "come_from_tiktok_ads"}])
+        add_msg(SHOP, "c1", {"id": "cus-1"}, "Tiktok Ads")
+        DB["msgs"][(SHOP, "c1")][-1]["id"] = "ttads_231"
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_name": "Public API"}, "Dạ em chào chị, shop còn hàng ạ")
+        k = len(events)
+        await b.poll_once(cl)
+        check("5. ad cards and Public API are automatic, a changed-id echo is not recorded twice",
+              len(answers) == 1 and [e[0] for e in events[k:]] == ["automatic_sent"] * 4, events[k:])
+        k = len(events)
+        ad_at = CLOCK[0] - 5
+        tick(120)
+        add_msg(SHOP, "c1", {"id": SHOP}, "Greeting", at=ad_at)
+        await b.poll_once(cl)
+        check("5. a greeting delivered two minutes after its ad uses the source time",
+              [e[0] for e in events[k:]] == ["automatic_sent"], events[k:])
+        k = len(events)
         # Issue #2448: a reply typed in the marketplace's seller app comes back as the page, with no staff name.
         add_msg(SHOP, "c1", {"id": SHOP, "name": "Shop Demo"}, "Dạ shop gửi chị bảng size nhé")
         add_msg(SHOP, "c1", {"id": SHOP, "name": "Shop Demo"}, "",
@@ -342,6 +360,14 @@ async def scenario():
         fl = (new[1][1].get("files") if len(new) > 1 else None) or []
         check("5. a picture the staff sent is downloaded into the event's files", len(fl) == 1
               and fl[0]["kind"] == "image" and fl[0]["name"] == "img.jpg" and Path(fl[0]["path"]).is_file(), new[1:])
+        k = len(events)
+        r = c.post(f"/channels/accounts/{acc_id}/update", data={"settings": json.dumps({"unnamed_page": "automatic"})})
+        add_msg(SHOP, "c1", {"id": SHOP}, "Another greeting")
+        add_msg(SHOP, "c1", {"id": SHOP, "admin_name": "Lan"}, "Staff")
+        await b.poll_once(cl)
+        check("5. opt-in ignores only anonymous page messages for handoff", r.status_code == 200
+              and [e[0] for e in events[k:]] == ["automatic_sent", "staff_sent"], events[k:])
+        c.post(f"/channels/accounts/{acc_id}/update", data={"settings": json.dumps({"unnamed_page": "detect"})})
         # A message that reaches Pancake late, with a time before what was already read, is still read once.
         mark = b._state["marks"]["c1"][1]
         add_msg(SHOP, "c1", {"id": SHOP, "admin_id": "a1", "admin_name": "Lan"}, "Tin về trễ", at=int(mark) - 20)
@@ -478,10 +504,51 @@ if hasattr(channels, "_network_logos"):        # a Javis that reads NETWORK_LOGO
     check("8. the inbox gets Shopee with its logo and TikTok Shop by name", nl.get("shopee", {}).get("logo_svg")
           and nl.get("tiktok_shop", {}).get("nhan") == "TikTok Shop" and nl.get("tokopedia", {}).get("logo_svg") == "",
           sorted(nl))
+async def group_scenario():
+    import httpx
+    page = "pzl_100"
+    TOKENS[page] = "zalo-test"
+    token = json.dumps({"page_id": page, "page_access_token": TOKENS[page]})
+    verified = await m.verify_token(token)
+    check("group capability for personal Zalo pages", verified.get("vao_duoc_nhom") and ui.get("co_nhom"), verified)
+    check("group signals in either API response",
+          m._is_group("other", {"from": {"is_group": True}}, {})
+          and m._is_group("other", {}, {"customers": [{"is_group_customer": True}]}))
+    calls = []
+    events = []
+
+    async def answer(text, meta, progress):
+        calls.append((text, meta))
+        return {"text": "", "files": []}
+
+    async def event(kind, payload):
+        events.append((kind, payload))
+
+    b = m.PancakeBot(token, "", answer, event_fn=event, account_id=acc_id)
+    chat = "pzl_g_123"
+    async with httpx.AsyncClient() as cl:
+        add_msg(page, chat, {"id": "u"}, "old")
+        await b.poll_once(cl)
+        for uid, name in (("pzl_u_1", "staff"), ("pzl_u_2", "Bình"), ("pzl_u_3", "Lan")):
+            add_msg(page, chat, {"id": uid, "uid": uid, "name": name}, "Hello", customer=(chat, "Group A"))
+        await b.poll_once(cl)
+        await asyncio.gather(*list(b._current.values()))
+        check("group identity and actual customer are distinct", len(calls) == 1
+              and calls[0][1]["chat_type"] == "group" and calls[0][1]["chat_title"] == "Group A"
+              and calls[0][1]["user_id"] == "pzl_u_3" and calls[0][1]["user_name"] == "Lan", calls)
+        check("group discovered, configured uid and name are confirmed staff",
+              [e[0] for e in events] == ["thay_nhom", "staff_sent", "staff_sent"]
+              and all(e[1]["confirmed_staff"] and e[1]["chat_type"] == "group" for e in events[1:]), events)
+    b.stop()
+
+
+r = c.post(f"/channels/accounts/{acc_id}/update", data={"settings": json.dumps({"group_staff": "pzl_u_1, BÌNH"})})
+check("group staff saved on the account", r.status_code == 200, r.text)
+asyncio.run(group_scenario())
 ok, why = m.clean_settings({"poll_seconds": "15"})
 check("6. clean_settings keeps a valid number", ok == {"poll_seconds": 15} and not why, (ok, why))
 check("6. settings spec: poll interval and comment mode",
-      [x["key"] for x in m.account_settings_spec()] == ["poll_seconds", "comments"]
+      [x["key"] for x in m.account_settings_spec()] == ["poll_seconds", "comments", "unnamed_page", "group_staff"]
       and [o["value"] for o in m.account_settings_spec()[1]["options"]] == ["inbox", "reply", "off"])
 ok, why = m.clean_settings({"poll_seconds": "15", "comments": "reply"})
 check("6. clean_settings keeps a comment mode", ok == {"poll_seconds": 15, "comments": "reply"}, (ok, why))

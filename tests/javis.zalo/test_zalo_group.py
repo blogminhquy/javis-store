@@ -176,6 +176,14 @@ check("lệnh đúng: msg send <nhóm> <nội dung> -t 1 --mention pos:uid:len",
       a == ["msg", "send", "g1", "@Minh Quý họp lúc 9h nhé", "-t", "1", "--mention", "0:1001:9"], a)
 check("chạy trong HOME của đúng tài khoản", RAN[-1]["home"] == "/state/zalo-a")
 
+fake_world(local=MEMBERS, replies=[{"rc": 0, "out": SENT, "err": ""} for _ in range(2)])
+first_send = call(P._send_mention, {"thread_id": "g1", "text": "Please review", "mentions": ["1001", "1002"]})
+r = call(P._send_mention, {"thread_id": "g1", "text": "Please check", "mentions": ["1003"]})
+check("a second call in the same group uses only this request's recipient",
+      [m["uid"] for m in ans(first_send)["mentions"]] == ["1001", "1002"]
+      and [m["uid"] for m in ans(r)["mentions"]] == ["1003"]
+      and len(cli_args()[cli_args().index("--mention") + 1:]) == 1, r)
+
 fake_world(local=MEMBERS, replies=[{"rc": 0, "out": SENT, "err": ""}])
 r = call(P._send_mention, {"thread_id": "g1", "text": "- nhờ @Hùng làm giúp", "mentions": [{"name": "Hùng", "uid": "1003"}]})
 a = cli_args()
@@ -422,6 +430,10 @@ check("schema bắt buộc đúng tham số", by["zalo_send_mention"]["schema"][
       and by["zalo_create_reminder"]["schema"]["required"] == ["thread_id", "title", "time"])
 check("mô tả tool phân biệt nhắc hẹn Zalo với nhắc hẹn riêng của Javis (tránh model nhầm hai loại)",
       "javis_schedule" in by["zalo_create_reminder"]["description"])
+check("chỉ tag người trong yêu cầu hiện tại, thêm ai phải được đồng ý",
+      "yêu cầu hiện tại" in by["zalo_send_mention"]["description"]
+      and "đồng ý trước khi gửi" in by["zalo_send_mention"]["description"]
+      and "yêu cầu hiện tại" in by["zalo_send_mention"]["schema"]["properties"]["mentions"]["description"])
 check("mô tả dặn hỏi lại khi trùng tên, không đoán", "HỎI LẠI" in by["zalo_send_mention"]["description"])
 
 check("không dùng em dash trong plugin và test này", chr(0x2014) not in open(__file__, encoding="utf-8").read()

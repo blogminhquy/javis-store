@@ -84,7 +84,8 @@ MAX_MARKS = 600             # chats whose last-read time is remembered
 MAX_TEXT = 1800             # characters per message sent; a longer answer goes out as several
 MAX_FILE_MB = 25            # Pancake takes up to 30 MB on Shopee, less elsewhere
 MAX_DOWNLOAD_MB = 20
-SENT_MEMORY_S = 900         # how long a text Javis sent is recognised when it comes back in the chat
+SENT_MEMORY_S = 900         # message ids and files
+TEXT_ECHO_S = 120
 LATE_SYNC_S = 300           # a message may reach Pancake this long after a newer one (see `_read_chat`)
 MAX_COMMENT = 1000          # characters of one reply under a comment (a comment answer is never split into several)
 MAX_POST_TEXT = 300
@@ -109,14 +110,14 @@ SPEC = KenhSpec(
     lay_token=("Trong Pancake (pages.fm), mở page rồi vào Cài đặt, Công cụ: chép Page ID và Page Access Token "
                "(đã có token thì đừng tạo lại). Dán vào hai ô dưới, bấm Kiểm tra page."),
     tom_tat=("Hộp thư Shopee, TikTok Shop, Lazada, TikTok, LINE... qua tài khoản Pancake của shop. Mỗi page một tài "
-             "khoản, chỉ chat riêng."),
-    nang_luc={"nhom": False, "gui_chu": True, "gui_file": True},
+             "khoản, hỗ trợ cả nhóm Zalo."),
+    nang_luc={"nhom": True, "gui_chu": True, "gui_file": True},
     en={
         "lay_token": ("In Pancake (pages.fm), open the page, then Settings, Tools: copy the Page ID and the Page Access "
                       "Token (if the page already has a token, do not create a new one). Paste both below and press "
                       "Check page."),
         "tom_tat": ("Shopee, TikTok Shop, Lazada, TikTok, LINE... inboxes through the shop's Pancake account. One page "
-                    "per account, private chats only."),
+                    "per account, including Zalo groups."),
     },
     logo_svg=('<circle cx="11" cy="12" r="10" fill="#1D6CF2"/><circle cx="11" cy="12" r="4.2" fill="#fff"/>'
               '<path d="M11 10.2h13v3.6H11z" fill="#fff"/><path d="M16.4 12l6.1-3.1v6.2z" fill="#1D6CF2"/>'
@@ -328,7 +329,7 @@ async def verify_token(token: str) -> dict:
     r = await check_page(cr)
     if not r.get("ok"):
         return r
-    return {"ok": True, "username": cr["page_id"], "bot_name": r["name"], "vao_duoc_nhom": False,
+    return {"ok": True, "username": cr["page_id"], "bot_name": r["name"], "vao_duoc_nhom": cr["page_id"].startswith("pzl_"),
             "account_type": r["network"], "network": r["network"],
             "meta": {"network": r["network"], "page_id": cr["page_id"]}}
 
@@ -350,6 +351,13 @@ def account_settings_spec() -> list:
     c = COMMENT_SETTING
     out.append({"key": c["key"], "nhan": localefmt.chu(c["vi"], c["en"]), "default": c["default"],
                 "options": [{"value": v, "nhan": localefmt.chu(vi, en)} for v, vi, en in c["options"]]})
+    out.append({"key": "unnamed_page", "default": "detect",
+                "nhan": localefmt.chu("Tin page không có tên nhân viên", "Page messages without a staff name"),
+                "options": [{"value": "detect", "nhan": localefmt.chu("Nhận diện theo thời gian", "Detect by timing")},
+                            {"value": "automatic", "nhan": localefmt.chu("Luôn coi là tự động", "Always automatic")}]})
+    out.append({"key": "group_staff", "type": "text", "default": "",
+                "nhan": localefmt.chu("Nhân viên trong nhóm Zalo (UID hoặc tên, cách nhau bằng dấu phẩy)",
+                                       "Zalo group staff (UIDs or names, separated by commas)")})
     return out
 
 
@@ -379,7 +387,33 @@ def clean_settings(data) -> tuple:
         out[COMMENT_SETTING["key"]] = mode
     elif mode:
         return None, localefmt.chu("Chế độ bình luận không hợp lệ.", "The comment mode is not valid.")
+    unnamed = str(data.get("unnamed_page") or "").strip()
+    if unnamed in ("detect", "automatic"):
+        out["unnamed_page"] = unnamed
+    elif unnamed:
+        return None, localefmt.chu("Cách nhận diện tin page không hợp lệ.", "Invalid page message setting.")
+    if "group_staff" in data:
+        raw = data["group_staff"]
+        if not isinstance(raw, str) or len(raw) > 4000:
+            return None, localefmt.chu("Danh sách nhân viên tối đa 4000 ký tự.",
+                                       "The staff list can contain up to 4000 characters.")
+        out["group_staff"] = ", ".join(x.strip() for x in raw.split(",") if x.strip())
     return out, ""
+
+
+def _sender_settings(account_id: str, group=False) -> tuple:
+    import channel_accounts
+    meta = (channel_accounts.get_account(account_id) or {}).get("meta") or {}
+    names = (meta.get("group_staff") or "") if group else ""
+    return {x.strip().casefold() for x in names.split(",") if x.strip()}, meta.get("unnamed_page") == "automatic"
+
+
+def _is_group(cid: str, conv: dict, data: dict) -> bool:
+    return (cid.startswith("pzl_g_")
+            or any(isinstance(f, dict) and f.get("is_group") is True
+                   for f in (conv.get("from"), data.get("conv_from")))
+            or any(isinstance(c, dict) and c.get("is_group_customer") is True
+                   for src in (conv, data) for c in src.get("customers") or []))
 
 
 def comment_mode(account_id: str) -> str:
@@ -584,7 +618,7 @@ _SENT_FILES: dict = {}
 def _remember_sent(page_id: str, chat: str, mid: str, text: str) -> None:
     now = time.time()
     if mid:
-        _SENT_IDS[mid] = now
+        _SENT_IDS[(page_id, chat, mid)] = now
     if text:
         _SENT_TEXTS.setdefault((page_id, chat), []).append((text.strip(), now))
     if len(_SENT_IDS) > 5000:
@@ -627,11 +661,11 @@ def _has_media(m: dict) -> bool:
 
 
 def _was_sent_by_javis(page_id: str, chat: str, mid: str, text: str) -> bool:
-    if mid and mid in _SENT_IDS:
+    if mid and (page_id, chat, mid) in _SENT_IDS:
         return True
     now = time.time()
     text = str(text or "").strip()
-    return bool(text) and any(x == text and now - t < SENT_MEMORY_S for x, t in _SENT_TEXTS.get((page_id, chat), []))
+    return bool(text) and any(x == text and now - t < TEXT_ECHO_S for x, t in _SENT_TEXTS.get((page_id, chat), []))
 
 
 # ---- Transport --------------------------------------------------------------------------
@@ -812,11 +846,13 @@ class PancakeBot(HangLuot):
         newest = max([mark] + [_ts(m.get("inserted_at")) for m in msgs])
         handed = 0
         card = None
+        _, auto = _sender_settings(self.account_id)
+        triggers = self._trigger_times(msgs)
         for m in fresh:
             mid = str(m["id"])
             self._mark_seen(mid)
             f = m.get("from") if isinstance(m.get("from"), dict) else {}
-            who = self._who(m, str(f.get("id") or ""), chat)
+            who = self._who(m, str(f.get("id") or ""), chat, triggers=triggers, auto=auto)
             if who == "customer":
                 text = await self._message_text(client, m, chat)
                 if not text:
@@ -825,8 +861,8 @@ class PancakeBot(HangLuot):
                     card = await self._post_card(client, str(conv.get("post_id") or ""))
                 handed += 1
                 await self._on_comment(client, chat, text, m, card)
-            elif who == "staff":
-                await self._on_staff(client, chat, m, str(f.get("name") or ""))
+            elif who in ("staff", "seller", "automatic"):
+                await self._on_staff(client, chat, m, str(f.get("name") or ""), who=who)
         st["marks"][cid] = [conv_updated, newest]
         return handed
 
@@ -898,51 +934,74 @@ class PancakeBot(HangLuot):
         fresh.sort(key=lambda m: _ts(m.get("inserted_at")))
         newest = max([mark] + [_ts(m.get("inserted_at")) for m in msgs])
         handed = 0
+        group = _is_group(cid, conv, data)
+        staff, auto = _sender_settings(self.account_id, group and self.network == "zalo")
+        triggers = self._trigger_times(msgs, group, staff)
+        if group and fresh and self.event_fn:
+            await self.event_fn("thay_nhom", {"chat_id": cid, "chat_title": cust_name, "account_id": self.account_id})
         for m in fresh:
             mid = str(m["id"])
             self._mark_seen(mid)
-            who = self._who(m, cust_id, cid)
+            who = self._who(m, cust_id, cid, group=group, staff=staff, triggers=triggers, auto=auto)
             if who == "customer":
                 text = await self._message_text(client, m, cid)
                 if text:
                     handed += 1
-                    await self._on_customer(client, cid, text, m, cust_id, cust_name, conv.get("tags"))
-            elif who == "staff":
-                await self._on_staff(client, cid, m, cust_name)
+                    await self._on_customer(client, cid, text, m, cust_id, cust_name, conv.get("tags"), group)
+            elif who in ("staff", "seller", "automatic"):
+                await self._on_staff(client, cid, m, cust_name, group, who=who)
         st["marks"][cid] = [conv_updated, newest]
         return handed
 
-    def _who(self, m: dict, cust_id: str, chat: str) -> str:
-        """customer | staff | javis | automatic: who wrote this message. Anything the page side wrote is never
-        answered: Javis's own replies, a staff member's (the bot steps aside), and the page's automatic messages."""
+    def _author(self, m, group=False, staff=None):
         f = m.get("from") if isinstance(m.get("from"), dict) else {}
+        if str(m.get("id") or "").startswith("ttads_") or any(
+                isinstance(a, dict) and str(a.get("type")).lower() in ("ad_click", "come_from_tiktok_ads")
+                for a in m.get("attachments") or []):
+            return "ad"
+        admin = str(f.get("admin_name") or "").strip()
+        if f.get("ai_generated") or f.get("is_automated") or admin.casefold() == "public api":
+            return "automatic"
+        if admin:
+            return "staff"
+        # In a group a uid can belong to any participant. Names only affect handoff, never privileges.
+        sender = str(f.get("id") or f.get("uid") or "")
+        if f.get("admin_id") or sender == self.page_id or (not group and f.get("uid")):
+            return "seller"
+        if group and staff:
+            name = str(f.get("name") or "").strip().casefold()
+            if (any(str(f.get(k) or "").strip().casefold() in staff for k in ("id", "uid"))
+                    or (not name.startswith("pzl_u_") and name in staff)):
+                return "staff"
+        return "customer"
+
+    def _trigger_times(self, msgs, group=False, staff=None):
+        # Use the provider's clock across the full response, including ad cards seen in an earlier poll.
+        return [_ts(m.get("inserted_at")) for m in msgs
+                if self._author(m, group, staff) in ("ad", "customer") and not m.get("is_removed")]
+
+    def _who(self, m: dict, cust_id: str, chat: str, *, group=False, staff=None, triggers=(), auto=False) -> str:
         mid = str(m.get("id") or "")
-        if mid and mid in _SENT_IDS:
+        if mid and (self.page_id, chat, mid) in _SENT_IDS:
             _file_sent_by_javis(self.page_id, chat, mid)
             return "javis"
-        staff = bool(f.get("admin_id") or f.get("uid") or f.get("admin_name"))
-        automatic = bool(f.get("ai_generated") or f.get("is_automated"))
-        if not (staff or automatic or str(f.get("id") or "") == self.page_id):
-            # The customer. Checked BEFORE the text match below: a customer who answers "Dạ" right after the bot said
-            # "Dạ" must still be heard.
-            return "customer"
+        who = self._author(m, group, staff)
+        if who == "ad":
+            return "automatic"
+        if who == "customer":
+            return who  # a customer repeating the bot's words is still a customer
         words = message_words(m)
         if _was_sent_by_javis(self.page_id, chat, "", words):
             return "javis"
         if not words and _has_media(m) and _file_sent_by_javis(self.page_id, chat):
             return "javis"
-        if automatic:
-            return "automatic"
-        if staff:
-            return "staff"
-        if not words and not _has_media(m):
-            return "automatic"   # a system card or template of the page, nothing a person wrote
-        # The page itself, with no staff name and no automation flag (issue #2448): what the shop typed in the
-        # marketplace's own seller app (Shopee, TikTok Shop) and Pancake synced back looks exactly like the
-        # marketplace's or the page's auto-reply. It goes on as staff, and Javis OS tells an automatic reply apart by
-        # its timing (`chatbot_runtime.is_auto_reply` against the customer's `received_at`, and nothing before the
-        # customer ever wrote), as it does for Messenger and Zalo OA, where every echo the bot did not send is staff.
-        return "staff"
+        if who == "seller":
+            # #2448: a real seller-app reply can lack a name too. Keep it unless the account
+            # opts out, or Pancake timestamps identify a greeting (#2568, same window as Javis).
+            at = _ts(m.get("inserted_at"))
+            if auto or any(t and -2 <= at - t < 10 for t in triggers):
+                return "automatic"
+        return who
 
     async def _message_text(self, client, m: dict, chat: str) -> str:
         parts = []
@@ -998,13 +1057,15 @@ class PancakeBot(HangLuot):
         dest.write_bytes(data)
         return dest
 
-    async def _on_customer(self, client, chat: str, text: str, m: dict, cust_id: str, cust_name: str, tags=None):
+    async def _on_customer(self, client, chat: str, text: str, m: dict, cust_id: str, cust_name: str, tags=None, group=False):
         if self._stop:
             return
         self.last_inbound = time.time()
+        f = m.get("from") if isinstance(m.get("from"), dict) else {}
         meta = {
-            "platform": CHANNEL, "chat_id": chat, "chat_type": "private", "chat_title": cust_name,
-            "user_name": cust_name, "username": "", "user_id": cust_id or chat,
+            "platform": CHANNEL, "chat_id": chat, "chat_type": "group" if group else "private", "chat_title": cust_name,
+            "user_name": str(f.get("name") or "") if group else cust_name, "username": "",
+            "user_id": str(f.get("id") or f.get("uid") or "") if group else cust_id or chat,
             "message_id": str(m.get("id") or ""), "bot_username": self.bot_username,
             "mentioned": False, "reply_to_bot": False, "network": self.network,
             "labels": [t["text"].strip() for t in (tags if isinstance(tags, list) else [])
@@ -1017,15 +1078,23 @@ class PancakeBot(HangLuot):
             return
         await self._dispatch(client, chat, text, meta)
 
-    async def _on_staff(self, client, chat: str, m: dict, cust_name: str):
-        """A shop staff member answered (in Pancake or the marketplace's seller app): the inbox shows the words and the
-        pictures or files they sent, and the bot steps aside (core rule)."""
+    async def _on_staff(self, client, chat: str, m: dict, cust_name: str, group=False, who="staff"):
+        """Keep the business side of a chat in the inbox. Unidentified seller replies still use the core timing check."""
         if not self.event_fn:
             return
         try:
             files, notes = await self._staff_files(client, m, chat)
             words = "\n".join(notes + ([message_words(m)] if message_words(m) else [])).strip()
-            await self.event_fn("staff_sent", {
+            if not words and not files and str(m.get("id") or "").startswith("ttads_"):
+                words = localefmt.chu("[Quảng cáo TikTok]", "[TikTok ad]")
+            if not words and not files:
+                return
+            f = m.get("from") if isinstance(m.get("from"), dict) else {}
+            await self.event_fn("automatic_sent" if who == "automatic" else "staff_sent", {
+                "chat_type": "group" if group else "private", "network": self.network,
+                "confirmed_staff": who == "staff",
+                "sender_name": str(f.get("admin_name") or (f.get("name") if group else "") or ""),
+                "sender_id": str(f.get("admin_id") or f.get("uid") or f.get("id") or ""),
                 "chat_id": chat, "account_id": self.account_id, "customer_name": cust_name,
                 "platform": CHANNEL, "text": words, "message_id": str(m.get("id") or ""),
                 "files": files, "ts": _ts(m.get("inserted_at")) or time.time()})
@@ -1043,6 +1112,8 @@ class PancakeBot(HangLuot):
             url = str(a.get("url") or "")
             if kind in ("template", "system_message"):
                 continue
+            if kind in ("ad_click", "come_from_tiktok_ads"):
+                notes.append(localefmt.chu("[Quảng cáo TikTok]", "[TikTok ad]"))
             if kind == "sticker":
                 notes.append("[sticker]")
                 continue

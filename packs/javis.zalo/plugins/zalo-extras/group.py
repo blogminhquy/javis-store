@@ -673,7 +673,9 @@ def register(ctx):
         name="zalo_send_mention",
         description=(
             "Gửi tin vào NHÓM Zalo và TAG ĐÚNG NGƯỜI (người được tag nhận thông báo, tên tô xanh). Dùng thay zalo_send_message mỗi khi "
-            "cần @ ai đó. Chỉ cần nói TÊN, tool tự tìm uid thật; trùng tên hoặc không thấy thì báo lỗi kèm ứng viên để bạn HỎI LẠI "
+            "cần @ ai đó. Chỉ tag người được nêu trong yêu cầu hiện tại. Không dùng lại danh sách tag từ tin trước, "
+            "kể cả khi gửi vào cùng nhóm. Muốn thêm người khác, phải hỏi và được người dùng đồng ý trước khi gửi. "
+            "Chỉ cần nói TÊN, tool tự tìm uid thật; trùng tên hoặc không thấy thì báo lỗi kèm ứng viên để bạn HỎI LẠI "
             "người dùng, đừng đoán. Tham số: thread_id (id nhóm), text (nội dung; viết @Tên ở chỗ muốn tag, không viết thì tên được "
             "chèn ở đầu tin), mentions (danh sách tên hoặc uid, hoặc {name, uid}), mention_all=true để @All (chỉ khi người dùng "
             "yêu cầu rõ)."
@@ -685,7 +687,7 @@ def register(ctx):
             "mentions": {"type": "array", "items": {"anyOf": [
                 {"type": "string"},
                 {"type": "object", "properties": {"name": {"type": "string"}, "uid": {"type": "string"}}}]},
-                "description": "người cần tag: tên (\"Minh Quý\", \"@minhquy\"), uid, hoặc {name, uid}"},
+                "description": "chỉ người được nêu trong yêu cầu hiện tại: tên (\"Minh Quý\", \"@minhquy\"), uid, hoặc {name, uid}"},
             "mention_all": {"type": "boolean", "description": "tag cả nhóm (@All). Chỉ khi được yêu cầu rõ."}, **_CONN},
             "required": ["thread_id", "text"]},
     )

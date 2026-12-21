@@ -74,14 +74,26 @@ Pancake tính thêm **1 suất kết nối** cho mỗi page bật webhook. Panca
 lỗi nhiều; lúc đó Javis vẫn tự hỏi 2 phút một lần, và sau 30 phút không thấy webhook thì quay về hỏi
 vài giây một lần, khách vẫn được trả lời.
 
+## Nhóm Zalo cá nhân
+
+Với page `pzl_`, chọn các nhóm bot được trả lời trong cài đặt bot. Khi có tin mới, nhóm chưa chọn
+sẽ hiện trong danh sách chờ. Pancake có thể không báo ai được tag, nên hãy dùng chế độ Tự đánh giá
+hoặc trả lời mọi tin trong nhóm đã chọn nếu chế độ chỉ trả lời khi được gọi không nhận được tag.
+
+Ở cài đặt tài khoản Pancake, nhập UID hoặc tên hiển thị của từng nhân viên vào ô **Nhân viên trong
+nhóm Zalo**, cách nhau bằng dấu phẩy. Ưu tiên UID như `pzl_u_123` vì hai người có thể trùng tên.
+Bot không trả lời tin của các nick này. Đặt số phút nhường tay trên bot để nó tạm im sau tin nhân viên.
+
 ## Những điều nên biết trước
 
 - **Luật sàn:** Shopee và TikTok Shop phạt shop khi chat kéo khách ra ngoài sàn (xin số điện thoại,
   mời qua Zalo, gửi link ngoài). Hãy dặn rõ điều này trong file Agent của bot.
-- **Nhân viên trả lời trên Pancake** hoặc ngay trên app người bán của sàn (Shopee, TikTok Shop) thì
-  tin đó, kể cả ảnh và file, hiện trong Hộp thư của Javis và bot tự nhường, như với Zalo OA hay
-  Messenger.
-- **Tin tự động của page** (lời chào, trả lời nhanh của sàn) không làm bot nhường và không được bot
-  trả lời lại. Tin sàn tự trả lời mà không đánh dấu tự động vẫn hiện trong Hộp thư như tin của shop.
+- Khi Pancake cung cấp tên nhân viên, Javis ghi nhận người đã trả lời và nhường tay theo cài đặt của bot.
+- Quảng cáo TikTok, lời chào tự động và tin từ Public API không làm bot nhường tay. Mặc định,
+  Javis dùng giờ gửi trên Pancake để nhận diện lời chào ngay sau quảng cáo hoặc tin khách.
+  Các tin page không tên khác được xử lý như tin từ app người bán, kể cả ảnh và file.
+- Nếu page chỉ gửi tin tự động khi không có tên nhân viên, vào cài đặt tài khoản Pancake,
+  chọn **Tin page không có tên nhân viên** rồi chọn **Luôn coi là tự động**. Khi đó tin từ app
+  người bán thiếu tên nhân viên cũng không làm bot nhường tay.
 - Javis mặc định hỏi Pancake 10 giây một lần, chỉnh được từ 5 đến 120 giây trong cài đặt của tài
   khoản kênh.

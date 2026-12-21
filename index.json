@@ -158,7 +158,7 @@
         "vi": "Đưa hộp thư và bình luận Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, không cần tên miền (webhook tùy chọn để trả lời tức thì). Kèm một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong.",
         "en": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... chats and comments of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed (optional webhook for instant replies). Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token."
       },
-      "version": "1.3.3",
+      "version": "1.4.0",
       "author": {
         "name": "Javis"
       },
@@ -184,9 +184,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-pancake-chat-1.3.3.zip",
-        "sha256": "9ddc1050dac76a25c125742b4db9c9bfa85406546680d58f8169e38166799a6f",
-        "size": 56088
+        "url": "dist/javis-pancake-chat-1.4.0.zip",
+        "sha256": "0ba7f900c2107f8efd8c2b128bd1156658ebf63f97277398a622f114fd3a60eb",
+        "size": 57163
       }
     },
     {
@@ -2921,7 +2921,7 @@
         "vi": "Đi kèm kết nối Zalo: gửi ảnh và file, tag đúng người trong nhóm, tạo ghi chú, đọc và sửa ghi chú ghim (giữ nguyên ghim), nhắc hẹn, poll, đọc ảnh người ta gửi trong nhóm (ChatGPT trên gói của bạn tả lại nội dung ảnh cho mọi bộ não), và kết bạn: tìm người theo số điện thoại hay tên bạn bè, xem lời mời chờ duyệt và đã gửi, gửi, nhận, từ chối, rút lại lời mời, và đổi tên khách bằng tên gợi nhớ. Cần Javis 0.73.0 trở lên và đã quét QR Zalo ở trang Kết nối.",
         "en": "Goes with the Zalo connection: send images and files, tag the right people in a group, create notes, read and edit pinned notes (the pin stays), reminders and polls, read the images people post in a group (ChatGPT on your plan describes them for every brain), and handle friends: find people by phone or by a friend's name, see pending and sent requests, send, accept, reject and withdraw requests, and rename a contact with a nickname. Needs Javis 0.73.0 or newer and Zalo scanned on the Connections page."
       },
-      "version": "2.1.0",
+      "version": "2.1.1",
       "author": {
         "name": "Javis"
       },
@@ -2932,7 +2932,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-02",
+      "updated": "2026-12-21",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.zalo",
       "icon": "packs/javis.zalo/assets/zalo.png",
       "provides": {
@@ -2941,9 +2941,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-zalo-2.1.0.zip",
-        "sha256": "d1ee748f7f665e0b68c6a196560f346ac02961695536bf57cb1ebee463f88cb4",
-        "size": 46618
+        "url": "dist/javis-zalo-2.1.1.zip",
+        "sha256": "a75720716a4a5c955dc5e2f42812f6f773d05834fd4df42c9fff7b565de0ebba",
+        "size": 46709
       }
     },
     {
