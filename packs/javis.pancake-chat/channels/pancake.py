@@ -906,7 +906,7 @@ class PancakeBot(HangLuot):
                 text = await self._message_text(client, m, cid)
                 if text:
                     handed += 1
-                    await self._on_customer(client, cid, text, m, cust_id, cust_name)
+                    await self._on_customer(client, cid, text, m, cust_id, cust_name, conv.get("tags"))
             elif who == "staff":
                 await self._on_staff(client, cid, m, cust_name)
         st["marks"][cid] = [conv_updated, newest]
@@ -998,7 +998,7 @@ class PancakeBot(HangLuot):
         dest.write_bytes(data)
         return dest
 
-    async def _on_customer(self, client, chat: str, text: str, m: dict, cust_id: str, cust_name: str):
+    async def _on_customer(self, client, chat: str, text: str, m: dict, cust_id: str, cust_name: str, tags=None):
         if self._stop:
             return
         self.last_inbound = time.time()
@@ -1007,6 +1007,8 @@ class PancakeBot(HangLuot):
             "user_name": cust_name, "username": "", "user_id": cust_id or chat,
             "message_id": str(m.get("id") or ""), "bot_username": self.bot_username,
             "mentioned": False, "reply_to_bot": False, "network": self.network,
+            "labels": [t["text"].strip() for t in (tags if isinstance(tags, list) else [])
+                       if isinstance(t, dict) and isinstance(t.get("text"), str) and t["text"].strip()],
             # Pancake's own clock, the one a staff message carries too (`_on_staff` "ts"), so an automatic reply right
             # after this message is told apart however late the poller read the two (`chatbot_runtime.staff_yielding`).
             "received_at": _ts(m.get("inserted_at")) or time.time(),
