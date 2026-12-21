@@ -1,7 +1,7 @@
 {
   "format": "javis-pack-index",
   "format_version": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-21",
   "store": {
     "name": "Kho cài đặt Javis",
     "url": "https://git.javisos.com/javis-store"
@@ -152,17 +152,18 @@
         "vi": "Đưa hộp thư và bình luận Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, không cần tên miền (webhook tùy chọn để trả lời tức thì). Kèm một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong.",
         "en": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... chats and comments of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed (optional webhook for instant replies). Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token."
       },
-      "version": "1.3.2",
+      "version": "1.3.3",
       "author": {
         "name": "Javis"
       },
       "category": "nhan-tin",
       "category_label": {
-        "vi": "Nhắn tin"
+        "vi": "Nhắn tin",
+        "en": "Messaging"
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-15",
+      "updated": "2026-12-21",
       "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/pancake-inbox.md",
       "icon": "packs/javis.pancake-chat/assets/pancake-chat.png",
       "provides": {
@@ -177,9 +178,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-pancake-chat-1.3.2.zip",
-        "sha256": "bc653907a69b0d7e7ae13936c35369c157660c3cf136962e253692fa577b4cda",
-        "size": 55543
+        "url": "dist/javis-pancake-chat-1.3.3.zip",
+        "sha256": "9ddc1050dac76a25c125742b4db9c9bfa85406546680d58f8169e38166799a6f",
+        "size": 56088
       }
     },
     {
@@ -2630,22 +2631,25 @@
       "id": "javis.github",
       "kind": "connector",
       "name": {
-        "vi": "GitHub"
+        "vi": "GitHub",
+        "en": "GitHub"
       },
       "description": {
-        "vi": "Làm việc với code trên GitHub qua MCP chính chủ: đọc và sửa file, tạo nhánh, đẩy commit, mở và trộn Pull Request, issue, review, xem và chạy GitHub Actions, đọc log CI, cảnh báo bảo mật. Bật đủ mọi bộ công cụ, dán Personal Access Token là xong."
+        "vi": "Làm việc với code trên GitHub qua MCP chính chủ: đọc và sửa file, tạo nhánh, đẩy commit, mở và trộn Pull Request, issue, review, xem và chạy GitHub Actions, đọc log CI, cảnh báo bảo mật. Bật đủ mọi bộ công cụ, dán Personal Access Token là xong.",
+        "en": "Read and edit files, create branches, push commits, open and merge pull requests, manage issues and reviews, run GitHub Actions and read CI logs and security alerts. Connect to GitHub's MCP with a personal access token."
       },
-      "version": "1.0.5",
+      "version": "1.0.7",
       "author": {
         "name": "Javis"
       },
       "category": "lap-trinh",
       "category_label": {
-        "vi": "Lập trình"
+        "vi": "Lập trình",
+        "en": "Development"
       },
       "tier": "data",
       "verified": true,
-      "updated": "2026-11-26",
+      "updated": "2026-12-21",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.github",
       "icon": "packs/javis.github/assets/github.png",
       "provides": {
@@ -2654,9 +2658,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-github-1.0.5.zip",
-        "sha256": "2c10ee2eba97a20c0ac52c78f0af584f42e53971e735e0c08a03951d9e81d368",
-        "size": 9774
+        "url": "dist/javis-github-1.0.7.zip",
+        "sha256": "a8f4c7f046e5abb752957953275e1255e92ee48b2ffece3b8ed40d6d485dfa8e",
+        "size": 10597
       }
     },
     {
