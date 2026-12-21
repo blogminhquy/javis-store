@@ -295,11 +295,13 @@ async def scenario():
         n = await b.poll_once(cl)
         check("5. first look is history: nothing answered", n == 0 and not answers, answers)
         add_msg(SHOP, "c1", {"id": "cus-1", "name": "Chị Hoa"}, "Áo size M còn không shop?")
+        DB["convs"][SHOP]["c1"]["tags"] = [None, {"id": 33, "text": " BOT trực "}, {}, {"text": "VIP"}]
         n = await b.poll_once(cl)
         await settle(b)
         check("5. a new customer message is answered once", n == 1 and len(answers) == 1
               and answers[0][0] == "Áo size M còn không shop?", answers)
         meta = answers[0][1] if answers else {}
+        check("5. labels by name, null tags skipped", meta.get("labels") == ["BOT trực", "VIP"], meta)
         check("5. the turn carries chat, customer and network", meta.get("chat_id") == "c1"
               and meta.get("network") == "shopee" and meta.get("user_name") == "Chị Hoa"
               and meta.get("chat_type") == "private", meta)
