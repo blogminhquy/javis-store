@@ -72,5 +72,19 @@
     ]
   },
   "risk": "Mức Chỉ đọc (mặc định) chỉ xem đơn, doanh thu, tồn kho, khách hàng. An toàn.\n\nMức Toàn quyền cho phép Javis TẠO ĐƠN HÀNG, ghi GIAO DỊCH THU CHI, sửa CÔNG NỢ, xuất HOÁ ĐƠN ĐIỆN TỬ, chạy QUẢNG CÁO và tạo voucher/khuyến mãi.\n\nĐây là tiền thật và đơn thật của cửa hàng, nhiều thao tác không hoàn tác được. Chỉ nâng quyền khi bạn thật sự cần Javis thao tác thay mình.\n\nLoop chạy nền không bao giờ được tự tạo đơn hay tiêu tiền, kể cả khi kết nối đã ở mức Toàn quyền.",
-  "default_perm": "readonly"
+  "default_perm": "readonly",
+  "i18n": {
+    "en": {
+      "name": "Pancake POS",
+      "description": "Review orders, revenue, customers, inventory and ads in Pancake POS. Use one API key per shop and add a separate connection for each shop.",
+      "risk": "Full access can place real orders, record payments and expenses, adjust balances and issue invoices. These actions affect revenue and stock. Keep Read only for reporting and restrict your API key to the right shop.",
+      "guide": "Open Pancake POS, Store settings, Apps & API. Create an API key and enter it here. Javis checks it and retrieves the shop name.",
+      "fields": {
+        "api_key": {
+          "label": "API key",
+          "placeholder": "Enter API key"
+        }
+      }
+    }
+  }
 }

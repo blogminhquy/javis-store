@@ -114,5 +114,58 @@
   "risk": "Mức Ghi nháp (mặc định) cho phép Javis soạn nháp thư, tạo lịch, tạo tài liệu, và cả SỬA tài liệu có sẵn lẫn DI CHUYỂN file trong Drive.\nCác tool gộp (manage_event, manage_task...) cũng thuộc mức này, nên Javis sửa và xoá được từng sự kiện lịch hay việc cần làm lẻ.\n\nMức Toàn quyền thêm quyền GỬI EMAIL THẬT và XOÁ file, thư bằng tài khoản Google của bạn.\n\nChỉ cần đọc thì hạ xuống Chỉ đọc.",
   "ghi_da_can_nhac": [
     "generate_trigger_code"
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "name": "Google Workspace (Gmail, Calendar, Drive, Docs)",
+      "description": "Access Gmail, Calendar, Drive, Docs, Sheets, Slides, Forms and Tasks from one connection. Set up an OAuth client once. The first Google tool call opens a browser on the computer running Javis, so it needs a display.",
+      "group_line": "Gmail, Calendar, Drive, Docs and Sheets in ONE connection. Needs a machine with a screen; on a VPS use the separate Calendar and Gmail cards.",
+      "risk": "Draft (the default) lets Javis draft email, create events, create documents, and also EDIT existing documents and MOVE files in Drive.\nJavis can also edit Google Form questions, add or rename tabs, append rows to Sheets, and rename or copy Drive files.\nCombined tools (manage_event, manage_task...) belong here too, so Javis can edit and delete individual calendar events or to-dos.\n\nFull access adds permission to SEND REAL EMAIL, DELETE files and mail, and RUN Apps Script functions from your Google account.\nAlso at this level: SHARE files or calendars with others, delete a whole tab, task list or contact group, create Gmail filters, publish Apps Script.\n\nIf you only need to read, lower it to Read-only.",
+      "guide": "This connection runs ON THE MACHINE WHERE JAVIS IS INSTALLED: the first time a Google tool is called, that machine's own browser\nopens for you to approve. A machine with no screen (a VPS) should use the separate Calendar and Gmail cards instead,\nwhich sign in right inside the dashboard.\n\nOne-time setup, about 10 minutes:\n1. Go to console.cloud.google.com and create a new project, or reuse the one you made for the Calendar/Gmail cards.\n2. Enable the API for each service you want. The four basics: Gmail API, Google Calendar API,\nGoogle Drive API, Google Docs API.\nTo let Javis touch Sheets, Slides, Forms, Contacts or Tasks, also enable the Google Sheets API,\nGoogle Slides API, Google Forms API, People API and Google Tasks API.\nForget one and only that group of tools errors out; the rest keeps working.\n3. OAuth consent screen: choose External, then add your Google email under Test users.\nSkip this and Google blocks the sign-in right away.\n4. Create an OAuth client of type 'Desktop app'.\nThis type needs NO redirect URI at all, unlike the Calendar/Gmail cards, so an empty section is correct.\n5. Download the client's JSON file and drop it on the box below (it fills in the Client ID and Secret),\nor copy those two values by hand.\n6. Fill in the Google email box too, then press Connect.\n\nThe first time Javis calls a Google tool, a browser opens on the machine running Javis. If you see an 'app isn't\nverified' warning, press Advanced, then Continue: this is your own app. Remember to TICK EVERY permission\nbox: untick one and that group of tools dies.",
+      "fields": {
+        "client_id": {
+          "label": "OAuth Client ID",
+          "placeholder": "e.g. xxxx.apps.googleusercontent.com"
+        },
+        "client_secret": {
+          "label": "OAuth Client Secret",
+          "placeholder": "e.g. GOCSPX-..."
+        },
+        "user_email": {
+          "label": "Your Google email (recommended: leave it empty and every tool call asks for the email again)",
+          "placeholder": "e.g. name@gmail.com"
+        }
+      },
+      "steps": [
+        {
+          "text": "BEFORE YOU START: this connection runs on the machine where Javis is installed, and the first tool call opens THAT MACHINE'S browser for you to approve. If Javis runs on a VPS with no screen, skip this card and use the separate Google Calendar and Gmail cards, which sign in right inside the dashboard."
+        },
+        {
+          "text": "Create a new project in Google Cloud, or reuse the one you made for the Calendar/Gmail cards.",
+          "link_label": "Create project"
+        },
+        {
+          "text": "Enable the API for each service you want. The four basics: Gmail API, Google Calendar API, Google Drive API, Google Docs API. To let Javis touch Sheets, Slides, Forms, Contacts or Tasks, also enable the Google Sheets API, Google Slides API, Google Forms API, People API and Google Tasks API. Forget one and only that group of tools errors out; the rest keeps working.",
+          "link_label": "Open API library"
+        },
+        {
+          "text": "OAuth consent screen: choose External, then add your Google email under Test users. Skip this and Google blocks the sign-in right away.",
+          "link_label": "Open consent screen"
+        },
+        {
+          "text": "Create an OAuth client of type 'Desktop app'. This type needs NO redirect URI at all, unlike the Calendar/Gmail cards, so an empty section is correct; don't go looking for it.",
+          "link_label": "Create OAuth client"
+        },
+        {
+          "text": "Download the client's JSON file and drop it on the box below; Javis fills in the Client ID and Secret. Or copy those two values into the two boxes by hand."
+        },
+        {
+          "text": "Fill in the Google email box too, then press Connect. Leave it empty and the server asks which account to use on every tool call."
+        },
+        {
+          "text": "The first time Javis calls a Google tool, a browser opens on the machine running Javis. If you see an 'app isn't verified' warning, press Advanced, then Continue: this is your own app. Remember to TICK EVERY permission box; untick one and that group of tools dies."
+        }
+      ]
+    }
+  }
 }

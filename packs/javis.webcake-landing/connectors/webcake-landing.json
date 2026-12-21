@@ -76,5 +76,24 @@
     ]
   },
   "risk": "Mức Ghi nháp (mặc định) cho phép Javis TẠO và SỬA trang landing thật trong tài khoản của bạn, kể cả trang đang có.\n\nMức Toàn quyền thêm quyền ĐĂNG trang lên công khai. Trang đã đăng là người ngoài xem được ngay.\n\nCoi JWT như mật khẩu: nó vào thẳng tài khoản Webcake của bạn.",
-  "default_perm": "safe"
+  "default_perm": "safe",
+  "i18n": {
+    "en": {
+      "name": "Webcake Landing",
+      "description": "Design and edit Webcake landing pages in chat. Create pages, edit sections and publish. Runs locally via npx with one JWT per account.",
+      "risk": "Draft access creates and edits real landing pages, including existing ones. Full access can publish them to the public. Protect your JWT and preview changes before publishing.",
+      "guide": "Go to webcake.io, Settings, Access codes and create an API key (JWT). Enter it below and protect it like a password.",
+      "group_line": "Run locally using a JWT stored on the Javis host.",
+      "fields": {
+        "api_key": {
+          "label": "Webcake JWT or API key",
+          "placeholder": "Enter Webcake JWT or API key"
+        },
+        "org_id": {
+          "label": "Organization ID (optional for multiple organizations)",
+          "placeholder": "Enter Organization ID (optional for multiple organizations)"
+        }
+      }
+    }
+  }
 }

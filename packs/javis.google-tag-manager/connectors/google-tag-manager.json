@@ -118,5 +118,46 @@
     }
   },
   "default_perm": "readonly",
-  "risk": "Mức Ghi nháp cho Javis tạo và sửa thẻ, trình kích hoạt, biến, thư mục trong không gian làm việc nháp, và tạo phiên bản. Chưa có gì lên website cho tới khi xuất bản.\n\nMức Toàn quyền thêm quyền XUẤT BẢN lên website thật, XOÁ, vứt thay đổi nháp, gộp hay chuyển container. Xuất bản sai có thể làm hỏng đo lường hay quảng cáo đang chạy.\n\nChỉ cần xem cấu hình thì giữ mức Chỉ đọc."
+  "risk": "Mức Ghi nháp cho Javis tạo và sửa thẻ, trình kích hoạt, biến, thư mục trong không gian làm việc nháp, và tạo phiên bản. Chưa có gì lên website cho tới khi xuất bản.\n\nMức Toàn quyền thêm quyền XUẤT BẢN lên website thật, XOÁ, vứt thay đổi nháp, gộp hay chuyển container. Xuất bản sai có thể làm hỏng đo lường hay quảng cáo đang chạy.\n\nChỉ cần xem cấu hình thì giữ mức Chỉ đọc.",
+  "i18n": {
+    "en": {
+      "name": "Google Tag Manager",
+      "description": "Read and edit Google Tag Manager: tags, triggers, variables, versions, and publishing when you allow it. Runs on the Javis machine; one Google sign-in, and it can reuse a Google key saved for another Google service.",
+      "risk": "Draft access can change tags, triggers, variables and folders in workspaces and create versions. Publishing affects live tracking on your site. Review the changes and preview the container before granting Full access.",
+      "steps": [
+        {
+          "text": "If you already connected another Google service, use the option to reuse its key."
+        },
+        {
+          "text": "Open the project that owns the key or create a project and enable the Tag Manager API.",
+          "link_label": "Enable Tag Manager API"
+        },
+        {
+          "text": "On the OAuth consent screen select External and add your Google email under Test users.",
+          "link_label": "OAuth consent screen"
+        },
+        {
+          "text": "Create a Web application OAuth client. Add the address below to Authorized redirect URIs.",
+          "link_label": "Create OAuth client"
+        },
+        {
+          "text": "Drop the downloaded client JSON file below or copy the client ID and secret. Sign in with Google."
+        },
+        {
+          "text": "Your Tag Manager account needs Read to view, Edit to make changes and Publish to publish them."
+        }
+      ],
+      "guide": "1. If you already connected another Google service, use the option to reuse its key.\n2. Open the project that owns the key or create a project and enable the Tag Manager API.\n3. On the OAuth consent screen select External and add your Google email under Test users.\n4. Create a Web application OAuth client. Add the address below to Authorized redirect URIs.\n5. Drop the downloaded client JSON file below or copy the client ID and secret. Sign in with Google.\n6. Your Tag Manager account needs Read to view, Edit to make changes and Publish to publish them.",
+      "fields": {
+        "client_id": {
+          "label": "Client ID",
+          "placeholder": "Enter Client ID"
+        },
+        "client_secret": {
+          "label": "Client secret",
+          "placeholder": "Enter Client secret"
+        }
+      }
+    }
+  }
 }

@@ -124,5 +124,45 @@
   "ghi_da_can_nhac": [
     "chat_cancel",
     "research_cancel"
-  ]
+  ],
+  "i18n": {
+    "en": {
+      "description": "Read sources, ask questions, add sources and notes and create Studio summaries and audio in Google NotebookLM. This connection uses your Google browser session cookies. They can grant much broader access than scoped OAuth.",
+      "risk": "This connection uses Google SESSION COOKIES, a credential equal to being signed in to your Google account, not scoped OAuth like Gmail or Calendar.\n\nRead-only: list notebooks, read sources, check status. Changes nothing.\n\nDraft: adds creating notebooks, adding sources, saving notes, asking questions in a notebook and creating summaries and audio in Studio; these use up your NotebookLM quota.\n\nFull access: adds DELETING notebooks and sources, and SHARING notebooks with other people. A wrong share can be undone, but people may already have read it, so it sits at the highest level.\n\nnotebooklm-py is an UNOFFICIAL library built on NotebookLM's internal protocol. Google can break this connection any time it changes that protocol.",
+      "guide": "NotebookLM has no official API yet, so Javis has to borrow your browser's SIGN-IN SESSION.\n\nWARNING: what you paste here is a Google session cookie, equal to being signed in to your Google account, NOT scoped OAuth. Only do this on a machine you trust.\n\nOne-time setup, ON A PERSONAL COMPUTER with a browser (it cannot be done on a VPS):\n1. Install uv if you don't have it.\n2. Run: uvx --from \"notebooklm-py[browser]\" notebooklm login\n   A browser opens; sign in to Google and visit notebooklm.google.com once.\n3. Open the file it just created: ~/.notebooklm/profiles/default/storage_state.json (Windows: %USERPROFILE%\\.notebooklm\\profiles\\default\\storage_state.json). Copy ALL of its content.\n4. Paste it into the box above and press Connect.\n\nWhen the Google session expires, run step 2 again and paste the new string. To connect several accounts, add another connection and paste that account's session; each connection keeps its own session.",
+      "fields": {
+        "auth_json": {
+          "label": "Sign-in session (paste the whole content of storage_state.json)",
+          "placeholder": "e.g. {\"cookies\":[{\"name\":\"SID\",\"value\":\"...\"}],\"origins\":[]}"
+        }
+      },
+      "steps": [
+        {
+          "text": "WARNING: this is a Google session cookie (equal to being signed in), not scoped OAuth. Think it over before connecting."
+        },
+        {
+          "text": "Install uv on the machine running Javis; Javis uses uvx to run the notebooklm-py MCP server.",
+          "link_label": "Install uv"
+        },
+        {
+          "text": "On a PERSONAL COMPUTER with a browser, run: uvx --from \"notebooklm-py[browser]\" notebooklm login, then sign in to Google and open NotebookLM once.",
+          "link_label": "Open NotebookLM"
+        },
+        {
+          "text": "Open ~/.notebooklm/profiles/default/storage_state.json, copy all of its content into the box below, then press Connect."
+        }
+      ],
+      "setup": {
+        "links": [
+          {
+            "label": "Open NotebookLM"
+          },
+          {
+            "label": "Install uv"
+          }
+        ]
+      },
+      "name": "Google NotebookLM"
+    }
+  }
 }

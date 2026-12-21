@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.google-search-console
-version: 1.0.4
-name: {vi: "Google Search Console"}
-description: {vi: "Số liệu SEO website: khách tìm từ khoá gì ra trang của bạn, lượt hiển thị, lượt bấm, trang top."}
+version: 1.0.5
+name: {vi: "Google Search Console", en: "Google Search Console"}
+description: {vi: "Số liệu SEO website: khách tìm từ khoá gì ra trang của bạn, lượt hiển thị, lượt bấm, trang top.", en: "See which searches brought visitors to your site, along with impressions, clicks and top pages in Google Search Console."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

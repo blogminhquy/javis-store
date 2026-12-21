@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.kiotviet
-version: 1.0.2
-name: {vi: "KiotViet"}
-description: {vi: "Hàng hoá, nhóm hàng, khách hàng, hoá đơn, trả hàng và chi nhánh từ KiotViet (bán lẻ và F&B). Dán Client ID, Client Secret và tên gian hàng là xong. Mỗi gian hàng một kết nối."}
+version: 1.0.3
+name: {vi: "KiotViet", en: "KiotViet"}
+description: {vi: "Hàng hoá, nhóm hàng, khách hàng, hoá đơn, trả hàng và chi nhánh từ KiotViet (bán lẻ và F&B). Dán Client ID, Client Secret và tên gian hàng là xong. Mỗi gian hàng một kết nối.", en: "Look up products, categories, customers, invoices, returns and branches for KiotViet retail or food service. Enter your client ID, client secret and store name. Use one connection per store."}
 author: {name: Javis}
 license: MIT
 homepage: "https://git.javisos.com/javis-store"

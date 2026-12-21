@@ -136,5 +136,42 @@
     "get_order",
     "order_status_summary"
   ],
-  "ghi_chu_tool_meta": "Danh sách theo sapo-omni-mcp 0.2.1 (51 tool). Mẫu `*order*`, `*discount*`... ở nhóm danger để tool đơn hàng, khuyến mãi mà bản mới thêm vào tự rơi về danger, không lọt xuống nhóm ghi."
+  "ghi_chu_tool_meta": "Danh sách theo sapo-omni-mcp 0.2.1 (51 tool). Mẫu `*order*`, `*discount*`... ở nhóm danger để tool đơn hàng, khuyến mãi mà bản mới thêm vào tự rơi về danger, không lọt xuống nhóm ghi.",
+  "i18n": {
+    "en": {
+      "name": "Sapo",
+      "description": "View orders, products, customers, stock, promotions and revenue reports in Sapo Omni and Web. Create a private app in Sapo and enter its API key and secret.",
+      "risk": "Draft access can create and edit products and customers and reset real stock levels. Full access can affect orders and payments or delete records. Limit app permissions and keep Read only for reporting.",
+      "steps": [
+        {
+          "text": "In Sapo admin go to Apps, Private apps and create an app."
+        },
+        {
+          "text": "Give it a name and email. Select Read only for each resource you need to inspect."
+        },
+        {
+          "text": "Save and copy the API key and secret."
+        },
+        {
+          "text": "Enter the shop URL, API key and secret, then click Connect.",
+          "link_label": "Sapo instructions"
+        }
+      ],
+      "guide": "1. In Sapo admin go to Apps, Private apps and create an app.\n2. Give it a name and email. Select Read only for each resource you need to inspect.\n3. Save and copy the API key and secret.\n4. Enter the shop URL, API key and secret, then click Connect.",
+      "fields": {
+        "store_url": {
+          "label": "Sapo store URL",
+          "placeholder": "https://yourshop.mysapo.net"
+        },
+        "api_key": {
+          "label": "API key",
+          "placeholder": "Enter API key"
+        },
+        "api_secret": {
+          "label": "API secret",
+          "placeholder": "Enter API secret"
+        }
+      }
+    }
+  }
 }

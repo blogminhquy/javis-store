@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.slack
-version: 1.0.0
-name: {vi: "Slack"}
-description: {vi: "Tìm kiếm và đọc/gửi tin nhắn Slack, xem kênh và thành viên, quản lý canvas qua MCP chính chủ của Slack. Cần tạo một Slack app trong workspace và được admin duyệt (đây là yêu cầu bắt buộc của Slack)."}
+version: 1.0.1
+name: {vi: "Slack", en: "Slack"}
+description: {vi: "Tìm kiếm và đọc/gửi tin nhắn Slack, xem kênh và thành viên, quản lý canvas qua MCP chính chủ của Slack. Cần tạo một Slack app trong workspace và được admin duyệt (đây là yêu cầu bắt buộc của Slack).", en: "Search, read and send Slack messages, browse channels and members and manage canvases through Slack's MCP. Requires a Slack app approved by your workspace administrator."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"

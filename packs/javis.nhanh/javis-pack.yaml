@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.nhanh
-version: 1.0.2
-name: {vi: "Nhanh.vn"}
-description: {vi: "Đơn hàng, doanh thu, sản phẩm bán chạy, tồn kho và khách hàng từ Nhanh.vn. Chỉ đọc, không sửa được gì trên cửa hàng. Cần Access Token, App ID và Business ID."}
+version: 1.0.3
+name: {vi: "Nhanh.vn", en: "Nhanh.vn"}
+description: {vi: "Đơn hàng, doanh thu, sản phẩm bán chạy, tồn kho và khách hàng từ Nhanh.vn. Chỉ đọc, không sửa được gì trên cửa hàng. Cần Access Token, App ID và Business ID.", en: "Check orders, revenue, top sellers, stock and customers in Nhanh.vn. Read only. Requires an access token, app ID and business ID."}
 author: {name: Javis}
 license: MIT
 homepage: "https://git.javisos.com/javis-store"

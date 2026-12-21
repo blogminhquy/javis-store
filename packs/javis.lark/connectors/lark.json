@@ -68,5 +68,23 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Mức Ghi nháp cho phép Javis TẠO và SỬA bảng dữ liệu, tài liệu, nhóm chat thật trong Lark.\n\nMức Toàn quyền thêm quyền GỬI TIN NHẮN vào chat và CẤP QUYỀN truy cập file.\n\nChỉ cần xem và tìm thì giữ mức Chỉ đọc. Javis chỉ làm được đúng phạm vi quyền bạn cấp cho Lark app."
+  "risk": "Mức Ghi nháp cho phép Javis TẠO và SỬA bảng dữ liệu, tài liệu, nhóm chat thật trong Lark.\n\nMức Toàn quyền thêm quyền GỬI TIN NHẮN vào chat và CẤP QUYỀN truy cập file.\n\nChỉ cần xem và tìm thì giữ mức Chỉ đọc. Javis chỉ làm được đúng phạm vi quyền bạn cấp cho Lark app.",
+  "i18n": {
+    "en": {
+      "name": "Lark",
+      "description": "Work with messages, Docs, Base tables, wikis and contacts through Lark's MCP. Runs locally with the ID and secret of a Lark app you create and authorize.",
+      "risk": "Draft access can create and change real tables, documents and groups. Full access also allows sending messages. Limit app permissions and share only necessary resources.",
+      "guide": "Install Node.js 18 or later on the Javis host. Create a custom app at open.larksuite.com/app. Copy its app ID and secret from Credentials & Basic Info. Grant only the scopes you need, publish the app and invite it to relevant groups or documents.",
+      "fields": {
+        "app_id": {
+          "label": "App ID",
+          "placeholder": "Enter App ID"
+        },
+        "app_secret": {
+          "label": "App secret",
+          "placeholder": "Enter App secret"
+        }
+      }
+    }
+  }
 }

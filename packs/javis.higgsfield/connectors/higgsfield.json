@@ -52,5 +52,13 @@
     ]
   },
   "default_perm": "safe",
-  "risk": "Higgsfield là công cụ TẠO nội dung: mỗi lần sinh hoặc chỉnh ảnh, video sẽ TIÊU CREDIT trả trước trong tài khoản Higgsfield của bạn.\n\nMặc định để mức Ghi nháp để Javis tạo được nội dung ngay, đồng thời chặn các thao tác xoá và thanh toán.\n\nMuốn Javis chỉ xem lịch sử và kết quả mà không tự tạo (đỡ tốn credit) thì hạ xuống Chỉ đọc. Muốn mở tất cả thì nâng Toàn quyền.\n\nTên tool chính xác của Higgsfield chưa công bố nên phân loại quyền dựa trên heuristic."
+  "risk": "Higgsfield là công cụ TẠO nội dung: mỗi lần sinh hoặc chỉnh ảnh, video sẽ TIÊU CREDIT trả trước trong tài khoản Higgsfield của bạn.\n\nMặc định để mức Ghi nháp để Javis tạo được nội dung ngay, đồng thời chặn các thao tác xoá và thanh toán.\n\nMuốn Javis chỉ xem lịch sử và kết quả mà không tự tạo (đỡ tốn credit) thì hạ xuống Chỉ đọc. Muốn mở tất cả thì nâng Toàn quyền.\n\nTên tool chính xác của Higgsfield chưa công bố nên phân loại quyền dựa trên heuristic.",
+  "i18n": {
+    "en": {
+      "name": "Higgsfield",
+      "description": "Create or edit images and videos, upscale, expand frames, remove backgrounds, isolate subjects and control motion. Sign in to Higgsfield directly. Each generation or edit uses credits.",
+      "risk": "Generating and editing images and video spends prepaid Higgsfield credits. Check quantities and costs before granting access. Media sent to the service may contain personal information.",
+      "guide": "Click Connect, sign in with your Higgsfield account and review the requested permissions. You need credits to generate or edit media."
+    }
+  }
 }

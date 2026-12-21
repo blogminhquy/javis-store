@@ -54,5 +54,23 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Mức Toàn quyền cho phép Javis GỬI TIN NHẮN THẬT và tạo, sửa canvas bằng tài khoản Slack của bạn.\n\nChỉ cần đọc và tìm tin thì giữ mức Chỉ đọc.\n\nLưu ý: tên tool chính xác của Slack MCP chưa công bố nên phân loại quyền dựa trên heuristic, mọi tool có động từ hành động đều bị coi là GHI.\n\nNếu một công cụ đọc bị chặn nhầm ở mức Chỉ đọc, nâng quyền hoặc báo lại để chỉnh."
+  "risk": "Mức Toàn quyền cho phép Javis GỬI TIN NHẮN THẬT và tạo, sửa canvas bằng tài khoản Slack của bạn.\n\nChỉ cần đọc và tìm tin thì giữ mức Chỉ đọc.\n\nLưu ý: tên tool chính xác của Slack MCP chưa công bố nên phân loại quyền dựa trên heuristic, mọi tool có động từ hành động đều bị coi là GHI.\n\nNếu một công cụ đọc bị chặn nhầm ở mức Chỉ đọc, nâng quyền hoặc báo lại để chỉnh.",
+  "i18n": {
+    "en": {
+      "name": "Slack",
+      "description": "Search, read and send Slack messages, browse channels and members and manage canvases through Slack's MCP. Requires a Slack app approved by your workspace administrator.",
+      "risk": "Full access can send real messages and change canvases under your Slack identity. Use Read only for searches and limit app scopes to the workspace and conversations you need.",
+      "guide": "Create a Slack app for your workspace at api.slack.com/apps. Under OAuth & Permissions add http://localhost:7777/connect/oauth/callback or https://<your-domain>/connect/oauth/callback for a VPS. Add the user token scopes you need, request administrator approval and enter the client ID and secret from Basic Information.",
+      "fields": {
+        "client_id": {
+          "label": "Client ID",
+          "placeholder": "Enter Client ID"
+        },
+        "client_secret": {
+          "label": "Client secret",
+          "placeholder": "Enter Client secret"
+        }
+      }
+    }
+  }
 }

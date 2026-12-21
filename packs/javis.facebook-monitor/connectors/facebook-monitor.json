@@ -26,5 +26,19 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Connector này CHỈ ĐỌC: quét dữ liệu CÔNG KHAI qua dịch vụ Apify, KHÔNG đụng tài khoản Facebook của bạn.\n\nKhông đăng, không bình luận, nên không có rủi ro khoá tài khoản.\n\nLưu ý mỗi lượt quét tốn một ít phí Apify tính theo số bài."
+  "risk": "Connector này CHỈ ĐỌC: quét dữ liệu CÔNG KHAI qua dịch vụ Apify, KHÔNG đụng tài khoản Facebook của bạn.\n\nKhông đăng, không bình luận, nên không có rủi ro khoá tài khoản.\n\nLưu ý mỗi lượt quét tốn một ít phí Apify tính theo số bài.",
+  "i18n": {
+    "en": {
+      "name": "Facebook monitor (Apify)",
+      "description": "Watches PUBLIC Facebook Pages and Groups for viral posts (many shares) through the Apify scraping service. It does NOT use your personal account, so there is no lock-out risk, and it runs fine on a VPS around the clock. Returns posts with share, reaction and comment counts to filter the hot ones. Needs an Apify token (free sign-up, pay per scan, about 2.6 USD per 1,000 posts). Private groups come later (they need a cookie). Since 1.1.0 the pack carries the scanning tool itself (fb_monitor) and needs Javis 0.549.0 or newer.",
+      "risk": "Read only. Apify retrieves public Facebook data without signing in to your Facebook account. Scans can incur usage charges.",
+      "guide": "Sign up at apify.com. In Console, open Settings, API & Integrations, copy your personal API token and enter it below. Apify charges for usage.",
+      "fields": {
+        "apify_token": {
+          "label": "Apify API token",
+          "placeholder": "Enter Apify API token"
+        }
+      }
+    }
+  }
 }

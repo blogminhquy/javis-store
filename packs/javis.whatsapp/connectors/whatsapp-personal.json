@@ -74,7 +74,7 @@
   "i18n": {
     "en": {
       "name": "WhatsApp personal",
-      "description": "Scan a QR code with WhatsApp on your phone to sign in: Javis reads new messages, finds and reads chats, sends messages and images from your own number, and an inbox channel lets a bot answer customers. Unofficial: it runs on the community library Baileys, and WhatsApp may ban the number.",
+      "description": "Sign in to your personal WhatsApp by QR code: customers land in the Javis inbox, a bot answers from your own number, you take over when needed. UNOFFICIAL (Baileys library): WhatsApp may ban the number, so use a spare one. No cap on messages sent: sending a lot, or to strangers, raises the ban risk, so start slow. Read the warnings before installing.",
       "guide": "Needs Node.js 20+. Press Show QR code, then on your phone open WhatsApp, go to Linked devices, choose Link a device and scan the code. The first time, Javis downloads the library, which takes about a minute.",
       "risk": "Unofficial: WhatsApp may ban this number. Use a spare number and read the warnings (i).",
       "warnings": [

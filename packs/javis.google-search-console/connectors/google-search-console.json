@@ -39,5 +39,18 @@
     "guide": "Làm 1 lần:\n1. Tạo service account + key JSON trong Google Cloud Console, nhớ bật Search Console API.\n2. Vào Search Console > Cài đặt > Người dùng và quyền, thêm email của service account.\n3. Dán nội dung file JSON vào đây.",
     "guide_url": "https://github.com/ahonn/mcp-server-gsc"
   },
-  "default_perm": "readonly"
+  "default_perm": "readonly",
+  "i18n": {
+    "en": {
+      "description": "See which searches brought visitors to your site, along with impressions, clicks and top pages in Google Search Console.",
+      "guide": "One-time setup:\n1. Create a service account and a JSON key in the Google Cloud Console, and enable the Search Console API.\n2. In Search Console > Settings > Users and permissions, add the service account's email.\n3. Paste the JSON file's content here.",
+      "fields": {
+        "service_account": {
+          "label": "Service account JSON (paste the WHOLE key file)",
+          "placeholder": "e.g. { \"type\": \"service_account\", ... }"
+        }
+      },
+      "name": "Google Search Console"
+    }
+  }
 }

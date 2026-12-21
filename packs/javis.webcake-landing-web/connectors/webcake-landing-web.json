@@ -43,5 +43,14 @@
     ]
   },
   "risk": "Mức Ghi nháp (mặc định) cho phép Javis TẠO và SỬA trang landing thật trong tài khoản của bạn, kể cả trang đang có.\n\nMức Toàn quyền thêm quyền ĐĂNG trang lên công khai. Trang đã đăng là người ngoài xem được ngay.\n\nRiêng cách này: kết nối chạy qua máy chủ trung gian mcp.toolvn.io.vn của tác giả công cụ, nên quyền vào tài khoản Webcake của bạn được giữ ở máy chủ đó chứ không nằm trên máy bạn.\n\nCần chắc chắn token không rời máy thì dùng cách Chạy trên máy.",
-  "default_perm": "safe"
+  "default_perm": "safe",
+  "i18n": {
+    "en": {
+      "name": "Webcake Landing (web sign-in)",
+      "description": "Design and edit Webcake landing pages using the hosted service. Click Connect and sign in on the web. No JWT or local Node.js installation needed.",
+      "risk": "Draft access creates and edits real landing pages. Full access can publish changes publicly. Confirm your account and page, and preview changes before publishing. Revoke access if you stop using the service.",
+      "guide": "Click Connect, sign in to Webcake and authorize the account you want to use. The hosted service requires no local Node.js installation.",
+      "group_line": "Sign in on the web without a JWT or local Node.js."
+    }
+  }
 }

@@ -7,7 +7,7 @@
 format: javis-pack
 spec: 1
 id: javis.kakaotalk
-version: 1.0.0
+version: 1.0.1
 name: {vi: "KakaoTalk PC", en: "KakaoTalk PC"}
 description: {vi: "Cho Javis lái KakaoTalk PC trên máy Windows của bạn: xem phòng chat đang mở, đọc tin, lấy link đã chia sẻ, gửi tin, gửi ảnh, gửi một tin cho nhiều phòng, canh từ khoá trong một phòng. Chỉ chạy khi Javis cài thẳng trên Windows và KakaoTalk PC đang mở, đã đăng nhập, giao diện tiếng Hàn. MCP cộng đồng, không chính thức: trong lúc làm nó mượn chuột, bàn phím và clipboard của máy.",
               en: "Let Javis drive KakaoTalk PC on your Windows machine: see open chat rooms, read messages, pull shared links, send messages and images, send one message to several rooms, watch a room for keywords. Works only when Javis is installed directly on Windows and KakaoTalk PC is open, signed in and set to Korean. Community MCP, unofficial: while it works it borrows the mouse, keyboard and clipboard."}

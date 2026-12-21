@@ -71,5 +71,13 @@
     "account_user_publish_status_get"
   ],
   "default_perm": "readonly",
-  "risk": "TikTok là kênh CÔNG KHAI của bạn: bình luận, trả lời hay ẩn bình luận đều hiện ngay dưới tên kênh trước mọi người xem.\n\nMặc định để mức Chỉ đọc: Javis xem số liệu, đọc bình luận, theo dõi bài nhắc tới thương hiệu và tìm xu hướng, chưa đụng gì tới kênh.\n\nMức Ghi nháp: thêm thả tim bình luận và thêm hashtag để theo dõi thương hiệu.\n\nMức Toàn quyền: Javis tự đăng bình luận, trả lời, ẩn hoặc xoá bình luận, và cấp quyền dùng video của bạn làm quảng cáo Spark Ads. Một câu trả lời sai giọng là khách thấy ngay, nên hãy để Javis soạn nháp trong chat cho bạn duyệt trước khi nâng Toàn quyền.\n\nKết nối này không tiêu tiền và chưa đăng được video hay ảnh. Giới hạn 6 lần gọi mỗi giây cho mỗi công cụ.\n\nTên công cụ lấy từ tài liệu chính thức của TikTok; kết nối này chưa được thử với tài khoản TikTok thật."
+  "risk": "TikTok là kênh CÔNG KHAI của bạn: bình luận, trả lời hay ẩn bình luận đều hiện ngay dưới tên kênh trước mọi người xem.\n\nMặc định để mức Chỉ đọc: Javis xem số liệu, đọc bình luận, theo dõi bài nhắc tới thương hiệu và tìm xu hướng, chưa đụng gì tới kênh.\n\nMức Ghi nháp: thêm thả tim bình luận và thêm hashtag để theo dõi thương hiệu.\n\nMức Toàn quyền: Javis tự đăng bình luận, trả lời, ẩn hoặc xoá bình luận, và cấp quyền dùng video của bạn làm quảng cáo Spark Ads. Một câu trả lời sai giọng là khách thấy ngay, nên hãy để Javis soạn nháp trong chat cho bạn duyệt trước khi nâng Toàn quyền.\n\nKết nối này không tiêu tiền và chưa đăng được video hay ảnh. Giới hạn 6 lần gọi mỗi giây cho mỗi công cụ.\n\nTên công cụ lấy từ tài liệu chính thức của TikTok; kết nối này chưa được thử với tài khoản TikTok thật.",
+  "i18n": {
+    "en": {
+      "name": "TikTok",
+      "description": "Run your TikTok account through TikTok's official Social MCP: account and per-video analytics, read and reply to comments, track posts that mention your brand, and find trending keywords, hashtags and music for content ideas. One-tap TikTok sign-in, no app to create and no key to paste. Publishing videos or photos is not available through this connection yet.",
+      "risk": "Likes and tracked hashtags can be added with Draft access. Full access can post, reply, hide or delete comments and authorize use of videos. Public actions appear under your channel identity.",
+      "guide": "Click Connect, sign in to the TikTok account for your channel and review permissions before authorizing. Reconnect when access expires after one year."
+    }
+  }
 }

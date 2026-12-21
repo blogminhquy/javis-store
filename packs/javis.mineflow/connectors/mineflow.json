@@ -67,5 +67,13 @@
   },
   "ghi_da_can_nhac": ["report_issue", "toggle_customer_mapping"],
   "default_perm": "readonly",
-  "risk": "Mineflow chạy thật trên trang và khách hàng của bạn: trang đã xuất bản không có bản nháp, nên mọi chỉnh sửa trên trang đó LÊN MẠNG NGAY; workflow khi bật có thể tự nhắn tin Zalo cho khách hàng thật.\n\nVì vậy mặc định để Chỉ đọc: Javis xem được trang, mini app, bảng dữ liệu và workflow nhưng không sửa gì. Nâng lên Ghi nháp thì Javis dựng và sửa nội dung trang, bảng, bước workflow; vẫn chặn xoá, xuất bản hoặc gỡ trang, bật hoặc tắt workflow, thêm hoặc đổi trigger của workflow, đổi trang chủ, khôi phục bản chụp và đổi tên miền. Muốn Javis làm cả những việc đó thì nâng Toàn quyền.\n\nreport_issue chỉ gửi phản hồi lỗi về cho Mineflow; toggle_customer_mapping bật hoặc tắt việc ghép dữ liệu khách hàng và bật lại được, nên xếp vào Ghi nháp.\n\nTên tool lấy từ máy chủ MCP của Mineflow; phân loại quyền dựa trên các tên đó."
+  "risk": "Mineflow chạy thật trên trang và khách hàng của bạn: trang đã xuất bản không có bản nháp, nên mọi chỉnh sửa trên trang đó LÊN MẠNG NGAY; workflow khi bật có thể tự nhắn tin Zalo cho khách hàng thật.\n\nVì vậy mặc định để Chỉ đọc: Javis xem được trang, mini app, bảng dữ liệu và workflow nhưng không sửa gì. Nâng lên Ghi nháp thì Javis dựng và sửa nội dung trang, bảng, bước workflow; vẫn chặn xoá, xuất bản hoặc gỡ trang, bật hoặc tắt workflow, thêm hoặc đổi trigger của workflow, đổi trang chủ, khôi phục bản chụp và đổi tên miền. Muốn Javis làm cả những việc đó thì nâng Toàn quyền.\n\nreport_issue chỉ gửi phản hồi lỗi về cho Mineflow; toggle_customer_mapping bật hoặc tắt việc ghép dữ liệu khách hàng và bật lại được, nên xếp vào Ghi nháp.\n\nTên tool lấy từ máy chủ MCP của Mineflow; phân loại quyền dựa trên các tên đó.",
+  "i18n": {
+    "en": {
+      "name": "Mineflow",
+      "description": "Manage customer data, landing pages, mini apps, forms and marketing workflows on Zalo with Mineflow. Sign in directly. See the guide for the Javis offer on Pro, Zalo OA, ZNS and Mini App setup.",
+      "risk": "Edits to published pages can be visible immediately. Customer records, automations and messages may affect real people and incur charges. Check the selected organization and review changes before enabling writes.",
+      "guide": "Click Connect, sign in to Mineflow and select the organization to authorize. Each connection is limited to one organization. Connect other organizations separately."
+    }
+  }
 }

@@ -54,5 +54,19 @@
     ]
   },
   "default_perm": "readonly",
-  "risk": "Token App-only chỉ ĐỌC và TÌM bài đăng, hồ sơ công khai của X. Không đăng bài, không nhắn tin, nên rất an toàn ở mức Chỉ đọc (mặc định).\n\nTên tool chính xác của X MCP chưa công bố nên phân loại quyền dựa trên heuristic.\n\nNếu sau này đấu OAuth để đăng bài thì cân nhắc mức quyền kỹ hơn."
+  "risk": "Token App-only chỉ ĐỌC và TÌM bài đăng, hồ sơ công khai của X. Không đăng bài, không nhắn tin, nên rất an toàn ở mức Chỉ đọc (mặc định).\n\nTên tool chính xác của X MCP chưa công bố nên phân loại quyền dựa trên heuristic.\n\nNếu sau này đấu OAuth để đăng bài thì cân nhắc mức quyền kỹ hơn.",
+  "i18n": {
+    "en": {
+      "name": "X (Twitter)",
+      "description": "Search posts and view profiles and public metrics on X (Twitter) through X's MCP. An app-only bearer token from the X Developer Portal allows reading and searching. Posting requires user OAuth.",
+      "risk": "An app-only token permits reading and searching public data. It cannot post or send messages. X API usage may incur charges under your plan. Keep the token private.",
+      "guide": "In the X Developer Portal, select your app and open Keys and tokens. Enter the app-only bearer token for reading and searching public posts. Review your X API plan and usage limits.",
+      "fields": {
+        "bearer_token": {
+          "label": "App-only bearer token",
+          "placeholder": "Enter App-only bearer token"
+        }
+      }
+    }
+  }
 }

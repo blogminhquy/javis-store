@@ -25,6 +25,8 @@ steps:
   verify_agent: qc-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Weekly advertising report"
+description_en: "Summarize weekly ad performance and recommend next steps."
 ---
 
 Gom số quảng cáo tuần rồi ra báo cáo kèm việc cần làm, có kiểm chứng độc lập.

@@ -110,5 +110,33 @@
     "comments_get_inbox_post_comments"
   ],
   "default_perm": "readonly",
-  "risk": "Zernio đăng thật lên trang mạng xã hội của bạn: bài lên là khách thấy ngay.\n\nChỉ đọc (mặc định): xem tài khoản, bài, số liệu, bình luận và kiểm tra trước bài, chưa đăng gì.\n\nGhi nháp: thêm tạo hồ sơ, khung giờ hàng chờ, tải ảnh lên. Vẫn chưa đăng bài.\n\nToàn quyền: Javis đăng, lên lịch, sửa, gỡ, xoá bài và trả lời bình luận bằng tài khoản của bạn, dùng được mọi tính năng còn lại của Zernio (nhắn tin, quảng cáo...), kể cả hỏi đáp hỗ trợ có tính phí của Zernio."
+  "risk": "Zernio đăng thật lên trang mạng xã hội của bạn: bài lên là khách thấy ngay.\n\nChỉ đọc (mặc định): xem tài khoản, bài, số liệu, bình luận và kiểm tra trước bài, chưa đăng gì.\n\nGhi nháp: thêm tạo hồ sơ, khung giờ hàng chờ, tải ảnh lên. Vẫn chưa đăng bài.\n\nToàn quyền: Javis đăng, lên lịch, sửa, gỡ, xoá bài và trả lời bình luận bằng tài khoản của bạn, dùng được mọi tính năng còn lại của Zernio (nhắn tin, quảng cáo...), kể cả hỏi đáp hỗ trợ có tính phí của Zernio.",
+  "i18n": {
+    "en": {
+      "name": "Zernio: Multi-channel posting and messaging",
+      "description": "Post across social networks through Zernio's official MCP, and bring the TikTok, WeChat, LINE, X... messages of the accounts connected in Zernio into the Javis inbox so a bot answers customers, no domain needed. See analytics and best times to post, reply to comments. Sign up free through Javis's link and paste an API key.",
+      "risk": "Read only shows accounts, posts, analytics and comments. Draft access can create profiles and queue slots and upload media. Full access can publish, schedule, edit or delete posts and reply to comments as you. Verify the account and audience first.",
+      "steps": [
+        {
+          "text": "Create a Zernio account if needed, then link the social pages you want to manage.",
+          "link_label": "Sign up for Zernio"
+        },
+        {
+          "text": "Open API Keys in Zernio, create a key and copy it.",
+          "link_label": "Open API Keys"
+        },
+        {
+          "text": "Enter the key below and click Connect. Publishing requires Full access.",
+          "link_label": "Read the guide"
+        }
+      ],
+      "guide": "1. Create a Zernio account if needed, then link the social pages you want to manage.\n2. Open API Keys in Zernio, create a key and copy it.\n3. Enter the key below and click Connect. Publishing requires Full access.",
+      "fields": {
+        "api_key": {
+          "label": "API key",
+          "placeholder": "Enter API key"
+        }
+      }
+    }
+  }
 }

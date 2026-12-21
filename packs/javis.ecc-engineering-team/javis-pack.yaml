@@ -1,7 +1,7 @@
 format: javis-pack
 spec: 1
 id: javis.ecc-engineering-team
-version: 1.1.0
+version: 1.1.1
 replaces:
   - javis.ecc-doi-lap-trinh
 name: {vi: "ECC: Đội lập trình", en: "ECC: Engineering team"}

@@ -20,6 +20,8 @@ steps:
   verify_agent: em-kiem-chung
   max_retries: 2
 updated: '2026-09-05'
+name_en: "Follow-up email sequence"
+description_en: "Draft a sequence for readers who requested a free resource."
 ---
 
 Từ tài liệu miễn phí và sản phẩm trả phí, ra chuỗi email nuôi dưỡng có kiểm chứng phần được phép cho đi.

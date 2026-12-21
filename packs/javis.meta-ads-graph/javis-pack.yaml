@@ -1,9 +1,9 @@
 format: javis-pack
 spec: 1
 id: javis.meta-ads-graph
-version: 1.0.1
-name: {vi: "Meta Ads (Facebook & Instagram)"}
-description: {vi: "Xem tài khoản quảng cáo, chiến dịch và hiệu suất Facebook, Instagram bằng app Meta của chính bạn (dán App ID và App Secret). Chỉ đọc: không tạo, không sửa chiến dịch, không tiêu tiền. Một app Meta dùng chung được cho mọi thẻ Meta và kênh Messenger."}
+version: 1.0.2
+name: {vi: "Meta Ads (Facebook & Instagram)", en: "Meta Ads (Facebook & Instagram)"}
+description: {vi: "Xem tài khoản quảng cáo, chiến dịch và hiệu suất Facebook, Instagram bằng app Meta của chính bạn (dán App ID và App Secret). Chỉ đọc: không tạo, không sửa chiến dịch, không tiêu tiền. Một app Meta dùng chung được cho mọi thẻ Meta và kênh Messenger.", en: "View Facebook and Instagram ad accounts, campaigns and performance with your own Meta app ID and secret. Read only, with no campaign edits or ad spending. The same app works with Messenger and other Meta connections."}
 author: {name: Javis}
 license: MIT
 homepage: "https://github.com/blogminhquy/javis-store"
