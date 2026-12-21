@@ -63,6 +63,27 @@ for t, nhan in d["tools"].items():
     if nhan in ("write", "destructive"):
         check(f"{t}: GitHub ghi là {nhan} thì Javis không xếp vào nhóm đọc", classify(con, t, {}) != "read")
 
+# GitHub MCP 2.4.1. The broad remove_* write rule must never allow group removal.
+for tool, expected in {
+    "get_automation_group": "read",
+    "get_copilot_task_status": "read",
+    "list_automation_groups": "read",
+    "list_code_quality_findings": "read",
+    "add_automation_to_group": "write",
+    "create_automation_group": "write",
+    "update_issue_status": "write",
+    "enable_pull_request_auto_merge": "danger",
+    "remove_automation_from_group": "danger",
+}.items():
+    actual = classify(con, tool, {})
+    check(f"{tool} requires {expected}", actual == expected, actual)
+
+# Preserve the legacy upsert permission. New and unknown methods require full access.
+for method, expected in (("upsert", "write"), ("publish", "danger"), ("update", "danger"),
+                         ("delete", "danger"), ("unknown", "danger"), (None, "danger")):
+    actual = classify(con, "pull_request_artifact_write", {"method": method} if method else {})
+    check(f"pull_request_artifact_write {method} requires {expected}", actual == expected, actual)
+
 # 2. Nhãn chính chủ thắng luật tên.
 trong = {"id": "x", "tool_meta": {}}
 do, _ = S.soi_ten(classify, trong, "x", ["hide_issue_comment"], {"hide_issue_comment": "write"})
