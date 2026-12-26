@@ -12,7 +12,8 @@ Usage:
     python google_auth.py --check --json            # JSON output
     python google_auth.py --setup                   # Show setup instructions
     python google_auth.py --tier                    # Show detected credential tier
-    python google_auth.py --auth --creds /path/to/client_secret.json  # OAuth browser flow
+    python google_auth.py --auth --creds /path/to/client_secret.json  # OAuth browser flow (read-only)
+    python google_auth.py --auth --indexing --creds /path/to/client_secret.json  # also grant the Indexing API
 """
 
 import argparse
@@ -23,17 +24,24 @@ import json
 import os
 import re
 import secrets
+import subprocess
 import sys
+import tempfile
 import time
 from typing import Optional
 
-CONFIG_PATH = os.path.expanduser("~/.config/claude-seo/google-api.json")
-TOKEN_PATH = os.path.expanduser("~/.config/claude-seo/oauth-token.json")
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+from profile_paths import config_dir_fields, describe_config_dir, profile_dir_or_exit  # noqa: E402
+
+_PROFILE_DIR = profile_dir_or_exit()
+CONFIG_PATH = str(_PROFILE_DIR / "google-api.json")
+TOKEN_PATH = str(_PROFILE_DIR / "oauth-token.json")
 
 # Service-to-scope mapping
 SCOPES = {
     "gsc_readonly": "https://www.googleapis.com/auth/webmasters.readonly",
-    "gsc_write": "https://www.googleapis.com/auth/webmasters",
     "indexing": "https://www.googleapis.com/auth/indexing",
     "ga4": "https://www.googleapis.com/auth/analytics.readonly",
 }
@@ -48,12 +56,23 @@ SERVICE_AUTH = {
     "ga4": "oauth_or_sa",
 }
 
-OAUTH_SCOPES = (
-    "https://www.googleapis.com/auth/indexing "
-    "https://www.googleapis.com/auth/webmasters "
-    "https://www.googleapis.com/auth/analytics.readonly"
+# Least privilege: the default sign-in can only read. No script calls a
+# Search Console write method, and only indexing_notify.py publishes, so the
+# Indexing scope is granted on request with `--auth --indexing`.
+OAUTH_SCOPES = f"{SCOPES['gsc_readonly']} {SCOPES['ga4']}"
+INDEXING_SCOPE = SCOPES["indexing"]
+INDEXING_AUTH_COMMAND = (
+    "python scripts/google_auth.py --auth --indexing --creds /path/to/client_secret.json"
 )
 OAUTH_REDIRECT_URI = "http://localhost:8085"
+ALLOWED_TOKEN_URIS = frozenset({
+    "https://oauth2.googleapis.com/token",
+    "https://www.googleapis.com/oauth2/v4/token",
+})
+ALLOWED_AUTH_URIS = frozenset({
+    "https://accounts.google.com/o/oauth2/auth",
+    "https://accounts.google.com/o/oauth2/v2/auth",
+})
 # How long --auth waits for the browser redirect, and how long the pending
 # sign-in (state + PKCE verifier) stays usable for a manual --exchange.
 SIGNIN_WAIT_SECONDS = 300
@@ -76,6 +95,19 @@ _GOOGLE_API_KEY_PREFIX = "AI" + "za"
 _GOOGLE_API_KEY_RE = re.compile(_GOOGLE_API_KEY_PREFIX + r"[0-9A-Za-z_-]+")
 _GOOGLE_KEY_QUERY_RE = re.compile(r"([?&])key=[^&\s'\"<>)]*(&?)")
 _GOOGLE_KEY_BARE_RE = re.compile(r"\bkey=[^&\s'\"<>)]*")
+_OAUTH_JSON_SECRET_RE = re.compile(
+    r'("(?:access_token|refresh_token|client_secret|id_token|code_verifier|code)"\s*:\s*")[^"]*(")',
+    re.IGNORECASE,
+)
+_OAUTH_PARAM_SECRET_RE = re.compile(
+    r"\b(access_token|refresh_token|client_secret|id_token|code_verifier|token|secret)=[^&\s'\"<>)]+",
+    re.IGNORECASE,
+)
+_OAUTH_BEARER_RE = re.compile(r"\bBearer\s+[A-Za-z0-9._~+/-]+=*", re.IGNORECASE)
+_OAUTH_TOKEN_LITERAL_RE = re.compile(
+    r"(?:ya29\.[0-9A-Za-z._-]+|1//[0-9A-Za-z._-]+|GOCSPX-[0-9A-Za-z._-]+)"
+)
+_WINDOWS_SID_RE = re.compile(r"S-\d-\d+(?:-\d+)+")
 
 
 def google_api_key_headers(api_key: str) -> dict:
@@ -100,12 +132,109 @@ def redact_google_api_key(value: object) -> str:
     return _GOOGLE_API_KEY_RE.sub("GOOGLE_API_KEY_REDACTED", text)
 
 
+def _redact_oauth_exception(exc: BaseException, max_len: int = 200) -> str:
+    """Format an OAuth exception safely with tokens/secrets redacted and bounded length."""
+    detail = redact_google_api_key(exc)
+    detail = _OAUTH_JSON_SECRET_RE.sub(r"\1<redacted>\2", detail)
+    detail = _OAUTH_PARAM_SECRET_RE.sub(r"\1=<redacted>", detail)
+    detail = _OAUTH_BEARER_RE.sub("Bearer <redacted>", detail)
+    detail = _OAUTH_TOKEN_LITERAL_RE.sub("<redacted>", detail)
+    detail = " ".join(detail.split())
+    prefix = type(exc).__name__
+    msg = f"{prefix}: {detail}" if detail else prefix
+    if len(msg) > max_len:
+        msg = msg[: max_len - 3] + "..."
+    return msg
+
+
+def _validate_oauth_endpoint(uri: object, allowed: frozenset, label: str) -> str:
+    """Enforce a strict HTTPS allowlist on Google OAuth endpoints from client JSON."""
+    if not isinstance(uri, str) or uri not in allowed:
+        raise ValueError(
+            f"Untrusted OAuth {label} in client credentials: "
+            f"must be one of {sorted(allowed)}"
+        )
+    return uri
+
+
+def _get_windows_current_user_sid() -> Optional[str]:
+    """Resolve the current Windows user SID via `whoami /user /fo csv /nh`."""
+    if os.name != "nt":
+        return None
+    env_sid = os.environ.get("CLAUDE_SEO_WIN_SID", "").strip()
+    if env_sid and _WINDOWS_SID_RE.fullmatch(env_sid):
+        return env_sid
+    try:
+        result = subprocess.run(
+            ["whoami", "/user", "/fo", "csv", "/nh"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode == 0 and getattr(result, "stdout", None):
+            match = _WINDOWS_SID_RE.search(result.stdout)
+            if match:
+                return match.group(0)
+    except Exception:
+        pass
+    return None
+
+
+def _restrict_to_current_user_windows(path: str) -> None:
+    """Best-effort Windows NTFS ACL restriction to the current user by SID.
+
+    Prefers `*<SID>:F` so renamed, domain, or localized accounts always match.
+    Falls back to `USERDOMAIN\\USERNAME` or `USERNAME` only if SID lookup fails.
+    """
+    if os.name != "nt":
+        return
+    sid = _get_windows_current_user_sid()
+    if sid:
+        grantee = f"*{sid}:F"
+        label = sid
+    else:
+        user = os.environ.get("USERNAME", "").strip()
+        if not user:
+            print(
+                f"Warning: could not resolve current user SID and USERNAME is not set; "
+                f"could not restrict {path} to the current user",
+                file=sys.stderr,
+            )
+            return
+        domain = os.environ.get("USERDOMAIN", "").strip()
+        principal = f"{domain}\\{user}" if domain else user
+        grantee = f"{principal}:F"
+        label = principal
+    try:
+        result = subprocess.run(
+            ["icacls", path, "/inheritance:r", "/grant:r", grantee],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode != 0:
+            detail = (getattr(result, "stderr", "") or getattr(result, "stdout", "") or "").strip()
+            print(
+                f"Warning: icacls could not restrict {path} to {label} "
+                f"(exit {result.returncode}): {detail}",
+                file=sys.stderr,
+            )
+    except Exception as exc:
+        print(
+            f"Warning: could not restrict {path} to the current user via icacls: {exc}",
+            file=sys.stderr,
+        )
+
+
 def load_config() -> dict:
     """
     Load configuration from config file with environment variable fallbacks.
 
-    Reads ~/.config/claude-seo/google-api.json first. Any missing fields
-    are filled from environment variables.
+    Reads CONFIG_PATH (google-api.json in the profile directory, see
+    profile_paths.py) first. Any missing fields are filled from environment
+    variables.
 
     Returns:
         Dictionary with keys: service_account_path, api_key,
@@ -189,7 +318,7 @@ def get_service_account_credentials(scopes: list):
 
 def _gcloud_adc_path() -> str:
     """Where `gcloud auth application-default login` writes the user's credentials."""
-    config_dir = os.environ.get("CLOUDSDK_CONFIG")
+    config_dir = os.path.expanduser(os.environ.get("CLOUDSDK_CONFIG", ""))
     if not config_dir:
         if sys.platform == "win32" and os.environ.get("APPDATA"):
             config_dir = os.path.join(os.environ["APPDATA"], "gcloud")
@@ -269,49 +398,63 @@ def _load_oauth_token() -> Optional[dict]:
     if not os.path.exists(TOKEN_PATH):
         return None
     _chmod_quiet(TOKEN_PATH, 0o600)
+    _restrict_to_current_user_windows(TOKEN_PATH)
     try:
         with open(TOKEN_PATH, "r") as f:
-            return json.load(f)
+            token_data = json.load(f)
     except (json.JSONDecodeError, IOError):
         return None
+    # A token file holding a JSON string or list is not a token.
+    return token_data if isinstance(token_data, dict) else None
 
 
 def _save_oauth_token(token_data: dict):
-    """Save OAuth token to TOKEN_PATH with secure (0o600) permissions."""
+    """Save OAuth token to TOKEN_PATH with secure (0o600) permissions.
+
+    The client secret never belongs in the token file. It is dropped here, so
+    a hand-edited or foreign token file is cleaned on the next save.
+    """
+    token_data = {k: v for k, v in token_data.items() if k != "client_secret"}
     _write_private_json(TOKEN_PATH, token_data)
 
 
 def _write_private_json(path: str, data: dict):
-    """Write JSON to ``path`` with secure (0o600) permissions.
+    """Write JSON to ``path`` atomically with secure (0o600 / Windows SID ACL) permissions.
 
-    Belt-and-suspenders sequence:
-        1. Pre-chmod any existing file (closes a v1.9.x umask=022 legacy).
-        2. ``os.open`` with explicit mode 0o600 (mode applies only to
-           newly-created files, ignored when the file already exists).
-        3. ``os.fchmod`` on the open fd to *force* 0o600 even if the
-           file pre-existed at step 2; defeats the
-           os.path.exists()/os.open() TOCTOU race where an external
-           creator could install a 0o644 file between the two calls.
-
-    The file is never world-readable, even briefly.
+    Stages to a same-directory temp file, applies 0o600 on POSIX and a
+    SID-based NTFS ACL on Windows BEFORE ``os.replace``, so the credential
+    file is never world-readable or half-written even briefly.
     """
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    directory = os.path.dirname(path) or "."
+    os.makedirs(directory, exist_ok=True)
     if os.path.exists(path):
         _chmod_quiet(path, 0o600)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
-    fd = os.open(path, flags, 0o600)
-    # fchmod on the open fd guarantees 0o600 even if the file existed at
-    # open time (in which case os.open's mode arg is ignored by the OS).
-    # os.fdopen takes ownership of fd: it closes the fd whether the
-    # write succeeds or raises, so there is no fd-leak path here.
+
+    prefix = f".{os.path.basename(path)}."
+    fd, tmp_path = tempfile.mkstemp(dir=directory, prefix=prefix, suffix=".tmp")
     try:
         fchmod = getattr(os, "fchmod", None)
         if fchmod is not None:
-            fchmod(fd, 0o600)
-    except OSError:
-        pass  # FS may not support fchmod (e.g. some Windows filesystems)
-    with os.fdopen(fd, "w") as f:
-        json.dump(data, f, indent=2)
+            try:
+                fchmod(fd, 0o600)
+            except OSError:
+                pass  # FS may not support fchmod (e.g. some Windows filesystems)
+        with os.fdopen(fd, "w") as f:
+            json.dump(data, f, indent=2)
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
+        _chmod_quiet(tmp_path, 0o600)
+        _restrict_to_current_user_windows(tmp_path)
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 def _pending_flow_path() -> str:
@@ -427,19 +570,7 @@ def _persist_oauth_client_path(creds_path: str):
         except (json.JSONDecodeError, IOError):
             config = {}
     config["oauth_client_path"] = abs_path
-    # Atomic write: tempfile + replace
-    import tempfile
-    fd, tmp_path = tempfile.mkstemp(
-        dir=os.path.dirname(CONFIG_PATH), prefix=".google-api.", suffix=".tmp"
-    )
-    try:
-        with os.fdopen(fd, "w") as f:
-            json.dump(config, f, indent=2)
-        os.replace(tmp_path, CONFIG_PATH)
-    except Exception:
-        if os.path.exists(tmp_path):
-            os.unlink(tmp_path)
-        raise
+    _write_private_json(CONFIG_PATH, config)
 
 
 def _refresh_oauth_token(client: dict, token_data: dict) -> Optional[dict]:
@@ -450,6 +581,12 @@ def _refresh_oauth_token(client: dict, token_data: dict) -> Optional[dict]:
     if not token_data.get("refresh_token"):
         return None
 
+    token_uri = _validate_oauth_endpoint(
+        client.get("token_uri", "https://oauth2.googleapis.com/token"),
+        ALLOWED_TOKEN_URIS,
+        "token_uri",
+    )
+
     params = urllib.parse.urlencode({
         "client_id": client["client_id"],
         "client_secret": client["client_secret"],
@@ -458,7 +595,7 @@ def _refresh_oauth_token(client: dict, token_data: dict) -> Optional[dict]:
     }).encode()
 
     try:
-        req = urllib.request.Request(client.get("token_uri", "https://oauth2.googleapis.com/token"), data=params)
+        req = urllib.request.Request(token_uri, data=params)
         with urllib.request.urlopen(req, timeout=30) as resp:
             new_data = json.loads(resp.read())
         token_data["access_token"] = new_data["access_token"]
@@ -466,7 +603,7 @@ def _refresh_oauth_token(client: dict, token_data: dict) -> Optional[dict]:
         _save_oauth_token(token_data)
         return token_data
     except Exception as e:
-        print(f"Error refreshing OAuth token: {e}", file=sys.stderr)
+        print(f"Error refreshing OAuth token: {_redact_oauth_exception(e)}", file=sys.stderr)
         return None
 
 
@@ -528,7 +665,53 @@ def get_oauth_credentials(scopes: list):
     return get_service_account_credentials(scopes) or get_gcloud_credentials(scopes)
 
 
-def run_oauth_flow(creds_path: str):
+def oauth_scopes(include_indexing: bool = False) -> str:
+    """The space-separated scopes --auth asks for: read-only unless
+    ``include_indexing`` adds the Indexing API (`--auth --indexing`)."""
+    if include_indexing:
+        return f"{OAUTH_SCOPES} {INDEXING_SCOPE}"
+    return OAUTH_SCOPES
+
+
+def _token_has_scope(token_data: Optional[dict], scope: str) -> Optional[bool]:
+    """Whether a saved OAuth token was granted ``scope``.
+
+    None when the token does not record its scopes, so the caller can let
+    the API decide instead of refusing a token that may well be valid.
+    """
+    if not isinstance(token_data, dict):
+        return None
+    granted = token_data.get("scope")
+    if isinstance(granted, (list, tuple)):
+        granted = " ".join(str(item) for item in granted)
+    if not isinstance(granted, str) or not granted.strip():
+        return None
+    return scope in granted.split()
+
+
+def indexing_scope_error() -> Optional[str]:
+    """A message with the command to run when the saved sign-in cannot use
+    the Indexing API, or None when it can or when that cannot be told here.
+
+    Mirrors the order in get_oauth_credentials: a chosen gcloud sign-in and a
+    service account are not judged (their scopes are not recorded in a file
+    this module reads); a saved OAuth token is, because it is used first.
+    """
+    if _prefers_gcloud() and _load_gcloud_adc() is not None:
+        return None
+    token_data = _load_oauth_token()
+    if not token_data or not token_data.get("access_token"):
+        return None
+    if _token_has_scope(token_data, INDEXING_SCOPE) is not False:
+        return None
+    return (
+        "The saved Google sign-in is read-only and was not granted the Indexing "
+        f"API scope ({INDEXING_SCOPE}). To grant it, sign in again with:\n"
+        f"  {INDEXING_AUTH_COMMAND}"
+    )
+
+
+def run_oauth_flow(creds_path: str, include_indexing: bool = False):
     """
     Run OAuth browser-based authentication flow.
 
@@ -537,6 +720,8 @@ def run_oauth_flow(creds_path: str):
 
     Args:
         creds_path: Path to the OAuth client_secret JSON file.
+        include_indexing: Also ask for the Indexing API scope. Off by
+            default, so a plain sign-in is read-only.
     """
     import http.server
     import urllib.parse
@@ -548,6 +733,17 @@ def run_oauth_flow(creds_path: str):
         print("Error: Could not load OAuth client credentials.", file=sys.stderr)
         sys.exit(1)
 
+    auth_uri = _validate_oauth_endpoint(
+        client.get("auth_uri", "https://accounts.google.com/o/oauth2/auth"),
+        ALLOWED_AUTH_URIS,
+        "auth_uri",
+    )
+    _validate_oauth_endpoint(
+        client.get("token_uri", "https://oauth2.googleapis.com/token"),
+        ALLOWED_TOKEN_URIS,
+        "token_uri",
+    )
+
     # state binds the redirect to this run (CSRF); PKCE binds the code to
     # this machine. Both are kept on disk for the manual --exchange path.
     _clear_pending_flow()
@@ -556,13 +752,13 @@ def run_oauth_flow(creds_path: str):
     _save_pending_flow(state, code_verifier)
 
     auth_url = (
-        client.get("auth_uri", "https://accounts.google.com/o/oauth2/auth")
+        auth_uri
         + "?"
         + urllib.parse.urlencode({
             "client_id": client["client_id"],
             "redirect_uri": OAUTH_REDIRECT_URI,
             "response_type": "code",
-            "scope": OAUTH_SCOPES,
+            "scope": oauth_scopes(include_indexing),
             "access_type": "offline",
             "prompt": "consent",
             "state": state,
@@ -666,6 +862,12 @@ def _exchange_code(
     import urllib.parse
     import urllib.request
 
+    token_uri = _validate_oauth_endpoint(
+        client.get("token_uri", "https://oauth2.googleapis.com/token"),
+        ALLOWED_TOKEN_URIS,
+        "token_uri",
+    )
+
     fields = {
         "code": code,
         "client_id": client["client_id"],
@@ -678,9 +880,7 @@ def _exchange_code(
     params = urllib.parse.urlencode(fields).encode()
 
     try:
-        req = urllib.request.Request(
-            client.get("token_uri", "https://oauth2.googleapis.com/token"), data=params
-        )
+        req = urllib.request.Request(token_uri, data=params)
         with urllib.request.urlopen(req, timeout=30) as resp:
             token_data = json.loads(resp.read())
         token_data["expires_at"] = time.time() + token_data.get("expires_in", 3600)
@@ -699,7 +899,7 @@ def _exchange_code(
                 print(f"OAuth client path persisted to {CONFIG_PATH}")
             except Exception as e:
                 print(
-                    f"Warning: Could not persist oauth_client_path: {e}. "
+                    f"Warning: Could not persist oauth_client_path: {_redact_oauth_exception(e)}. "
                     f"Add 'oauth_client_path' to {CONFIG_PATH} manually for "
                     f"automatic token refresh.",
                     file=sys.stderr,
@@ -707,7 +907,7 @@ def _exchange_code(
 
         print(f"\nToken saved to: {TOKEN_PATH}")
     except Exception as e:
-        print(f"Error exchanging authorization code: {e}", file=sys.stderr)
+        print(f"Error exchanging authorization code: {_redact_oauth_exception(e)}", file=sys.stderr)
         sys.exit(1)
 
 
@@ -730,9 +930,6 @@ def validate_url(url: str) -> bool:
     # Lazy import: avoids a hard requirement on url_safety for callers that
     # only need google_auth's other helpers (e.g. token refresh) and keeps
     # the import graph one-directional.
-    _scripts_dir = os.path.dirname(os.path.abspath(__file__))
-    if _scripts_dir not in sys.path:
-        sys.path.insert(0, _scripts_dir)
     from url_safety import validate_url as _validate_url
 
     return _validate_url(url)
@@ -833,6 +1030,11 @@ def check_credentials(service: str) -> dict:
             elif expired:
                 result["available"] = False
                 result["error"] = "OAuth token expired and no refresh_token. Re-run --auth."
+            if service == "indexing" and result["available"]:
+                scope_error = indexing_scope_error()
+                if scope_error:
+                    result["available"] = False
+                    result["error"] = scope_error
         else:
             # Fall back to service account
             sa_path = config.get("service_account_path")
@@ -866,11 +1068,16 @@ def check_credentials(service: str) -> dict:
         # GA4 also needs property ID
         if service == "ga4" and result["available"]:
             ga4_id = config.get("ga4_property_id")
-            if not ga4_id:
+            site_map = config.get("sites") or {}
+            has_site_ga4 = isinstance(site_map, dict) and any(
+                isinstance(site, dict) and site.get("ga4_property_id")
+                for site in site_map.values()
+            )
+            if not ga4_id and not has_site_ga4:
                 result["available"] = False
                 result["error"] = (
                     "Credentials found but no GA4 property ID configured. "
-                    f"Set GA4_PROPERTY_ID or add 'ga4_property_id' to {CONFIG_PATH}"
+                    f"Set GA4_PROPERTY_ID or add 'ga4_property_id' or a sites mapping to {CONFIG_PATH}"
                 )
     else:
         result["error"] = f"Unknown service: {service}"
@@ -913,8 +1120,16 @@ def detect_tier() -> dict:
                 except (json.JSONDecodeError, IOError):
                     pass
 
-    if has_authenticated and config.get("ga4_property_id"):
+    site_map = config.get("sites") or {}
+    has_site_ga4 = isinstance(site_map, dict) and any(
+        isinstance(site, dict) and site.get("ga4_property_id")
+        for site in site_map.values()
+    )
+    if has_authenticated and (config.get("ga4_property_id") or has_site_ga4):
         has_ga4 = True
+
+    # A read-only sign-in (the default --auth) cannot use the Indexing API.
+    indexing = [] if has_authenticated and indexing_scope_error() else ["Indexing API"]
 
     if has_ga4:
         return {
@@ -923,7 +1138,7 @@ def detect_tier() -> dict:
             "capabilities": [
                 "PageSpeed Insights", "CrUX", "CrUX History",
                 "Search Console", "URL Inspection", "Sitemaps",
-                "Indexing API", "GA4 Organic Traffic",
+                *indexing, "GA4 Organic Traffic",
             ],
             "missing": None,
         }
@@ -934,7 +1149,7 @@ def detect_tier() -> dict:
             "capabilities": [
                 "PageSpeed Insights", "CrUX", "CrUX History",
                 "Search Console", "URL Inspection", "Sitemaps",
-                "Indexing API",
+                *indexing,
             ],
             "missing": "Add 'ga4_property_id' to unlock GA4 organic traffic reports",
         }
@@ -999,8 +1214,8 @@ FASTEST, FOR PROPERTIES YOU OWN: use your own Google account
      Paste email, set Viewer role
 
 6. CREATE CONFIG FILE
-   mkdir -p ~/.config/claude-seo
-   Save to ~/.config/claude-seo/google-api.json:
+   mkdir -p """ + '"' + os.path.dirname(CONFIG_PATH) + '"' + """
+   Save to """ + CONFIG_PATH + """:
 
    {
      "service_account_path": "/path/to/service_account.json",
@@ -1052,6 +1267,14 @@ def main():
         help="Run OAuth browser-based authentication flow",
     )
     parser.add_argument(
+        "--indexing",
+        action="store_true",
+        help=(
+            "With --auth: also grant the Indexing API scope (needed only by "
+            "indexing_notify.py). Without it the sign-in is read-only"
+        ),
+    )
+    parser.add_argument(
         "--exchange",
         action="store_true",
         help="Manually exchange an auth code for tokens",
@@ -1067,11 +1290,15 @@ def main():
 
     args = parser.parse_args()
 
+    if args.indexing and not args.auth:
+        print("Error: --indexing only applies together with --auth", file=sys.stderr)
+        sys.exit(1)
+
     if args.auth:
         if not args.creds:
             print("Error: --creds is required with --auth", file=sys.stderr)
             sys.exit(1)
-        run_oauth_flow(args.creds)
+        run_oauth_flow(args.creds, include_indexing=args.indexing)
         return
 
     if args.exchange:
@@ -1117,13 +1344,25 @@ def main():
                 continue
             results[svc] = check_credentials(svc)
 
+        site_map = load_config().get("sites") or {}
+        site_summary = {
+            domain: [name for name, key in (("GSC", "gsc_property"), ("GA4", "ga4_property_id"))
+                     if isinstance(site, dict) and site.get(key)]
+            for domain, site in site_map.items()
+        } if isinstance(site_map, dict) else {}
         if args.json:
             tier_info = detect_tier()
-            output = {"tier": tier_info, "services": results}
+            output = {
+                "tier": tier_info,
+                **config_dir_fields(CONFIG_PATH),
+                "services": results,
+                "sites": site_summary,
+            }
             print(json.dumps(output, indent=2))
         else:
             tier_info = detect_tier()
             print(f"Credential Tier: {tier_info['tier']} -- {tier_info['description']}")
+            print(f"Config directory: {describe_config_dir(CONFIG_PATH)}")
             print()
             for svc, result in results.items():
                 status = "OK" if result["available"] else "MISSING"
@@ -1132,6 +1371,10 @@ def main():
                     print(f"         {result['error']}")
                 if result.get("client_email"):
                     print(f"         Service account: {result['client_email']}")
+            if site_summary:
+                print("Configured site properties:")
+                for domain, services_for_site in sorted(site_summary.items()):
+                    print(f"  {domain}: {', '.join(services_for_site) or 'no Google properties'}")
             print()
             if tier_info["missing"]:
                 print(f"Tip: {tier_info['missing']}")

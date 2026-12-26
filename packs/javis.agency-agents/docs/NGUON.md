@@ -36,6 +36,7 @@ Giấy phép gốc: **MIT**, nguyên văn ở `docs/LICENSE-goc*` nếu repo có
 | `agency-engineering-electrical-engineer` | `engineering/engineering-electrical-engineer.md` |
 | `agency-engineering-email-intelligence-engineer` | `engineering/engineering-email-intelligence-engineer.md` |
 | `agency-engineering-embedded-firmware-engineer` | `engineering/engineering-embedded-firmware-engineer.md` |
+| `agency-engineering-fea-abaqus-engineer` | `engineering/engineering-fea-abaqus-engineer.md` |
 | `agency-engineering-feishu-integration-developer` | `engineering/engineering-feishu-integration-developer.md` |
 | `agency-engineering-filament-optimization-specialist` | `engineering/engineering-filament-optimization-specialist.md` |
 | `agency-engineering-finops-engineer` | `engineering/engineering-finops-engineer.md` |

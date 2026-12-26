@@ -1,8 +1,12 @@
 ---
 name: remotion-interactivity
-description: Structure Remotion markup for interactivity
-version: 4.0.542
+description: Structure markup so it becomes editable in Remotion Studio
+version: 4.0.551
 ---
+
+Make markup editable in Studio by default. Keep a part programmatic only if it is
+generated from external data or computed per frame, and tell the user it won't be
+editable. Text you write yourself is not external data.
 
 Studio edits the JSX nodes that create timeline items. Structure the code around
 what the user should be able to select, move, trim, or style independently.
@@ -183,7 +187,6 @@ const {fps, durationInFrames} = useVideoConfig();
       ['0px 0px', '0px 120px'],
       {
         easing: Easing.spring({damping: 200}),
-        output: 'perceptual-scale',
         extrapolateLeft: 'clamp',
         extrapolateRight: 'clamp'
       }
@@ -212,7 +215,10 @@ Use `<Interactive.Path>` from `remotion` instead of `<path>` inside an SVG to ma
 Install `@remotion/paths` for path interpolation and Studio path keyframes:
 
 ```sh
-bunx remotion add @remotion/paths
+npx remotion add @remotion/paths # If project uses npm
+bunx remotion add @remotion/paths # If project uses bun
+yarn remotion add @remotion/paths # If project uses yarn
+pnpm exec remotion add @remotion/paths # If project uses pnpm
 ```
 
 If the geometry is meant to be static, put the path string directly in the `d` prop. Do not extract it into a constant.
@@ -280,14 +286,17 @@ If possible, use `scale`, `rotate` and `translate` instead because only they are
 
 When scaffolding a composition, use a JSX string literal for `id`, keep `width`, `height`, `fps`, `durationInFrames` and `defaultProps` inline and make no type assertions.
 
-The Props editor can save visual edits back to your code when `defaultProps` is an inline object literal on `<Composition>` or `<Still>`.
+Use `calculateMetadata()` only for dynamic metadata. For example, if the dimensions depend on a media file, keep the fixed duration and frame rate on `<Composition>`.
 
 ```tsx
+import {Composition, type CalculateMetadataFunction} from 'remotion';
+import {MyComponent, type Props} from './MyComponent';
+
 // 👍 Static values are in <Composition>, dynamic values are in calculateMetadata()
-const calculateMetadata = useMemo(async () => {
+const calculateMetadata: CalculateMetadataFunction<Props> = async () => {
   const dimensions = await getDimensions(); // just an example
   return {width: dimensions.width, height: dimensions.height};
-});
+};
 
 <Composition
   id="my-video"
@@ -299,24 +308,42 @@ const calculateMetadata = useMemo(async () => {
 />
 ```
 
-```tsx title="Negative examples"
-const defaultProps = {title: 'Hello', color: '#0b84ff'}; // ❌ Don't extract defaultProps, must be inline
-const calculateMetadata = useMemo(() => {
-  // ❌ Unnecessary because no calculation is being done,
-  return {durationInFrames: 150, fps: 30, width: 1920, height: 1080};
-});
+## Fix computed default props
 
-<Composition
-  id="my-video"
-  component={MyComponent}
-  calculateMetadata={calculateMetadata}
-  defaultProps={{
-    title: 'Hello',
-  } as Props} // ❌ Don't have type assertions, instead type MyComponent correctly
+When Studio shows **Editing here is disabled**, the Inspector makes all default props read-only.
+Find the matching `<Composition>` or `<Still>` registration by its ID and source location.
+Use a JSX string literal for `id` and write `defaultProps` as an inline object literal.
+Inline static references and expand spreads, including those inside nested objects and arrays.
+Avoid type assertions and `satisfies` on the object. Type the component's props directly.
+
+```tsx title="❌ Studio cannot save edits to a referenced object"
+const defaults = {title: 'Hello', theme: {color: '#0b84ff'}};
+
+<Still
+  id="TitleCard"
+  component={TitleCard}
+  width={1920}
+  height={1080}
+  defaultProps={defaults}
 />
 ```
 
-Use only `calculateMetadata()` for the part of the metadata that is dynamic.
+```tsx title="👍 Studio can save edits to the same values inline"
+<Still
+  id="TitleCard"
+  component={TitleCard}
+  width={1920}
+  height={1080}
+  defaultProps={{
+    title: 'Hello',
+    theme: {color: '#0b84ff'},
+  }}
+/>
+```
+
+Keep `staticFile('...')` and `new Date('...')` calls with literal arguments intact.
+Keep runtime calculations in `calculateMetadata()` or the component.  
+If making the defaults editable would freeze dynamic data, explain the limitation.
 
 ## Effects should be inline too
 

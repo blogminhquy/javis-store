@@ -1,11 +1,13 @@
 ---
 name: remotion-markup
-description: Content, animation and effects best practices
-version: 4.0.542
+description: Best practices for writing Remotion markup
+version: 4.0.551
 ---
 
 This is guidance for writing Remotion React Markup.
-If this is not relevant, load Remotion Best Practices instead.
+If this is not relevant, load Remotion Best Practices (`remotion-best-practices` skill) instead.
+
+`MUST` marks requirements, `SHOULD` recommendations, `MAY` optional actions, and `CAN` capabilities. Apply them to the requested task.
 
 ## Preserve user changes
 
@@ -35,11 +37,11 @@ Tailwind animation class will not render correctly, they need to be refactored.
 Use `Easing.bezier()` and `Easing.spring()` to customize timing.
 
 Before choosing the markup hierarchy, read
-editable timeline structure.
+editable timeline structure (`timeline-structure.md` in the `remotion-interactivity` skill).
 Choose editing units first, then the tracks or shared timing boundaries they
 need. It includes a complete example with interactive components and their
 registrations. For source-editable styles, schemas, and keyframes, see
-Remotion Interactivity.
+Remotion Interactivity (`remotion-interactivity` skill).
 
 ```tsx
 import { useCurrentFrame, useVideoConfig, Easing, interpolate, Interactive } from "remotion";
@@ -137,6 +139,10 @@ If the composition is primarily a timeline of video or audio clips, read
 Use [sequencing](sequencing.md) to choose the timing boundary and
 [timing props](timing-props.md) for the supported props and order of operations.
 
+## Timeline markers
+
+Use `<Marker>` from `remotion` to attach a note to a frame or range in Studio. See Timeline markers (`markers.md` in the `remotion-studio` skill) for examples and how to resolve comments.
+
 ## Maps
 
 See [Remotion Maps](./remotion-maps/REFERENCE.md) if wanting to include maps in the video.
@@ -155,10 +161,6 @@ Read [connected compositions](connected-compositions.md) when a scene or group
 needs its own editable timeline, or when handling a Studio pre-compose request.
 It covers extraction, registration, inherited styles, and verification in both
 the parent and standalone views.
-
-## Voiceover
-
-See [voiceover.md](voiceover.md) for adding an AI-generated voiceover to Remotion compositions using ElevenLabs TTS.
 
 ## Embedding Videos
 
@@ -184,7 +186,7 @@ See [transitions.md](transitions.md) for scene transition patterns.
 
 ## Motion blur
 
-When adding motion blur or a movement trail, read [motion-blur.md](motion-blur.md) for the preferred HTML-in-canvas approach, preview requirements, and alternatives.
+When adding motion blur or a movement trail, read [motion-blur.md](motion-blur.md) for `<HtmlInCanvasMotionBlur>`, transition `motionBlur`, Studio controls, and preview requirements.
 
 ## Visual and pixel effects
 
@@ -252,7 +254,7 @@ For static maps, animated routes and markers, geographic explainers, Mapbox, Map
 
 ## Captions
 
-When dealing with captions or subtitles, load the Remotion Captions skill for more information.
+When dealing with captions or subtitles, load the Remotion Captions (`remotion-captions` skill) skill for more information.
 
 ## Arabic and right-to-left text
 
@@ -326,9 +328,7 @@ This goes for `@remotion/*` packages, `mediabunny`, `@mediabunny/*`, `zod`, and 
 
 ## Visual checks
 
-Open the Remotion Studio to check visual changes.
-When changing timeline structure, inspect the full composition as well as any
-connected components; verify the visible layers, cut timing, and synchronized
-content.
-
-You can also use Rendering to inspect one or several frames as images.
+Visual changes CAN be inspected in Remotion Studio (`remotion-studio` skill)
+or rendered frames (`remotion-render` skill). Comparisons CAN include visible
+layers, cut timing, and synchronized content across the full composition and
+connected components.

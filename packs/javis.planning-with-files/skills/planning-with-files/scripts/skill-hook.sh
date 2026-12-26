@@ -120,14 +120,6 @@ select_python() {
     return 1
 }
 
-PWF_PYTHON=""
-select_python_into_var() {
-    # Assign without a subshell: the walk above is the only work this costs.
-    _spv_out="$(select_python 2>/dev/null)" || _spv_out=""
-    PWF_PYTHON="$_spv_out"
-}
-select_python_into_var
-
 # Run the injector for one context. scripts/inject-plan.py is a byte-identical
 # twin of inject-plan.sh in one interpreter process (about 130 forks fewer per
 # event; see the header of hooks/claude-hook.sh). It exits 0 only when its
@@ -148,17 +140,23 @@ run_inject() {
     sh "$INJECT_PLAN" "--context=$1" 2>/dev/null
 }
 
-# Keep the injector's established no-probe boundary.  The preflight token is
-# emitted only after a plan exists as a regular contained file, but before
-# session admission needs stdin identity.  Rejected paths must not make this
-# wrapper execute any interpreter, so the preflight and the refusal notices
-# stay on the shell chain; the twin runs only once the plan is accepted.
-_preflight="$(sh "$INJECT_PLAN" --context=preflight 2>/dev/null)" || exit 0
-if [ "$_preflight" != "PWF_PLAN_ELIGIBLE_V1" ]; then
+# Require a regular, contained plan before tool hooks select a Python helper.
+# Preflight has no use for the host payload. Reserve stdin for classification
+# and session admission, even if the shell injector needs a path helper.
+_preflight="$(sh "$INJECT_PLAN" --context=preflight </dev/null 2>/dev/null)" || exit 0
+# Opted-in prompts need the same classification for selector notices as
+# for a plan. The normal prompt path below still validates before admission
+# and clears the old view even when the selected plan disappeared.
+_filter_prompt=0
+if [ "$EVENT" = "userprompt" ] && [ "${PWF_SKIP_SLASH:-}" = "1" ]; then
+    _filter_prompt=1
+fi
+if [ "$_preflight" != "PWF_PLAN_ELIGIBLE_V1" ] && [ "$_filter_prompt" = 0 ]; then
     # No project data is read by this recovery-only operation. A pre-existing
     # cache may describe context lost while the plan was temporarily absent.
     # Missing helper/interpreter preserves the dependency-free refusal path.
-    if [ "$_pretool_recovery" = 1 ] && [ -n "$PWF_PYTHON" ] && [ -f "$FAST_PATH" ]; then
+    if [ "$_pretool_recovery" = 1 ] && [ -f "$FAST_PATH" ] \
+        && PWF_PYTHON="$(select_python 2>/dev/null)" && [ -n "$PWF_PYTHON" ]; then
         _recovery_identity=$("$PWF_PYTHON" -I -B "$FAST_PATH" --hook-identity 2>/dev/null) || _recovery_identity=""
         case "$_recovery_identity" in
             *"|"*"|"*)
@@ -176,9 +174,31 @@ if [ "$_preflight" != "PWF_PLAN_ELIGIBLE_V1" ]; then
     esac
     exit 0
 fi
+
+PWF_PYTHON="$(select_python 2>/dev/null)" || PWF_PYTHON=""
+
+# Classify the raw payload before parsing identity or touching turn caches.
+# Main sessions still need the same stdin frame for session admission.
+_TOOL_PAYLOAD_CAPTURED=0
+_TOOL_PAYLOAD=""
+if [ "${PWF_SKIP_SUBAGENTS:-}" = "1" ]; then
+    case "$EVENT" in
+        pretool|posttool)
+            _TOOL_PAYLOAD="$(cat 2>/dev/null)" || exit 0
+            _TOOL_PAYLOAD_CAPTURED=1
+            [ -n "$PWF_PYTHON" ] && [ -f "$FAST_PATH" ] || exit 0
+            _main_agent=$(printf '%s' "$_TOOL_PAYLOAD" | "$PWF_PYTHON" -I -B "$FAST_PATH" --hook-main-agent 2>/dev/null) || exit 0
+            [ "$_main_agent" = "main" ] || exit 0
+            ;;
+    esac
+fi
+
 PARSED_IDENTITY=""
 HOOK_PAYLOAD=""
-if [ "$EVENT" = "stop" ]; then
+if [ "$_filter_prompt" = 1 ]; then
+    # Keep one copy for identity and slash-command classification.
+    HOOK_PAYLOAD="$(cat 2>/dev/null)" || HOOK_PAYLOAD=""
+elif [ "$EVENT" = "stop" ]; then
     # Stop's consumer must receive Claude's original JSON so stop_hook_active
     # can prevent recursive continuation.  Stop payloads are bounded host
     # metadata; command substitution preserves the JSON while trimming only
@@ -231,9 +251,11 @@ if [ -n "$PWF_PYTHON" ]; then
     # session cannot suppress one another.  Old hosts without prompt_id still
     # use UserPromptSubmit re-arming for the main agent; subagents without a
     # turn id skip throttling rather than risk a permanent marker.
-    if [ "$EVENT" = "stop" ]; then
+    if [ "$EVENT" = "stop" ] || [ -n "$HOOK_PAYLOAD" ]; then
         PARSED_IDENTITY="$(printf '%s' "$HOOK_PAYLOAD" | parse_identity)" \
             || PARSED_IDENTITY=""
+    elif [ "$_TOOL_PAYLOAD_CAPTURED" = 1 ]; then
+        PARSED_IDENTITY="$(printf '%s' "$_TOOL_PAYLOAD" | parse_identity)" || PARSED_IDENTITY=""
     else
         PARSED_IDENTITY="$(parse_identity)" || PARSED_IDENTITY=""
     fi
@@ -457,6 +479,13 @@ case "$EVENT" in
     userprompt)
         clear_turn_marker
         [ -f "$INJECT_PLAN" ] || exit 0
+        if [ -n "$HOOK_PAYLOAD" ] && [ -n "$PWF_PYTHON" ] && [ -f "$FAST_PATH" ]; then
+            _command=$(printf '%s' "$HOOK_PAYLOAD" | "$PWF_PYTHON" -I -B "$FAST_PATH" --hook-slash 2>/dev/null) || _command=""
+            if [ "$_command" = "slash" ]; then
+                "$PWF_PYTHON" -I -B "$FAST_PATH" --pretool-cache clear >/dev/null 2>&1 || :
+                exit 0
+            fi
+        fi
         # Plain stdout is explicitly model context for UserPromptSubmit.  Do
         # not capture or reframe it: preserve injector output byte-for-byte.
         run_inject userprompt || :
@@ -470,7 +499,7 @@ case "$EVENT" in
         _decision="$(run_inject validate)" || exit 0
         [ "$_decision" = "PWF_PLAN_ACCEPTED_V1" ] || exit 0
         claim_turn_marker || exit 0
-        printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"[planning-with-files] Update progress.md with what you just did. If a phase is now complete, update task_plan.md status."}}'
+        printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"[planning-with-files] Update progress.md with what you just did. Check off verified items in task_plan.md before marking the phase complete."}}'
         ;;
     precompact)
         # PreCompact does not support additionalContext.  Preserve the current
