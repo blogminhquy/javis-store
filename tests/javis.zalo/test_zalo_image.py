@@ -255,7 +255,7 @@ r = goi({**NHOM, "paths": ["bao-cao.pdf"], "caption": "@Hùng Cường", "mentio
 check("a file cannot carry one: the tool says which way works", r.startswith("ERROR") and "zalo_send_mention" in r and not _da_chay)
 gia_lap(MOT, rc=1, out="", err="error: unknown option '--mention'")
 r = goi({**NHOM, "caption": "@Hùng Cường", "mentions": ["Hùng Cường"]})
-check("an older Zalo CLI: says to update Javis and that nothing went out", "1.17.0" in r and "Chưa gửi gì" in r)
+check("an older Zalo CLI: says to update Javis and that nothing went out", "1.19.0" in r and "Chưa gửi gì" in r)
 
 # ============================================================
 # 7. Khai báo plugin: PHẢI ở mức full (gửi ra ngoài, không rút lại được)

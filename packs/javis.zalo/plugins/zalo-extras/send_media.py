@@ -48,7 +48,7 @@ _GIAY_MOI_ANH = 6                        # mỗi ảnh quá 10 tấm được ch
 # thường, nên đưa nó vào đây là gửi ảnh .bmp cũng treo như file.
 _ANH = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 _CAN_JAVIS = "0.139.0"                   # bản lõi đầu tiên có zalo_cli.send_files
-CLI_CAPTION_MENTION = "1.17.0"           # first javis-zalo whose `msg send-image` takes --mention
+CLI_CAPTION_MENTION = "1.19.0"           # first javis-zalo whose `msg send-image` takes --mention
 
 
 def _ket_noi_zalo():
