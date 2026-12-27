@@ -23,7 +23,7 @@ warning or appeal. For a business number, use the official WhatsApp Business Clo
 
 ## Tools
 
-Read: status, list chats, search chats, read a chat, new messages across chats, check a number, and
+Read: status, list chats, search chats, read a chat, download the file of a message, new messages across chats, check a number, and
 `whatsapp_get_updates` (every live message numbered in order, for the inbox channel of the `javis.whatsapp` pack).
 Write: mark a chat read. Danger: send one text message, send one image or file.
 
@@ -39,6 +39,12 @@ A machine that wants a cap sets one (unset, empty or 0 means none): `JAVIS_WHATS
 Files: `whatsapp_send_file` only sends from `~/.javis-whatsapp/outbox/` (Javis copies a file there first), so the model
 cannot send any other file of the machine. What customers send in private chats (images, voice notes, files, up to
 16 MB) is downloaded to `store/media/` (the newest 300 kept) for the inbox bot.
+
+Everything else (groups, albums, older messages) is downloaded only when asked: `whatsapp_download_media` (since 1.1.0,
+up to 50 MB a file, 30 pictures an album). For that each stored message keeps where WhatsApp holds its file and the key
+that opens it, in `store/` with the same 0600; no tool ever shows them. A file WhatsApp already removed from its servers
+is asked from the owner's phone, which must be online. The assistant uses `whatsapp_read_media` of the pack's plugin,
+which copies the file into the brain.
 
 ## Dependencies
 

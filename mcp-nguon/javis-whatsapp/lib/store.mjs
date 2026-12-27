@@ -5,7 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { isJidGroup, isLidUser, isPnUser, jidNormalizedUser } from "@whiskeysockets/baileys";
 import { readJson, writeJson } from "./paths.mjs";
-import { describe } from "./text.mjs";
+import { fileRefOf } from "./media.mjs";
+import { albumOf, describe } from "./text.mjs";
 
 export const MAX_PER_CHAT = 300;
 export const MAX_EVENTS = 500;   // live events kept for the inbox channel (`whatsapp_get_updates`)
@@ -150,6 +151,10 @@ export class Store {
       if (old) {
         old.text = d.revoke ? "[deleted]" : d.text;
         if (d.edit) old.edited = true;
+        if (d.revoke) {
+          old.deleted = true;
+          delete old.file;   // taken back by its sender: not to be downloaded any more
+        }
         this.dirty.add(chat);
         this.schedule();
       }
@@ -185,6 +190,10 @@ export class Store {
       key: { remoteJid: key.remoteJid, id: key.id, fromMe: !!key.fromMe, participant: key.participant || undefined },
     };
     if (byJavis) rec.by_javis = true;
+    const file = fileRefOf(wam.message);
+    if (file) rec.file = file;
+    const album = albumOf(wam.message);
+    if (album) rec.album_id = album;
     const quoted = wam.message?.extendedTextMessage?.contextInfo?.stanzaId;
     if (quoted) rec.reply_to = quoted;
     let i = list.length;

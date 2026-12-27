@@ -7,6 +7,7 @@ import { DisconnectReason, generateMessageIDV2, isJidGroup, jidNormalizedUser } 
 import { openSocket, statusOf, VERSION } from "./connect.mjs";
 import { LIMITS, SendBudget } from "./limits.mjs";
 import { makeLogger } from "./logger.mjs";
+import { fetchStored } from "./media.mjs";
 import { dirs, takeLock } from "./paths.mjs";
 import { phoneOf, skipJid, Store } from "./store.mjs";
 
@@ -161,6 +162,8 @@ function chatView(session, c) {
   };
 }
 
+const albumItems = (session, chatId, id) => session.store.messages(chatId).filter((r) => r.album_id === id);
+
 function msgView(session, chatId, r) {
   return {
     id: r.id,
@@ -172,6 +175,10 @@ function msgView(session, chatId, r) {
     text: r.text,
     reply_to: r.reply_to,
     edited: r.edited || undefined,
+    // never the key or the address of the file: only what the reader needs to ask for it
+    file: r.file ? { name: r.file.name, mimetype: r.file.mimetype, size: r.file.size } : undefined,
+    album_id: r.album_id,
+    album_items: r.type === "album" ? albumItems(session, chatId, r.id).map((x) => x.id) : undefined,
   };
 }
 
@@ -182,6 +189,8 @@ const MIME = {
   ".txt": "text/plain", ".csv": "text/csv", ".zip": "application/zip", ".mp4": "video/mp4", ".gif": "image/gif",
 };
 const MAX_FILE = 16 * 1024 * 1024;
+const MAX_ALBUM = 30;   // pictures of one album per download
+const MEDIA_TYPES = new Set(["image", "video", "voice", "audio", "file"]);
 
 // A path inside this account's outbox, or an error. The model cannot point this tool at any other file on the
 // machine (a key, a database, the session itself): only what Javis put in the outbox can leave.
@@ -326,7 +335,7 @@ const TOOLS = [
   },
   {
     name: "whatsapp_get_messages",
-    description: "Read the latest messages of one WhatsApp chat (oldest first). Media shows as a label such as [image] with its caption.",
+    description: "Read the latest messages of one WhatsApp chat (oldest first). Media shows as a label such as [image] with its caption; to open it, use whatsapp_read_media with the message id (an album's own id gives all of its pictures).",
     inputSchema: {
       type: "object",
       properties: {
@@ -350,6 +359,44 @@ const TOOLS = [
         messages: list.slice(-limit).map((r) => msgView(s, chatId, r)),
         more_before: list.length > limit,
       };
+    },
+  },
+  {
+    name: "whatsapp_download_media",
+    description: "For Javis itself: download the image, file, voice note or video of one message (or every picture of an album) to this account's own folder. To read media in a chat, call whatsapp_read_media instead, which puts the files in the brain where they can be opened.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        chat_id: { type: "string", description: "chat id from list/search, or a phone number with country code" },
+        message_id: { type: "string", description: "id of a message with a file, or of an [album]" },
+      },
+      required: ["chat_id", "message_id"],
+    },
+    annotations: READ,
+    run: async (s, a) => {
+      const chatId = chatIdFrom(s, a.chat_id);
+      const rec = s.store.recordOf(chatId, String(a.message_id || ""));
+      if (!rec) throw new Error("no such message in this chat (only the newest 300 messages of a chat are kept)");
+      const wanted = rec.type === "album" ? albumItems(s, chatId, rec.id) : [rec];
+      if (!wanted.length) throw new Error("the pictures of this album have not arrived yet, try again in a moment");
+      if (rec.type !== "album" && !rec.file && !rec.media && !MEDIA_TYPES.has(rec.type)) throw new Error("this message has no file");
+      if (rec.deleted) throw new Error("the sender deleted this message");
+      // files already on disk need no connection
+      const sock = wanted.every((r) => r.media && fs.existsSync(r.media)) ? null : await s.ready();
+      const files = [];
+      const failed = [];
+      for (const r of wanted.slice(0, MAX_ALBUM)) {
+        try {
+          const file = await fetchStored(r, s.d.media, sock, s.logger, s.getMedia);
+          s.store.markDirty(chatId);
+          files.push({ ...msgView(s, chatId, r), path: file, bytes: fs.statSync(file).size });
+        } catch (e) {
+          failed.push({ id: r.id, error: e.message });
+        }
+      }
+      if (!files.length) throw new Error(failed[0].error);
+      const rest = wanted.slice(MAX_ALBUM).map((r) => r.id);
+      return { chat_id: chatId, files, failed: failed.length ? failed : undefined, not_downloaded: rest.length ? rest : undefined };
     },
   },
   {

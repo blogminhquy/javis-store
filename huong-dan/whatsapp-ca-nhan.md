@@ -110,6 +110,7 @@ Bot và trợ lý dùng chung một kết nối tới WhatsApp, nên số này v
 | Danh sách cuộc chat gần đây, số tin chưa đọc | `whatsapp_list_chats` |
 | Tìm cuộc chat theo tên hay số | `whatsapp_search_chats` |
 | Đọc một cuộc chat | `whatsapp_get_messages` |
+| Đọc ảnh, file, tin thoại hoặc cả album trong một tin | `whatsapp_read_media` |
 | Tin mới trên mọi cuộc chat trong N phút | `whatsapp_get_new_messages` |
 | Số này có WhatsApp không | `whatsapp_check_number` |
 | Đánh dấu đã đọc | `whatsapp_mark_read` |
@@ -117,7 +118,12 @@ Bot và trợ lý dùng chung một kết nối tới WhatsApp, nên số này v
 | Gửi một ảnh hay file (từ thư mục outbox) | `whatsapp_send_file` |
 | Tin mới theo số thứ tự (kênh Hộp thư dùng) | `whatsapp_get_updates` |
 
-Thử nhắn Javis: "Đọc tin WhatsApp mới trong một giờ qua", "Tìm cuộc chat WhatsApp với Lan".
+Thử nhắn Javis: "Đọc tin WhatsApp mới trong một giờ qua", "Tìm cuộc chat WhatsApp với Lan", "Đọc file báo giá khách vừa gửi trong nhóm WhatsApp".
+
+**Ảnh và file trong nhóm (từ bản 1.2.0):** Javis tải về mục `attachments/whatsapp/` của brain rồi mở, tới 50 MB mỗi file.
+Việc này ghi file vào brain nên trợ lý cần mức Ghi trở lên. Tin đến trước khi bạn cập nhật bản này thì Javis chưa giữ
+được file, nhờ người gửi gửi lại. File đã quá lâu, WhatsApp xoá khỏi máy chủ thì Javis hỏi điện thoại của bạn, nên điện
+thoại cần đang có mạng.
 
 ## Nhóm (từ bản 1.1.0)
 

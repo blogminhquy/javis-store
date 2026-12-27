@@ -42,7 +42,7 @@ Codex dùng); gói này chỉ thêm CỬA: OAuth 2.1 tối giản, đúng phần
   - khám phá: RFC 9728 (protected resource) + RFC 8414 (authorization server)
   - đăng ký client động: RFC 7591 (ChatGPT tự đăng ký, không phải dán client id)
   - mã cấp quyền + PKCE S256 (bắt buộc, không nhận `plain`)
-  - làm mới token có XOAY vòng (dùng lại refresh cũ là thu hồi cả họ), thu hồi: RFC 7009
+  - làm mới token có XOAY vòng (dùng lại refresh cũ sau 60 giây là thu hồi cả họ), thu hồi: RFC 7009
 
 Bước "Cho phép" dựa vào ĐĂNG NHẬP DASHBOARD sẵn có (mật khẩu + 2FA), không thêm bí mật nào.
 
@@ -77,7 +77,13 @@ import threading
 import time
 from urllib.parse import unquote_plus, urlencode, urlparse
 
-TTL_ACCESS = 3600                   # 1 giờ; ChatGPT tự làm mới
+# 12 hours (one hour until 2.3.1, blogminhquy/javis-os#2717): an AI that renewed 24 times a day lost its connection
+# as soon as one renewal went missing on a slow line. A long life costs little here: every call looks the token up in
+# the store (`kiem_token`), so Disconnect stops it at once, not when it runs out.
+TTL_ACCESS = 12 * 3600
+# A refresh token that was just exchanged may come once more: the answer got lost on the way and the AI asks again.
+# It gets a new pair. Later than this, a second use means somebody holds a copy, and the whole connection is revoked.
+REFRESH_GRACE_S = 60
 TTL_REFRESH = 30 * 24 * 3600        # 30 ngày không dùng thì phải cho phép lại
 TTL_MA = 300                        # mã cấp quyền sống 5 phút, dùng MỘT lần
 TTL_YEU_CAU = 600                   # trang Cho phép mở quá 10 phút thì bắt đầu lại từ ChatGPT
@@ -565,6 +571,11 @@ def doi_token(ctx, f: dict, basic=None) -> tuple:
             rec = d["tokens"].get(_bam(rt))
             if not rec or rec.get("loai") != "refresh" or rec.get("client") != cid:
                 return 400, {"error": "invalid_grant"}
+            now = time.time()
+            if rec.get("thu_hoi") and _just_exchanged(d, rec, now):
+                out = _cap_token(d, cid, rec["ho"])
+                _ghi(ctx, d)
+                return 200, out
             if rec.get("thu_hoi"):
                 # Refresh ĐÃ XOAY mà còn bị dùng lại: có người cầm bản sao. Thu hồi cả họ, bắt
                 # cho phép lại, thay vì để hai bên cùng giữ một kết nối.
@@ -576,10 +587,20 @@ def doi_token(ctx, f: dict, basic=None) -> tuple:
             if rec["het"] < time.time():
                 return 400, {"error": "invalid_grant"}
             rec["thu_hoi"] = True
+            rec["exchanged"] = now
             out = _cap_token(d, cid, rec["ho"])
             _ghi(ctx, d)
         return 200, out
     return 400, {"error": "unsupported_grant_type"}
+
+
+def _just_exchanged(d: dict, rec: dict, now: float) -> bool:
+    """This refresh token was exchanged moments ago and its connection is still alive. After Disconnect every token of
+    the connection is revoked, so nothing of it is alive and the grace does not bring it back."""
+    if not 0 <= now - float(rec.get("exchanged") or 0) <= REFRESH_GRACE_S:
+        return False
+    return any(t.get("ho") == rec.get("ho") and t.get("loai") == "refresh" and not t.get("thu_hoi")
+               and t.get("het", 0) > now for t in d["tokens"].values())
 
 
 def kiem_token(ctx, raw: str):

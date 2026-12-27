@@ -24,8 +24,10 @@ kết nối, có hạn chờ 60 giây. Javis cũ chưa có hàm đó thì báo n
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import zalo_cli
@@ -46,6 +48,7 @@ _GIAY_MOI_ANH = 6                        # mỗi ảnh quá 10 tấm được ch
 # thường, nên đưa nó vào đây là gửi ảnh .bmp cũng treo như file.
 _ANH = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 _CAN_JAVIS = "0.139.0"                   # bản lõi đầu tiên có zalo_cli.send_files
+CLI_CAPTION_MENTION = "1.19.0"           # first javis-zalo whose `msg send-image` takes --mention
 
 
 def _ket_noi_zalo():
@@ -111,6 +114,36 @@ async def _gui_file(conn, thread_id, files, ttype, caption):
     return await send_files(conn["id"], conn["home"], thread_id, files, ttype, caption)
 
 
+def _group():
+    """`group.py` next to this file: it finds members by name and places a mention in a text. The plugin's own copy when it
+    is loaded (plugin.py names its modules `<plugin>__<part>`), else a private one."""
+    base = __name__[:-len("send_media")] if __name__.endswith("__send_media") else __name__ + "__"
+    name = base + "group"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / "group.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        sys.modules[name] = module
+    return sys.modules[name]
+
+
+async def _caption_mentions(conn, thread_id, caption, args):
+    """The caption with its real @mentions, as `(caption, [{uid, pos, len, display}], why not)`. People are looked up the
+    way `zalo_send_mention` does it: a name that fits two members is asked back, never guessed."""
+    group = _group()
+    items = group._request_items(args.get("mentions"))
+    everyone = group._bool(args.get("mention_all"))
+    if len(items) > group.MAX_MENTIONS:
+        return caption, [], f"tag tối đa {group.MAX_MENTIONS} người một tin."
+    targets, why = await group.resolve_targets(conn, thread_id, items)
+    if why:
+        return caption, [], why
+    if everyone:
+        targets.append({"uid": group.ALL_UID, "display": "All", "typed": ["All"]})
+    caption, mentions = group.build_mention_message(caption, targets)
+    return caption, mentions, ""
+
+
 async def _send(args, ctx):
     args = args or {}
     loi = _check()
@@ -169,6 +202,16 @@ async def _send(args, ctx):
     if ttype not in (0, 1):
         ttype = 0
     caption = str(args.get("caption") or "")
+    mentions = []
+    if args.get("mentions") or args.get("mention_all"):
+        if ttype != 1:
+            return "ERROR: tag người chỉ dùng được trong NHÓM (thread_type=1). Bỏ mentions rồi gửi lại."
+        if lenh == "send-file":
+            return ("ERROR: chỉ tag được trong lời nhắn kèm ẢNH. Với file: gửi lời nhắn có tag bằng zalo_send_mention trước, "
+                    "rồi gửi file không kèm caption.")
+        caption, mentions, why = await _caption_mentions(chon[0], thread_id, caption, args)
+        if why:
+            return "ERROR: " + why
 
     def ket_qua():
         return json.dumps({
@@ -180,6 +223,7 @@ async def _send(args, ctx):
             "account": chon[0]["label"],
             "files": [f.name for f in thuc],
             "caption": caption,
+            **({"mentions": [{"uid": m["uid"], "name": m["display"]} for m in mentions]} if mentions else {}),
         }, ensure_ascii=False)
 
     if lenh == "send-file":
@@ -193,6 +237,8 @@ async def _send(args, ctx):
     options = ["-t", str(ttype)]
     if caption:
         options += ["-m", caption]
+    if mentions:
+        options += ["--mention", *[f"{m['pos']}:{m['uid']}:{m['len']}" for m in mentions]]
     argv = zalo_cli.build_argv(["msg", lenh], [thread_id] + [str(f) for f in thuc], options)
     if argv is None:
         return "ERROR: máy chưa có Node.js 20+ (lệnh npx)."
@@ -205,6 +251,10 @@ async def _send(args, ctx):
         return f"ERROR: gửi Zalo {err}. File nặng thì thử gửi từng cái một."
     # CLI KHÔNG đặt mã thoát khác 0 khi Zalo từ chối (xem zalo_cli.interpret): chỉ tin khi có JSON ở stdout.
     ok, _data, loi = zalo_cli.interpret(rc, out, err)
+    if not ok and mentions and _group()._old_cli(loi):
+        return (f"ERROR: tag người trong lời nhắn kèm ảnh cần CLI Zalo javis-zalo {CLI_CAPTION_MENTION} trở lên mà máy đang chạy "
+                "bản cũ. Chưa gửi gì cả. Cập nhật Javis, hoặc gửi lời nhắn có tag bằng zalo_send_mention rồi gửi ảnh không kèm "
+                "caption.")
     if not ok:
         return f"ERROR: {loi}"
     return ket_qua()
@@ -218,7 +268,8 @@ def register(ctx):
             "Dùng khi cần gửi ảnh vừa tạo, ảnh trong brain, hay file báo cáo - tool zalo_send_message "
             "chỉ gửi được chữ. Tham số: thread_id (lấy từ zalo_search_threads/zalo_list_threads), "
             "paths (danh sách đường dẫn trong brain), caption, thread_type (0=cá nhân, 1=nhóm). "
-            f"Một lượt gửi cùng loại: hoặc toàn ảnh (tối đa {_MAX_ANH}), hoặc toàn file (tối đa {_MAX_FILES})."
+            f"Một lượt gửi cùng loại: hoặc toàn ảnh (tối đa {_MAX_ANH}), hoặc toàn file (tối đa {_MAX_FILES}). "
+            "Trong nhóm, '@Tên' viết trong caption chỉ là chữ thường: muốn người đó nhận thông báo thì đưa tên vào mentions."
         ),
         handler=_send, min_mode="full", check_fn=_check,
         schema={
@@ -229,7 +280,11 @@ def register(ctx):
                 "paths": {"type": "array", "items": {"type": "string"},
                           "description": "Đường dẫn file, tương đối gốc brain (vd attachments/anh.jpg). "
                                          f"Tối đa {_MAX_ANH} ảnh hoặc {_MAX_FILES} file, phải nằm trong brain."},
-                "caption": {"type": "string", "description": "Lời nhắn gửi kèm (tuỳ chọn)"},
+                "caption": {"type": "string", "description": "Lời nhắn gửi kèm (tuỳ chọn). Muốn tag ai thì viết @Tên ở "
+                                                             "chỗ cần tag và đưa người đó vào mentions."},
+                "mentions": {"type": "array", "items": {"type": "string"},
+                             "description": "Chỉ trong nhóm, chỉ với ảnh: tên hoặc uid người cần tag thật trong caption"},
+                "mention_all": {"type": "boolean", "description": "Chỉ trong nhóm, chỉ với ảnh: true để tag cả nhóm (@All)"},
                 "thread_type": {"type": "integer", "enum": [0, 1],
                                 "description": "0 = chat cá nhân, 1 = nhóm. Mặc định 0."},
                 "connection_id": {"type": "string",

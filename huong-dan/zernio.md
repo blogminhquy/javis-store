@@ -98,6 +98,11 @@ Javis tự hỏi Zernio vài giây một lần, nên **không cần tên miền,
 
 ## Câu hỏi thường gặp
 
+**Zernio báo chuyển sang MCP v2, tôi có phải nối lại không?**
+Không. Kết nối cũ chạy tiếp, và ngày 7/3/2027 Zernio tự chuyển nó sang v2 với đúng API key đang dùng. Kết nối tạo từ gói
+1.4.0 trở đi dùng v2 ngay. Tên vài công cụ đổi theo (ví dụ `posts_create` thành `create_post`), nên quy trình hay chỉ
+dẫn nào bạn viết có gọi đích danh tên cũ thì sửa lại; bạn nói bằng lời thường thì không phải làm gì.
+
 **Có nhiều trang cùng một mạng (vd 3 fanpage) thì sao?**
 Javis hỏi lại bạn muốn đăng lên trang nào, không tự đoán.
 

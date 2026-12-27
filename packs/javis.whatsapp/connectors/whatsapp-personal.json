@@ -10,7 +10,7 @@
   "args": [
     "-y",
     "--prefer-offline",
-    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.1.tgz",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.1.0.tgz",
     "javis-whatsapp",
     "mcp"
   ],
@@ -25,7 +25,7 @@
       "args": [
         "-y",
         "--prefer-offline",
-        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.0.1.tgz",
+        "--package=https://git.javisos.com/javis-store/raw/mcp/javis-whatsapp-1.1.0.tgz",
         "javis-whatsapp",
         "login",
         "--json"
@@ -58,7 +58,8 @@
       "whatsapp_get_messages",
       "whatsapp_get_new_messages",
       "whatsapp_get_updates",
-      "whatsapp_check_number"
+      "whatsapp_check_number",
+      "whatsapp_download_media"
     ],
     "write": [
       "whatsapp_mark_read"

@@ -183,6 +183,80 @@ const again = new Store(path.join(dir, "store3"));
 check("the numbering survives a restart", again.seq === 4 && again.events.length === 4, [again.seq, again.events.length]);
 }
 
+// ---- files in groups and albums: whatsapp_download_media ----
+{
+const G = "1203640@g.us";
+const st = new Store(path.join(dir, "store4"));
+const media = path.join(dir, "store4", "media");
+const pic = (extra) => ({ mediaKey: Buffer.from("k".repeat(32)), directPath: "/v/t62/a", url: "https://mmg.whatsapp.net/v/t62/a", mimetype: "image/jpeg", fileLength: 9, ...extra });
+const put = (id, message, more = {}) => st.add({ key: { remoteJid: G, id, fromMe: false, participant: "84900000003@s.whatsapp.net" }, message, messageTimestamp: now - 5, ...more }, "notify");
+const inAlbum = (id, wrapped) => {
+  const info = { messageAssociation: { associationType: 1, parentMessageKey: { remoteJid: G, id: "ALB" } } };
+  return put(id, wrapped
+    ? { associatedChildMessage: { message: { imageMessage: pic(), messageContextInfo: info } } }
+    : { imageMessage: pic({ caption: "mat bang" }), messageContextInfo: info });
+};
+const asked = [];
+let answer = async () => Buffer.from("jpegbytes");
+const s = {
+  store: st, state: "open", d: { media }, logger: console, ready: async () => ({ updateMediaMessage: async (m) => m }),
+  getMedia: async (m, type, opts, ctx) => { asked.push(m); return answer(m, ctx); },
+};
+const tool = (name, a) => TOOLS.find((x) => x.name === name).run(s, a).then((r) => r, (e) => ({ error: e.message }));
+const down = (message_id) => tool("whatsapp_download_media", { chat_id: G, message_id });
+put("ALB", { albumMessage: { expectedImageCount: 2 } });
+let r = await down("ALB");
+check("an album whose pictures are still on the way says so", /not arrived yet/.test(r.error || ""), r);
+inAlbum("P1", false);
+inAlbum("P2", true);
+put("DOC", { documentWithCaptionMessage: { message: { documentMessage: pic({ fileName: "bao-gia.xlsx", mimetype: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", caption: "xem file" }) } } });
+put("TXT", { conversation: "chao" });
+put("BIG", { documentMessage: pic({ fileName: "phim.zip", mimetype: "application/zip", fileLength: 900 * 1024 * 1024 }) });
+const view = (await tool("whatsapp_get_messages", { chat_id: G })).messages;
+const seen = (id) => view.find((m) => m.id === id);
+check("an album names its pictures and each picture names its album",
+  seen("ALB").text === "[album: 2 images]" && seen("ALB").album_items.join() === "P1,P2" && seen("P1").album_id === "ALB" && seen("P2").album_id === "ALB", view);
+check("a file shows its name and size, never its key or address", seen("DOC").file.name === "bao-gia.xlsx" && seen("DOC").file.size === 9
+  && !JSON.stringify(view).includes("mmg.whatsapp") && !JSON.stringify(view).includes(Buffer.from("k".repeat(32)).toString("base64")), seen("DOC"));
+r = await down("ALB");
+check("an album downloads every picture", r.files.length === 2 && r.files.every((f) => f.path.startsWith(media) && fs.readFileSync(f.path, "utf8") === "jpegbytes"), r);
+check("the caption comes along", r.files[0].text === "[image] mat bang", r.files);
+check("the download is asked with the stored key", Buffer.from(asked[0].message.imageMessage.mediaKey).toString() === "k".repeat(32) && asked[0].key.remoteJid === G, asked[0]);
+r = await down("P1");
+check("a file already on disk is not downloaded again", r.files.length === 1 && asked.length === 2, asked.length);
+st.flush();
+s.store = new Store(path.join(dir, "store4"));
+r = await down("DOC");
+check("a document downloads after a restart, with its own extension", r.files && r.files[0].path.endsWith(".xlsx") && r.files[0].file.name === "bao-gia.xlsx" && r.files[0].bytes === 9, r);
+r = await down("TXT");
+check("a text message has no file", /has no file/.test(r.error || ""), r);
+r = await down("BIG");
+check("a file over 50 MB is refused before downloading", /over 50 MB/.test(r.error || "") && asked.length === 3, r);
+r = await down("NOPE");
+check("an unknown message says so", /no such message/.test(r.error || ""), r);
+// WhatsApp dropped the file: the phone uploads it again to a new place, which is kept
+s.store.add({ key: { remoteJid: G, id: "OLD", fromMe: false, participant: "84900000003@s.whatsapp.net" }, message: { imageMessage: pic() }, messageTimestamp: now - 4 }, "notify");
+answer = async (m, ctx) => {
+  await ctx.reuploadRequest(m);
+  m.message.imageMessage.directPath = "/v/t62/new";
+  m.message.imageMessage.url = "https://mmg.whatsapp.net/v/t62/new";
+  return Buffer.from("again");
+};
+r = await down("OLD");
+check("a file WhatsApp dropped comes back through the phone, and its new place is kept",
+  r.files && s.store.recordOf(G, "OLD").file.path === "/v/t62/new", r);
+answer = async () => { throw new Error("Request failed with status code 410"); };
+s.store.add({ key: { remoteJid: G, id: "GONE", fromMe: false, participant: "84900000003@s.whatsapp.net" }, message: { imageMessage: pic() }, messageTimestamp: now - 3 }, "notify");
+r = await down("GONE");
+check("a file nobody has any more says what to do", /keep the phone online/.test(r.error || ""), r);
+s.store.add({ key: { remoteJid: G, id: "RV", fromMe: false, participant: "84900000003@s.whatsapp.net" }, message: { protocolMessage: { type: 0, key: { id: "GONE" } } } }, "notify");
+r = await down("GONE");
+check("a message its sender deleted is not downloaded", /deleted this message/.test(r.error || "") && !s.store.recordOf(G, "GONE").file, r);
+s.store.messages(G).push({ id: "V0", ts: now, from_me: false, sender: "x", type: "image", text: "[image]", key: { remoteJid: G, id: "V0" } });
+r = await down("V0");
+check("a message from before this version says to send it again", /send it again/.test(r.error || ""), r);
+}
+
 fs.rmSync(dir, { recursive: true, force: true });
 console.log(fails ? `${fails} failed` : "all passed");
 process.exit(fails ? 1 : 0);
