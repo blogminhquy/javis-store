@@ -227,6 +227,37 @@ r = goi({"thread_id": "sai", "paths": ["attachments/anh.jpg"]})
 check("CLI lỗi thì trả ERROR kèm nguyên nhân", r.startswith("ERROR") and "Thread not found" in r)
 
 # ============================================================
+# 6b. A caption that mentions people (javis-os#2713): real mentions, in a group, with pictures
+# ============================================================
+G = P._group()
+G.local_members = lambda conn, thread: [{"uid": "111111", "name": "Hùng Cường"}, {"uid": "222222", "name": "Minh Quý"},
+                                        {"uid": "333333", "name": "Minh Quý"}]
+NHOM = {"thread_id": "g1", "thread_type": 1, "paths": ["attachments/anh.jpg"]}
+gia_lap(MOT)
+r = json.loads(goi({**NHOM, "caption": "Dạ anh @hung cuong, em gửi ảnh 😀 ạ", "mentions": ["Hung Cuong"]}))
+argv = _da_chay[0]["argv"]
+check("a name in the caption becomes the member's real name, with its position",
+      argv[argv.index("-m") + 1] == "Dạ anh @Hùng Cường, em gửi ảnh 😀 ạ" and argv[argv.index("--mention") + 1] == "7:111111:11")
+check("the answer says who was mentioned", r["mentions"] == [{"uid": "111111", "name": "Hùng Cường"}])
+goi({**NHOM, "paths": ["attachments/anh.jpg", "attachments/anh2.png"], "caption": "😀 @All xem giúp", "mention_all": True})
+argv = _da_chay[0]["argv"]
+check("@All works, positions count in UTF-16 units, several pictures are fine", argv[argv.index("--mention") + 1] == "3:-1:4")
+goi({**NHOM, "caption": "ảnh đây", "mentions": ["111111"]})
+argv = _da_chay[0]["argv"]
+check("someone the caption does not name is put in front", argv[argv.index("-m") + 1] == "@Hùng Cường ảnh đây")
+goi({**NHOM, "caption": "Dạ anh @Hùng Cường"})
+check("no mentions asked for: the command is what it was", "--mention" not in _da_chay[0]["argv"])
+r = goi({**NHOM, "caption": "@Minh Quý", "mentions": ["Minh Quý"]})
+check("a name two members share is asked back, nothing is sent", r.startswith("ERROR") and "2 người" in r and not _da_chay)
+r = goi({**NHOM, "thread_type": 0, "caption": "@Hùng Cường", "mentions": ["Hùng Cường"]})
+check("a private chat has no mentions", r.startswith("ERROR") and "NHÓM" in r and not _da_chay)
+r = goi({**NHOM, "paths": ["bao-cao.pdf"], "caption": "@Hùng Cường", "mentions": ["Hùng Cường"]})
+check("a file cannot carry one: the tool says which way works", r.startswith("ERROR") and "zalo_send_mention" in r and not _da_chay)
+gia_lap(MOT, rc=1, out="", err="error: unknown option '--mention'")
+r = goi({**NHOM, "caption": "@Hùng Cường", "mentions": ["Hùng Cường"]})
+check("an older Zalo CLI: says to update Javis and that nothing went out", "1.17.0" in r and "Chưa gửi gì" in r)
+
+# ============================================================
 # 7. Khai báo plugin: PHẢI ở mức full (gửi ra ngoài, không rút lại được)
 # ============================================================
 import fastyaml  # noqa: E402
