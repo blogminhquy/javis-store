@@ -14,11 +14,14 @@
 # 2.2.5: lời trên trang đồng ý và hướng dẫn nói effort cũng ghim cho hội thoại như model (lõi Javis OS 0.704.1).
 # 2.3.0: Gemini trên web (gemini.google.com) nối thẳng được: nhận sáu địa chỉ quay về Gemini đăng ký một lần, và cấp
 # client_secret cho client xin kiểu có bí mật. ChatGPT, Claude và mọi kết nối đang có chạy như 2.2.5.
+# 2.3.2 (blogminhquy/javis-os#2717): hết cảnh Claude, ChatGPT đòi nối lại sau một giờ. Khoá truy cập sống 12 giờ thay vì
+# 1 giờ (mỗi lần gọi Gate vẫn tra lại sổ, nên bấm Ngắt là khoá đó chết ngay), và khi hai yêu cầu đổi khoá tới cùng lúc
+# hay AI kia không nhận được câu trả lời thì khoá cũ còn dùng được trong 60 giây.
 format: javis-pack
 spec: 1
 
 id: javis.gate
-version: 2.3.1
+version: 2.3.2
 replaces:
   - javis.javis-trong-chatgpt
 

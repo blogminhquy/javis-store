@@ -1,6 +1,6 @@
 // Turn one WhatsApp message into the short text a model reads. Media is never downloaded here: an image becomes
 // "[image] <caption>", a voice note "[voice message 0:12]".
-import { getContentType, normalizeMessageContent } from "@whiskeysockets/baileys";
+import { getContentType, normalizeMessageContent, proto } from "@whiskeysockets/baileys";
 
 const withCaption = (label, caption) => (caption ? `${label} ${caption}` : label);
 
@@ -8,6 +8,15 @@ const duration = (s) => {
   const n = Number(s) || 0;
   return n ? ` ${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : "";
 };
+
+// The id of the album a picture belongs to, or "". WhatsApp names it on the outer message or on the wrapped one.
+export function albumOf(message) {
+  for (const m of [message, normalizeMessageContent(message)]) {
+    const a = m?.messageContextInfo?.messageAssociation;
+    if (a && a.associationType === proto.MessageAssociation.AssociationType.MEDIA_ALBUM && a.parentMessageKey?.id) return a.parentMessageKey.id;
+  }
+  return "";
+}
 
 // Returns {type, text} for a message worth keeping, {edit} / {revoke} for a change to an earlier one, or null for
 // protocol noise (receipts, key distribution, reactions).
@@ -34,6 +43,13 @@ export function describe(message) {
       return describe(m.message);
     case "stickerMessage":
       return { type: "sticker", text: "[sticker]" };
+    case "albumMessage": {
+      // the pictures follow as messages of their own, each naming this one (`albumOf`)
+      const n = Number(m.expectedImageCount) || 0;
+      const v = Number(m.expectedVideoCount) || 0;
+      const what = [n && `${n} image${n > 1 ? "s" : ""}`, v && `${v} video${v > 1 ? "s" : ""}`].filter(Boolean).join(", ");
+      return { type: "album", text: what ? `[album: ${what}]` : "[album]" };
+    }
     case "locationMessage":
     case "liveLocationMessage": {
       const where = [m.name, m.address].filter(Boolean).join(", ");

@@ -548,6 +548,60 @@ r = stranger.post(TOK, data={"grant_type": "refresh_token", "refresh_token": r.j
                              "client_id": "gate-khac"}, headers={**HDR, "Authorization": basic})
 check("two different client ids in one request are refused", r.status_code == 400, r.text[:200])
 
+# ---- A renewal whose answer got lost (blogminhquy/javis-os#2717) ----
+def renew(token, client=g_id):
+    return stranger.post(TOK, data={"grant_type": "refresh_token", "refresh_token": token, "client_id": client,
+                                    "client_secret": g_secret}, headers=HDR)
+
+
+def store():
+    return next(p for p in Path(os.environ["JAVIS_STATE_DIR"]).rglob("kho.json") if "javis-gate" in str(p))
+
+
+def lists_tools(token):
+    return "javis_chat_find" in rpc(stranger, "/ext/javis-gate/mcp", "tools/list", token=token).text
+
+
+def connect_again():
+    """A new Gemini connection, straight through the pack's own token door: (access, refresh)."""
+    kho = json.loads(store().read_text(encoding="utf-8"))
+    ho, old = "f-" + str(len(kho["tokens"])), "r-" + str(len(kho["tokens"]))
+    kho["tokens"][hashlib.sha256(old.encode()).hexdigest()] = {"loai": "refresh", "client": g_id, "ho": ho,
+                                                               "het": time.time() + 9999}
+    store().write_text(json.dumps(kho), encoding="utf-8")
+    return ho, old
+
+
+ho, first = connect_again()
+r = renew(first)
+check("a token now lasts 12 hours", r.status_code == 200 and r.json().get("expires_in") == 12 * 3600, r.text[:200])
+lost = r.json()
+r = renew(first)
+check("the same renewal asked again at once (the answer got lost) still works",
+      r.status_code == 200 and lists_tools(r.json().get("access_token", "")), r.text[:200])
+again = r.json()
+check("and does not break the pair of the first answer", lists_tools(lost["access_token"]))
+r = renew(lost["refresh_token"])
+check("nor its next renewal", r.status_code == 200, r.text[:200])
+
+kho = json.loads(store().read_text(encoding="utf-8"))
+kho["tokens"][hashlib.sha256(first.encode()).hexdigest()]["exchanged"] -= 61
+store().write_text(json.dumps(kho), encoding="utf-8")
+r = renew(first)
+check("a minute later a second use is a copy: refused", r.status_code == 400, r.text[:200])
+check("and the whole connection is revoked", not lists_tools(again["access_token"])
+      and renew(again["refresh_token"]).status_code == 400)
+
+ho, first = connect_again()
+got = renew(first).json()
+kho = json.loads(store().read_text(encoding="utf-8"))
+for t in kho["tokens"].values():
+    if t.get("ho") == ho:
+        t["thu_hoi"] = True                       # what Disconnect writes
+store().write_text(json.dumps(kho), encoding="utf-8")
+check("after Disconnect the grace brings nothing back", renew(first).status_code == 400
+      and not lists_tools(got["access_token"]))
+
 print()
 print("ALL PASS" if not _fails else f"{len(_fails)} FAIL: {_fails}")
 raise SystemExit(1 if _fails else 0)
