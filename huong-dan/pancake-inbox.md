@@ -84,6 +84,16 @@ hoặc trả lời mọi tin trong nhóm đã chọn nếu chế độ chỉ tr�
 nhóm Zalo**, cách nhau bằng dấu phẩy. Ưu tiên UID như `pzl_u_123` vì hai người có thể trùng tên.
 Bot không trả lời tin của các nick này. Đặt số phút nhường tay trên bot để nó tạm im sau tin nhân viên.
 
+## Khi câu trả lời không tới được khách
+
+Từ bản 1.5.0, Pancake lỗi nhất thời thì Javis tự gửi lại, tối đa ba lần. Hết giờ chờ mà chưa rõ
+tin đã đi hay chưa, Javis đọc lại cuộc chat trên Pancake: thấy tin rồi thì thôi, chưa thấy mới gửi
+lại, nên khách không nhận hai tin giống nhau.
+
+Vẫn không gửi được thì lý do nằm trên thẻ bot cho tới câu trả lời sau đi được. Với bản Javis có
+dấu báo giao tin, câu đó trong Hộp thư còn có dấu đỏ và chuông báo cho bạn. Câu dài gửi dở thì ghi
+rõ đã gửi được mấy phần.
+
 ## Những điều nên biết trước
 
 - **Luật sàn:** Shopee và TikTok Shop phạt shop khi chat kéo khách ra ngoài sàn (xin số điện thoại,
