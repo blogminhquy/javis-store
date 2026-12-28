@@ -5,12 +5,16 @@
 No network: Pancake is a function behind httpx.MockTransport. Issues #2820 and #2832 of Javis OS:
 1. A passing failure is tried again and the customer gets the message once.
 2. A lasting failure is reported, with how much of a long answer went out.
-3. A timeout after the request left: the chat is read first. The message is there: not sent again. It is not: sent
-   again. The chat cannot be read, or this is a one-off send from the inbox: never sent twice, the outcome is "unsure".
+3. A timeout after the request left: the chat is read first, and again before every later try. The message is there: not
+   sent again. It is not: sent again. The chat cannot be read, or this is a one-off send from the inbox: never sent
+   twice, the outcome is "unsure".
 4. A refusal that will not change (the token, a bad request) is not repeated.
 5. A failed file is reported, an upload is tried again, a file that may have arrived is not.
 6. A good look at the page does not clear the last send error; the next answer that goes out does.
-7. A page with more chats than marks: a forgotten chat never brings back old messages, not even right after the update.
+7. A page with more chats than marks: a forgotten chat never brings back old messages, not even right after the update,
+   and one message with a wrong time in the future does not silence the page.
+8. A comment answer with a picture that Pancake breaks on still reaches the customer in words. A line sent from inside
+   the look at the page is tried once, so the other chats do not wait.
 """
 import asyncio
 import contextlib
@@ -23,6 +27,7 @@ import re
 import sys
 import tempfile
 import types
+import unicodedata
 from pathlib import Path
 
 STORE = Path(__file__).resolve().parents[2]
@@ -54,7 +59,7 @@ def load(name):
 
 
 m = load("pancake_under_test")
-m.SEND_WAIT_S = 0.0
+m.SEND_WAIT_S, m.LOOK_WAITS_S = 0.0, (0.0, 0.0)
 PAGE, TOKEN = "spo_1", "tok-SECRET"
 CREDS = json.dumps({"page_id": PAGE, "page_access_token": TOKEN})
 CLIENT = httpx.AsyncClient
@@ -75,11 +80,13 @@ def iso(t):
 
 class Pancake:
     """`plan` answers the sends in order: "ok", an HTTP status, "timeout" (nothing arrived), "arrived" (a timeout, but the
-    customer has it), "offline" (no connection). `reads` does the same for reading a chat, `uploads` for uploads."""
+    customer has it), "late" (the same, seen in the chat only from the second read on), "offline" (no connection). `reads` does the same for reading a chat, `uploads` for uploads."""
 
     def __init__(self, *plan, reads=(), uploads=()):
         self.plan, self.reads, self.uploads = list(plan), list(reads), list(uploads)
         self.tries, self.got, self.chats, self.clock = 0, [], {}, 5000.0
+        self.late = None
+        self.shown = str        # how the page's own words come back when the chat is read
 
     def add(self, chat, text, frm, at=None):
         self.clock += 1
@@ -91,7 +98,7 @@ class Pancake:
     def _fault(self, step, req):
         if step == "offline":
             raise httpx.ConnectError("no route", request=req)
-        if step in ("timeout", "arrived"):
+        if step in ("timeout", "arrived", "late"):
             raise httpx.ReadTimeout("slow", request=req)
         if isinstance(step, int):
             return httpx.Response(step, json={"success": False, "message": f"trouble {step}"})
@@ -105,6 +112,11 @@ class Pancake:
         chat = re.search(r"/conversations/([^/]+)/messages", path)
         if chat and req.method == "GET":
             bad = self._fault(self.reads.pop(0) if self.reads else "ok", req)
+            if self.late and self.late[0] == 0:
+                self.add(*self.late[1:])
+                self.late = None
+            elif self.late:
+                self.late[0] -= 1
             return bad or httpx.Response(200, json={"success": True, "messages": self.chats.get(chat.group(1), [])[::-1][:30],
                                                     "conv_from": {"id": "cus", "name": "Lan"}})
         if chat:
@@ -114,7 +126,10 @@ class Pancake:
             mid = ""
             if step in ("ok", "arrived"):
                 self.got.append(body.get("message") or body.get("content_ids"))
-                mid = self.add(chat.group(1), body.get("message") or "", {"id": PAGE, "admin_name": "Public API"})
+                mid = self.add(chat.group(1), self.shown(body.get("message") or ""), {"id": PAGE, "admin_name": "Public API"})
+            if step == "late":
+                self.got.append(body.get("message"))
+                self.late = [1, chat.group(1), body.get("message"), {"id": PAGE, "admin_name": "Public API"}]
             return self._fault(step, req) or httpx.Response(200, json={"success": True, "id": mid})
         convs = [{"id": c, "type": "INBOX", "updated_at": ms[-1]["inserted_at"], "from": {"id": "cus", "name": "Lan"}}
                  for c, ms in self.chats.items()]
@@ -138,7 +153,7 @@ def bot(answer="", files=(), mod=m):
     return b
 
 
-def turn(p, answer, files=(), mod=m):
+def turn(p, answer, files=(), mod=m, chat="c1"):
     """The customer wrote, the poller read it, the bot answers: (what the core heard, the bot, the log)."""
     NOTES.clear()
     p.add("c1", "Còn hàng không?", {"id": "cus", "name": "Lan"})
@@ -148,7 +163,7 @@ def turn(p, answer, files=(), mod=m):
 
     async def go():
         async with httpx.AsyncClient() as client:
-            await b._handle_turn(client, "c1", "Còn hàng không?", {})
+            await b._handle_turn(client, chat, "Còn hàng không?", {})
     with p.on(), contextlib.redirect_stderr(log):
         asyncio.run(go())
     return list(NOTES), b, log.getvalue()
@@ -188,7 +203,23 @@ notes, b, _ = turn(p, "Dạ còn ạ")
 check("3. the same words from before the customer's message are not taken for this one", p.got == ["Dạ còn ạ"] and p.tries == 2, p.tries)
 p = Pancake("timeout", "timeout", "timeout")
 notes, b, _ = turn(p, "Dạ còn ạ")
-check("3. three timeouts, none arrived: a plain failure", notes == ["no"] and p.tries == 3, (notes, p.tries))
+check("3. three timeouts, never seen in the chat: no fourth try, and nobody claims to know", notes == ["unsure"] and p.tries == 3, (notes, p.tries))
+p = Pancake("late")
+notes, b, _ = turn(p, "Dạ còn ạ")
+check("3. the message shows in the chat a moment late: the second look finds it", p.got == ["Dạ còn ạ"] and p.tries == 1 and notes == ["ok"], (p.got, notes))
+p = Pancake("timeout", 429, 429)
+notes, b, _ = turn(p, "Dạ còn ạ")
+check("3. a timeout, then plain refusals: still not certain", notes == ["unsure"] and p.tries == 3, (notes, p.tries))
+p = Pancake("late", 429, "ok")
+m.LOOK_WAITS_S = (0.0,)          # one look per round, so the first round misses the message
+notes, b, _ = turn(p, "Dạ còn ạ")
+m.LOOK_WAITS_S = (0.0, 0.0)
+check("3. seen only after a later refusal: that look counts too, the customer has it once",
+      p.got == ["Dạ còn ạ"] and p.tries == 2 and notes == ["ok"], (p.got, p.tries, notes))
+p = Pancake("arrived")
+p.shown = lambda t: unicodedata.normalize("NFD", t).replace("&", "&amp;")
+notes, b, _ = turn(p, "Áo & quần còn ạ")
+check("3. Pancake shows the same words written another way: still the same message", p.tries == 1 and notes == ["ok"], (p.got, notes))
 p = Pancake("arrived")
 notes, b, _ = turn(p, "Dạ còn ạ")
 check("3. the poller does not take the message that arrived for a staff reply",
@@ -248,7 +279,7 @@ finder = types.SimpleNamespace(find_spec=lambda name, *a: (_ for _ in ()).throw(
 sys.meta_path.insert(0, finder)
 old = load("pancake_on_an_older_core")
 sys.meta_path.remove(finder)
-old.SEND_WAIT_S = 0.0
+old.SEND_WAIT_S, old.LOOK_WAITS_S = 0.0, (0.0, 0.0)
 p = Pancake(400)
 notes, b, _ = turn(p, "Dạ còn ạ", mod=old)
 check("an older Javis OS: the pack still loads, answers and keeps the error on the bot card",
@@ -334,6 +365,58 @@ async def burst():
 with p.on():
     asked = asyncio.run(burst())
 check("7. a burst of 20 chats with 5 marks: every one is read, once", sorted(asked) == sorted(f"tin {i}" for i in range(20)), asked)
+
+# One chat holds a message dated hours ahead; when its mark is cut, the page's floor must stay where the other chats are.
+m.MAX_CHATS_PER_POLL = 15
+p = Pancake()
+f.unlink()
+
+
+async def wrong_clock():
+    asked = []
+
+    async def answer_fn(text, meta, progress):
+        asked.append(text)
+        return {"text": "", "files": [], "im_lang": True}
+    b = m.PancakeBot(CREDS, "", answer_fn, giau_trang_thai=True, account_id="acc")
+    async with httpx.AsyncClient() as client:
+        p.add("start", "hi", CUS)
+        await b.poll_once(client)
+        p.add("odd", "giờ sai", CUS, at=p.clock + 7 * 3600)
+        p.add("odd", "tin sau", CUS)
+        await b.poll_once(client)
+        for i in range(12):
+            p.add(f"w{i}", f"tin {i}", CUS)
+            await b.poll_once(client)
+        await asyncio.gather(*b._current.values(), return_exceptions=True)
+    return asked, b
+
+with p.on():
+    asked, b = asyncio.run(wrong_clock())
+check("7. a message with a wrong time in the future does not silence the page",
+      "odd" not in b._state["marks"] and [a for a in asked if a.startswith("tin ") and a != "tin sau"] == [f"tin {i}" for i in range(12)],
+      (asked, b._state["marks"], b._state["baseline_msg"]))
+
+# ---- 8 ----
+for step, want, heard in ((500, ["Dạ 200k ạ"], ["no", "ok"]), ("arrived", ["Dạ 200k ạ"], ["ok"])):
+    p = Pancake(step)
+    p.add("77", "Giá sao shop?", {"id": "cus", "name": "Lan"})
+    notes, b, _ = turn(p, "Dạ 200k ạ", [photo], chat="cmt:77")
+    check(f"8. a comment answer with a picture, {step}: the customer has the words once", p.got == want and notes == heard, (p.got, notes))
+p = Pancake("timeout", reads=["ok", "timeout"])
+p.add("77", "Giá sao shop?", {"id": "cus", "name": "Lan"})
+notes, b, _ = turn(p, "Dạ 200k ạ", [photo], chat="cmt:77")
+check("8. the thread cannot be read: nothing goes out twice", p.tries == 1 and notes == ["unsure"], (p.got, notes, p.tries))
+p = Pancake(429, 429)
+b = bot()
+
+
+async def one_line():
+    async with httpx.AsyncClient() as client:
+        return await b._send(client, "c1", "Đã xoá trí nhớ")
+with p.on(), contextlib.redirect_stderr(io.StringIO()):
+    went = asyncio.run(one_line())
+check("8. a line sent from inside the look at the page is tried once", went is False and p.tries == 1, p.tries)
 
 print()
 if fails:

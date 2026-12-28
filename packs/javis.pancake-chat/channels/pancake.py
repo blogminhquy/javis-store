@@ -46,6 +46,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -94,6 +95,7 @@ TEXT_ECHO_S = 120
 LATE_SYNC_S = 300           # a message may reach Pancake this long after a newer one (see `_read_chat`)
 SEND_TRIES = 3              # tries of one message when Pancake fails for a moment
 SEND_WAIT_S = 2.0           # wait before a second try, doubled for the third
+LOOK_WAITS_S = (3.0, 5.0)   # after a send that broke off: the waits before each look for it in the chat
 MAX_COMMENT = 1000          # characters of one reply under a comment (a comment answer is never split into several)
 MAX_POST_TEXT = 300
 MAX_POSTS_CACHED = 200
@@ -587,6 +589,12 @@ def message_words(m: dict) -> str:
     return re.sub(r"[ \t]+", " ", raw).strip()
 
 
+def _same_words(text) -> str:
+    """Words to compare a sent message with the one Pancake shows: spacing, HTML entities and the way Vietnamese marks
+    are composed do not count."""
+    return " ".join(unicodedata.normalize("NFC", html.unescape(str(text or ""))).split())
+
+
 def md_to_plain(text: str) -> str:
     """Markdown -> the plain text a marketplace chat shows as written."""
     t = str(text or "")
@@ -767,17 +775,23 @@ class PancakeBot(HangLuot):
         if len(st["marks"]) >= MAX_MARKS and st["baseline"] is not None:
             # Saved by a version that cut marks without moving the baselines (before 1.5.0): the chats it forgot are
             # older than the oldest ones kept.
-            oldest = sorted(st["marks"].values())[:20]
-            self._raise_baselines(st, oldest[0][0], max(v[1] for v in oldest))
+            by_age = sorted(st["marks"].values())
+            self._raise_baselines(st, by_age[0][0], max(v[1] for v in by_age[:20]), [v[1] for v in by_age])
         st["seen_set"] = set(st["seen"])
         return st
 
     @staticmethod
-    def _raise_baselines(st: dict, chat_at: float, msg_at: float) -> None:
+    def _raise_baselines(st: dict, chat_at: float, msg_at: float, kept: list) -> None:
         """A chat without a mark is read from the baselines, set when the page was connected. Left there, a chat whose
         mark was cut came back with days of old messages as news, and the bot answered them right after a staff member
-        wrote (issue #2832). So the baselines follow what is forgotten: up to there, everything was read."""
+        wrote (issue #2832). So the baselines follow what is forgotten: up to there, everything was read.
+
+        `baseline_msg` is a floor for every chat of the page, so one message with a wrong time in the future must not
+        raise it: it never goes past the middle of `kept`, the newest message times of the chats still remembered.
+        Those are Pancake's own times too, so this holds whatever zone Pancake writes them in."""
         st["baseline"] = max(st["baseline"] or 0.0, chat_at)
+        if kept:
+            msg_at = min(msg_at, sorted(kept)[len(kept) // 2])
         st["baseline_msg"] = max(st["baseline_msg"] or 0.0, msg_at)
 
     def _save_state(self) -> None:
@@ -789,7 +803,7 @@ class PancakeBot(HangLuot):
         cut = [v for _cid, v in by_age[:-MAX_MARKS] if v[0] < self._waiting_from]
         marks = dict(by_age[len(cut):])
         if cut:
-            self._raise_baselines(st, max(v[0] for v in cut), max(v[1] for v in cut))
+            self._raise_baselines(st, max(v[0] for v in cut), max(v[1] for v in cut), [v[1] for v in marks.values()])
         st["marks"] = marks
         st["seen"] = st["seen"][-MAX_SEEN:]
         st["seen_set"] = set(st["seen"])
@@ -1239,49 +1253,58 @@ class PancakeBot(HangLuot):
         read."""
         data = await call_api(client, self._cr, "GET", "v1",
                               f"/conversations/{quote(raw_conversation_id(chat), safe='')}/messages")
-        words = " ".join(str(text).split())
+        words = _same_words(text)
         for m in (data.get("messages") or []):
             if not isinstance(m, dict) or not m.get("id") or m.get("is_removed") or _ts(m.get("inserted_at")) <= since:
                 continue
             mid = str(m["id"])
             if (self.page_id, str(chat), mid) in _SENT_IDS or self._author(m) == "customer":
                 continue
-            if " ".join(message_words(m).split()) == words:
+            if _same_words(message_words(m)) == words:
                 _remember_sent(self.page_id, str(chat), mid, "")
                 return True
         return False
 
-    async def _try_send(self, client, chat: str, text: str, send, since) -> None:
+    async def _arrived(self, client, chat: str, text: str, since: float) -> bool:
+        """A send broke off: look for the message in the chat, twice, because Pancake may show it a few seconds late.
+        Raises when the chat cannot be read."""
+        for wait in LOOK_WAITS_S:
+            await asyncio.sleep(wait)
+            if await self._landed(client, chat, text, since):
+                return True
+        return False
+
+    async def _try_send(self, client, chat: str, text: str, send, since, tries: int = SEND_TRIES) -> None:
         """`send()` one message, again when Pancake fails for a moment (issue #2820). A refusal that sent nothing (429, no
-        connection) is simply tried again. After a timeout or a 5xx the message may be there: the chat is read first,
-        and what cannot be checked is never sent twice. Raises the last PancakeError; `unsure` stays set on it when
-        nobody can say whether the customer has the message."""
-        for attempt in range(SEND_TRIES):
+        connection) is simply tried again. After a timeout or a 5xx the message may be there: from then on the chat is
+        read before every other try and before giving up, and what cannot be checked is never sent twice. Raises the last
+        PancakeError; `unsure` is set on it when a try may have gone through and nobody can say for certain."""
+        maybe = False
+        for attempt in range(tries):
             try:
                 await send()
                 return
             except PancakeError as e:
-                if e.auth or not e.again:
-                    raise
+                last = attempt == tries - 1 or e.auth or not e.again
                 if e.unsure:
+                    maybe = True
                     # Known to the poller before it can meet the message and take it for a staff reply.
                     _remember_sent(self.page_id, chat, "", text)
-                    if since is None:
-                        raise
-                last = attempt == SEND_TRIES - 1
-                if not last or e.unsure:
+                e.unsure = maybe
+                if maybe and (since is None or tries == 1):
+                    raise
+                if not last:
                     await asyncio.sleep(SEND_WAIT_S * (2 ** attempt))
-                if e.unsure:
+                if maybe:
                     try:
-                        if await self._landed(client, chat, text, since):
+                        if await self._arrived(client, chat, text, since):
                             return
                     except PancakeError:
                         raise e from None
-                    e.unsure = False         # read and not there: it did not arrive
                 if last:
                     raise
 
-    async def _send_parts(self, client, chat, text, comment_id="") -> tuple:
+    async def _send_parts(self, client, chat, text, comment_id="", tries: int = SEND_TRIES) -> tuple:
         """`(sent, total, PancakeError or None)`: the messages of one text, in order, stopping at the first that fails."""
         body = md_to_plain(text).strip()
         if not body:
@@ -1302,7 +1325,7 @@ class PancakeBot(HangLuot):
                 else:
                     await self._send_one(client, chat, words)
             try:
-                await self._try_send(client, chat, part, send, since)
+                await self._try_send(client, chat, part, send, since, tries)
             except PancakeError as e:
                 return i, len(parts), e
         return len(parts), len(parts), None
@@ -1321,8 +1344,11 @@ class PancakeBot(HangLuot):
         elif sent:
             self._send_error = ""
 
-    async def _send(self, client, chat, text, reply_markup=None):
-        sent, total, e = await self._send_parts(client, chat, text)
+    async def _send(self, client, chat, text, reply_markup=None, tries: int = 1):
+        """One try by default: Javis OS sends the answer to a "/..." line and the notice of a group that is not enabled
+        from inside the look at the page, and no other chat is read until it is done. A bot's answer (`_handle_turn`)
+        has a task of its own and asks for SEND_TRIES."""
+        sent, total, e = await self._send_parts(client, chat, text, tries=tries)
         self._note(chat, sent, str(e or ""), bool(e and e.unsure), _why(sent, total, e))
         return e is None
 
@@ -1378,7 +1404,22 @@ class PancakeBot(HangLuot):
                     return False, localefmt.chu("Pancake không trả mã nội dung", "Pancake returned no content id"), False
                 if is_comment_chat(chat):
                     words = md_to_plain(caption).strip()[:MAX_COMMENT]
-                    await self._again(lambda: self._reply_comment(c, str(chat), words, "", [cid]))
+                    since = self._read_until(chat)
+                    try:
+                        await self._again(lambda: self._reply_comment(c, str(chat), words, "", [cid]))
+                    except PancakeError as e:
+                        if not e.unsure or since is None:
+                            raise
+                        # Unlike a file in a private chat, this one has words to look for. Not there: a plain failure,
+                        # and the caller sends the words without the image.
+                        _remember_sent(self.page_id, str(chat), "", words)
+                        try:
+                            if await self._arrived(c, str(chat), words, since):
+                                return True, "", False
+                        except PancakeError:
+                            raise e from None
+                        e.unsure = False
+                        raise
                     return True, "", False
                 body = {"action": "reply_inbox", "content_ids": [cid]}
                 if not image:
@@ -1427,10 +1468,10 @@ class PancakeBot(HangLuot):
                 ok, err, unsure = await self._send_file(fpath, str(reply or "").strip() or fcap, chat)
                 self._note(chat, int(ok), err, unsure)
                 if not ok and not unsure:
-                    await self._send(client, chat, reply)
+                    await self._send(client, chat, reply, tries=SEND_TRIES)
                 return
             if str(reply or "").strip() or not files:
-                await self._send(client, chat, reply)
+                await self._send(client, chat, reply, tries=SEND_TRIES)
             for f in files:
                 fpath, fcap = (f.get("path"), f.get("caption", "")) if isinstance(f, dict) else (f, "")
                 ok, err, unsure = await self._send_file(fpath, fcap, chat)
