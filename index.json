@@ -158,7 +158,7 @@
         "vi": "Đưa hộp thư và bình luận Shopee, TikTok Shop, Lazada, TikTok, LINE... trên Pancake (pages.fm) vào Hộp thư của Javis để bot trả lời khách, không cần tên miền (webhook tùy chọn để trả lời tức thì). Kèm một kết nối cho Javis đọc hội thoại, thống kê, gắn thẻ, phân công, ghi chú khách, trả lời bằng chữ hoặc ảnh. Mỗi page dán Page ID và Page Access Token là xong.",
         "en": "Brings the Shopee, TikTok Shop, Lazada, TikTok, LINE... chats and comments of Pancake (pages.fm) into the Javis inbox so a bot answers customers, no domain needed (optional webhook for instant replies). Plus a connection for Javis to read chats and stats, tag, assign, add customer notes and reply with text or images. Paste each page's Page ID and Page Access Token."
       },
-      "version": "1.4.0",
+      "version": "1.5.0",
       "author": {
         "name": "Javis"
       },
@@ -169,7 +169,7 @@
       },
       "tier": "code",
       "verified": true,
-      "updated": "2026-12-21",
+      "updated": "2026-12-28",
       "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/pancake-inbox.md",
       "icon": "packs/javis.pancake-chat/assets/pancake-chat.png",
       "provides": {
@@ -184,9 +184,9 @@
         ]
       },
       "download": {
-        "url": "dist/javis-pancake-chat-1.4.0.zip",
-        "sha256": "0ba7f900c2107f8efd8c2b128bd1156658ebf63f97277398a622f114fd3a60eb",
-        "size": 57163
+        "url": "dist/javis-pancake-chat-1.5.0.zip",
+        "sha256": "3a692198ce471cdf96afaa85cba4ce655bd63ce9aa22b0ac713b805a02b3e22c",
+        "size": 59926
       }
     },
     {
