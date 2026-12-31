@@ -1,0 +1,13 @@
+name: Nhật ký dùng tool
+name_en: "Tool usage log"
+slug: tool-usage-log
+version: 1.0.0
+description: Đếm số lần Javis gọi từng tool và cho xem 20 tool hay dùng nhất. Chỉ lưu tên tool và số lần, ngay trên máy bạn.
+description_en: "Counts how often Javis calls each tool and shows the 20 most used. Stores only tool names and counts, on your own machine."
+author: Javis
+enabled: true
+min_mode: readonly
+tools:
+  - javis_tool_stats
+hooks:
+  - post_tool_call
