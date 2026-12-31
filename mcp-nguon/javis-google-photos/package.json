@@ -1,0 +1,11 @@
+{
+  "name": "javis-google-photos",
+  "version": "1.0.0",
+  "description": "MCP server that brings the photos and videos an owner picks in Google Photos into Javis, through Google's official Photos Picker API. Built for the Javis store.",
+  "license": "MIT",
+  "author": "Javis",
+  "type": "commonjs",
+  "bin": { "javis-google-photos": "index.js" },
+  "files": ["index.js", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" }
+}

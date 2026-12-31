@@ -1,0 +1,17 @@
+# Gói Google Photos.
+#
+# 1.0.0 (2026-12-31): lấy ảnh và video người dùng TỰ CHỌN trong Google Photos về Javis, bằng MCP kho tự viết
+# (mcp-nguon/javis-google-photos) trên Photos Picker API chính thức. Từ 31/3/2025 không ứng dụng ngoài nào đọc được cả thư
+# viện Google Photos nữa, nên gói không có tool tìm hay duyệt thư viện: việc tìm làm trên trang chọn ảnh của Google.
+format: javis-pack
+spec: 1
+id: javis.google-photos
+version: 1.0.0
+name: {vi: "Google Photos", en: "Google Photos"}
+description: {vi: "Lấy ảnh và video bạn chọn trong Google Photos về Javis để đăng bài, làm video hay lưu vào brain. Javis gửi link, bạn chọn ảnh trên trang của Google bằng máy tính hoặc điện thoại. Javis chỉ nhận đúng những ảnh đó, không sửa hay xoá gì trong Google Photos. Chạy được trên máy chủ, dùng lại được key Google đã lưu.", en: "Bring photos and videos you pick in Google Photos into Javis, to post them, make a video or keep them in the brain. Javis sends a link and you pick on Google's own page, on a computer or phone. Javis receives those items only and cannot change or delete anything in Google Photos. Works on a server and can reuse a saved Google key."}
+author: {name: Javis}
+license: MIT
+homepage: "https://git.javisos.com/javis-store/blob/huong-dan/google-photos.md"
+compat: {app: ">=0.573.0"}
+provides:
+  connectors: [connectors/google-photos.json]

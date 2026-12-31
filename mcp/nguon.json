@@ -123,6 +123,17 @@
         "javis-google-flow"
       ],
       "sha256": "47a11adac89b2ba3a371190164a6537ef0da20be90273b6b31c33b156a20f6af"
+    },
+    {
+      "ten": "javis-google-photos",
+      "thu_muc": "mcp-nguon/javis-google-photos",
+      "phien_ban": "1.0.0",
+      "giay_phep": "MIT",
+      "ghi_chu": "Kho tự viết (2026-12-31) trên Photos Picker API chính thức: Google chưa có MCP chính chủ cho Photos. Lý do không dùng MCP cộng đồng ghi ở ngoai_le_ban_chinh_thuc của connector.",
+      "lenh": [
+        "javis-google-photos"
+      ],
+      "sha256": "261843b3b2b1160cbc3e433e1303bb2742040c97ef2353ce9d5020ba42ecfbb0"
     }
   ]
 }
