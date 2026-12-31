@@ -1,7 +1,7 @@
 {
   "format": "javis-pack-index",
   "format_version": 1,
-  "updated": "2026-12-21",
+  "updated": "2026-12-31",
   "store": {
     "name": "Javis Store",
     "url": "https://git.javisos.com/javis-store"
@@ -1204,6 +1204,42 @@
         "url": "dist/javis-google-flow-1.0.1.zip",
         "sha256": "136dc48c0ba56e6c36794463c4422a920016662f37a97a11b033f4c2150ebf0a",
         "size": 5827
+      }
+    },
+    {
+      "id": "javis.google-photos",
+      "kind": "connector",
+      "name": {
+        "vi": "Google Photos",
+        "en": "Google Photos"
+      },
+      "description": {
+        "vi": "Lấy ảnh và video bạn chọn trong Google Photos về Javis để đăng bài, làm video hay lưu vào brain. Javis gửi link, bạn chọn ảnh trên trang của Google bằng máy tính hoặc điện thoại. Javis chỉ nhận đúng những ảnh đó, không sửa hay xoá gì trong Google Photos. Chạy được trên máy chủ, dùng lại được key Google đã lưu.",
+        "en": "Bring photos and videos you pick in Google Photos into Javis, to post them, make a video or keep them in the brain. Javis sends a link and you pick on Google's own page, on a computer or phone. Javis receives those items only and cannot change or delete anything in Google Photos. Works on a server and can reuse a saved Google key."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "sang-tao",
+      "category_label": {
+        "vi": "Sáng tạo",
+        "en": "Creative"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-12-31",
+      "homepage": "https://git.javisos.com/javis-store/blob/huong-dan/google-photos.md",
+      "icon": "packs/javis.google-photos/assets/google-photos.png",
+      "provides": {
+        "connectors": [
+          "google-photos"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-google-photos-1.0.0.zip",
+        "sha256": "4169674b706dfdb92c81401401d4f35d1cff3caa59caa14e3e510cdd4a2451b6",
+        "size": 16052
       }
     },
     {

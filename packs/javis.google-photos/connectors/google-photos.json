@@ -1,0 +1,151 @@
+{
+  "id": "google-photos",
+  "name": "Google Photos",
+  "icon": "assets/google-photos.png",
+  "category": "Sáng tạo",
+  "key_family": "google",
+  "group_line": "Lấy ảnh và video bạn chọn trong Google Photos về Javis.",
+  "description": "Lấy ảnh và video bạn chọn trong Google Photos về Javis để đăng bài, làm video hay lưu vào brain. Javis gửi một link, bạn mở trên máy tính hoặc điện thoại, chọn ảnh trên trang của Google rồi bấm Xong. Javis chỉ nhận đúng những ảnh đó, không xem được phần còn lại và không sửa hay xoá gì trong Google Photos.",
+  "_mcp_doc": "Google không có MCP chính chủ cho Google Photos. Từ 31/3/2025 Google bỏ quyền đọc cả thư viện (photoslibrary.readonly) của mọi ứng dụng ngoài; ảnh có sẵn chỉ lấy được qua Photos Picker API: người dùng tự chọn trên trang của Google. MCP này gói đúng luồng đó. Đăng nhập: Javis chạy luồng OAuth Google như Tag Manager rồi đưa client_id, client_secret, refresh_token vào biến môi trường (oauth_env, Javis 0.573.0 trở lên).",
+  "status": "beta",
+  "transport": "stdio",
+  "command": "npx",
+  "args": [
+    "-y",
+    "--package=https://git.javisos.com/javis-store/raw/mcp/javis-google-photos-1.0.0.tgz",
+    "javis-google-photos"
+  ],
+  "ngoai_le_ban_chinh_thuc": "MCP do kho tự viết (mcp-nguon/javis-google-photos): Google chưa có MCP chính chủ cho Photos. Các MCP cộng đồng đã xem (31/12/2026): google-photos-mcp trên PyPI mượn cookie của cả tài khoản Google; bản của savethepolarbears chỉ đăng nhập được qua localhost; @thenavidm/google-photos-mcp-cli xin cả quyền ghi, có lệnh gọi API tự do, và sẽ chạy bản mới nhất của một cá nhân với token Google của người dùng. Xem tools/mcp_dong_goi.py.",
+  "requires": {
+    "node": ">=18"
+  },
+  "auth": {
+    "type": "oauth",
+    "provider": "google",
+    "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token_url": "https://oauth2.googleapis.com/token",
+    "_scopes_doc": "Chỉ xin đúng một quyền Photos: đọc những ảnh người dùng tự chọn. Một quyền duy nhất thì Google không hiện màn tick từng ô, nên không ai lỡ bỏ sót. Không xin photoslibrary.appendonly (tải ảnh lên): thêm nó là thêm một API phải bật và thêm ô phải tick.",
+    "scopes": [
+      "openid",
+      "email",
+      "https://www.googleapis.com/auth/photospicker.mediaitems.readonly"
+    ],
+    "_authorize_params_doc": "Cố ý KHÔNG có include_granted_scopes: có nó thì token đưa cho MCP mang luôn mọi quyền đã cấp cho cùng OAuth client (Ads, Gmail...).",
+    "authorize_params": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "fields": [
+      {
+        "key": "client_id",
+        "label": "OAuth Client ID",
+        "placeholder": "Ví dụ: xxxx.apps.googleusercontent.com"
+      },
+      {
+        "key": "client_secret",
+        "label": "OAuth Client Secret",
+        "placeholder": "Ví dụ: GOCSPX-..."
+      }
+    ],
+    "guide": "Đã đấu Gmail, Lịch, Ads hay dịch vụ Google khác rồi thì bấm Dùng lại key ở đầu khung này. Khi đó chỉ cần bật thêm Google Photos Picker API trong project của key đó rồi đăng nhập.\n\nChưa có key thì làm 1 lần, khoảng 10 phút:\n1. Vào console.cloud.google.com, tạo project rồi bật Google Photos Picker API.\n2. Google Auth Platform > Audience: chọn External rồi bấm Publish app. Để ở Testing thì phải thêm email của bạn vào Test users, và cứ 7 ngày Google bắt đăng nhập lại.\n3. Tạo OAuth client loại 'Ứng dụng web'.\n4. Ở phần 'URI chuyển hướng được ủy quyền', thêm đúng địa chỉ này:\nhttp://localhost:7777/connect/oauth/callback\nNếu chạy trên VPS thì thêm cả https://<tên-miền>/connect/oauth/callback\nGoogle không nhận địa chỉ là số IP, VPS phải có tên miền.\n5. Điền Client ID + Secret rồi đăng nhập bằng đúng tài khoản Google đang giữ ảnh.\n\nGặp cảnh báo 'ứng dụng chưa được xác minh' thì bấm Nâng cao > Tiếp tục, vì đây là app của chính bạn.\n\nCách dùng: nhắn Javis 'lấy ảnh trong Google Photos'. Javis gửi link, bạn chọn ảnh rồi bấm Xong.",
+    "guide_url": "https://git.javisos.com/javis-store/blob/huong-dan/google-photos.md",
+    "steps": [
+      {
+        "text": "Đã đấu Gmail, Lịch, Ads hay dịch vụ Google khác rồi thì bấm Dùng lại key ở đầu khung này. Khi đó chỉ cần làm bước 2 rồi đăng nhập."
+      },
+      {
+        "text": "Vào Google Cloud, chọn đúng project chứa key (hoặc tạo project mới), bật Google Photos Picker API.",
+        "link": "https://console.cloud.google.com/apis/library/photospicker.googleapis.com",
+        "link_label": "Bật Photos Picker API"
+      },
+      {
+        "text": "Màn hình đồng ý OAuth: chọn External rồi bấm Publish app. Để ở Testing thì phải thêm email vào Test users, và cứ 7 ngày Google bắt đăng nhập lại.",
+        "link": "https://console.cloud.google.com/auth/audience",
+        "link_label": "Mở màn hình đồng ý"
+      },
+      {
+        "text": "Tạo OAuth client loại 'Ứng dụng web', thêm địa chỉ dưới đây vào ô 'URI chuyển hướng được ủy quyền'. Dùng lại key cũ thì mở key đó ra xem đã có địa chỉ này chưa.",
+        "link": "https://console.cloud.google.com/apis/credentials/oauthclient",
+        "link_label": "Tạo OAuth client",
+        "copy": "redirect"
+      },
+      {
+        "text": "Kéo thả file JSON của client vào ô bên dưới (hoặc dán Client ID + Secret), rồi đăng nhập bằng đúng tài khoản Google đang giữ ảnh. Gặp cảnh báo 'ứng dụng chưa được xác minh' thì bấm Nâng cao rồi Tiếp tục, vì đây là app của chính bạn."
+      }
+    ]
+  },
+  "oauth_env": {
+    "client_id": "GOOGLE_PHOTOS_CLIENT_ID",
+    "client_secret": "GOOGLE_PHOTOS_CLIENT_SECRET",
+    "refresh_token": "GOOGLE_PHOTOS_REFRESH_TOKEN"
+  },
+  "cred_dir": {
+    "env": "GOOGLE_PHOTOS_STATE_DIR"
+  },
+  "validate": {
+    "tool": "photos_status",
+    "args": {},
+    "label_paths": [
+      "account"
+    ]
+  },
+  "tool_meta": {
+    "read": [
+      "photos_status",
+      "photos_pick_start",
+      "photos_pick_wait"
+    ],
+    "write": [
+      "photos_pick_save"
+    ],
+    "danger": [
+      "*upload*",
+      "*delete*",
+      "*share*"
+    ]
+  },
+  "default_perm": "safe",
+  "risk": "Javis lưu những ảnh và video bạn đã chọn thành tệp trên máy chạy Javis, không ghi đè tệp nào. Khi bạn nhờ Javis xem hay sửa ảnh, ảnh đó được gửi tới nhà cung cấp AI bạn đang dùng.\n\nMức Chỉ đọc chỉ xem được danh sách đã chọn, không lưu được ảnh. Không mức nào sửa hay xoá được gì trong Google Photos.",
+  "rate_limit": {
+    "calls_per_min": 30
+  },
+  "i18n": {
+    "en": {
+      "name": "Google Photos",
+      "group_line": "Bring the photos and videos you pick in Google Photos into Javis.",
+      "description": "Bring photos and videos you pick in Google Photos into Javis, to post them, make a video or keep them in the brain. Javis sends a link, you open it on a computer or phone, pick on Google's own page and press Done. Javis receives those items only: it cannot see the rest of the library, and it cannot change or delete anything in Google Photos.",
+      "risk": "Javis saves the photos and videos you picked as files on the machine running Javis, and never overwrites a file. When you ask Javis to look at or edit a photo, that photo is sent to the AI provider you use.\n\nRead-only can see the list of what you picked but cannot save the photos. No level can change or delete anything in Google Photos.",
+      "guide": "If you already connected Gmail, Calendar, Ads or another Google service, press Reuse key at the top of this form. Then you only need to enable the Google Photos Picker API in that key's project and sign in.\n\nWithout a key, do this once, about 10 minutes:\n1. Open console.cloud.google.com, create a project and enable the Google Photos Picker API.\n2. Google Auth Platform > Audience: choose External, then press Publish app. In Testing you must add your email under Test users, and Google asks you to sign in again every 7 days.\n3. Create an OAuth client of type 'Web application'.\n4. Under 'Authorized redirect URIs' add exactly this address:\nhttp://localhost:7777/connect/oauth/callback\nOn a VPS also add https://<your-domain>/connect/oauth/callback\nGoogle does not accept a bare IP address, so a VPS needs a domain name.\n5. Fill in the Client ID + Secret, then sign in with the Google account that holds the photos.\n\nIf you see an 'app isn't verified' warning, press Advanced > Continue, because this is your own app.\n\nHow to use it: tell Javis 'get photos from my Google Photos'. Javis sends a link, you pick the photos and press Done.",
+      "fields": {
+        "client_id": {
+          "label": "OAuth Client ID",
+          "placeholder": "e.g. xxxx.apps.googleusercontent.com"
+        },
+        "client_secret": {
+          "label": "OAuth Client Secret",
+          "placeholder": "e.g. GOCSPX-..."
+        }
+      },
+      "steps": [
+        {
+          "text": "If you already connected Gmail, Calendar, Ads or another Google service, press Reuse key at the top of this form. Then you only need step 2 and the sign-in."
+        },
+        {
+          "text": "In Google Cloud, choose the project that holds the key (or create a project) and enable the Google Photos Picker API.",
+          "link_label": "Enable Photos Picker API"
+        },
+        {
+          "text": "OAuth consent screen: choose External, then press Publish app. In Testing you must add your email under Test users, and Google asks you to sign in again every 7 days.",
+          "link_label": "Open consent screen"
+        },
+        {
+          "text": "Create a 'Web application' OAuth client and add the address below to 'Authorized redirect URIs'. If you reuse a key, open it and check that this address is there.",
+          "link_label": "Create OAuth client"
+        },
+        {
+          "text": "Drop the client's JSON file on the box below (or paste the Client ID + Secret), then sign in with the Google account that holds the photos. If you see an 'app isn't verified' warning, press Advanced, then Continue, because this is your own app."
+        }
+      ]
+    }
+  }
+}
