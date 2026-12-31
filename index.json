@@ -484,6 +484,42 @@
       }
     },
     {
+      "id": "javis.html-to-webcake",
+      "kind": "skill",
+      "name": {
+        "vi": "HTML sang Webcake",
+        "en": "HTML to Webcake"
+      },
+      "description": {
+        "vi": "Skill chuyển trang HTML thành file .pke mở và sửa được trong trình dựng Webcake, giữ đúng màu, cỡ chữ, ảnh và bố cục. Nói với Javis \"chuyển file html này sang webcake\" là được. Chạy ngay trên máy, cần Node.js, không cần tài khoản Webcake lúc chuyển.",
+        "en": "Turns an HTML page into a .pke file you can open and edit in the Webcake builder, keeping its colours, type sizes, images and layout. Just ask Javis to convert the HTML file to Webcake. Runs on your machine, needs Node.js, and no Webcake account while converting."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "marketing",
+      "category_label": {
+        "vi": "Marketing",
+        "en": "Marketing"
+      },
+      "tier": "data",
+      "verified": true,
+      "updated": "2026-12-31",
+      "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.html-to-webcake",
+      "icon": "packs/javis.html-to-webcake/assets/webcake.jpg",
+      "provides": {
+        "skills": [
+          "html-to-webcake"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-html-to-webcake-1.0.0.zip",
+        "sha256": "d1354d323e8ce64123de2874f94438667c4802426982f4ffbc6cfc39b818fa65",
+        "size": 72087
+      }
+    },
+    {
       "id": "javis.webcake-landing-web",
       "kind": "connector",
       "name": {
@@ -674,7 +710,7 @@
         "vi": "Xem tài khoản quảng cáo, chiến dịch và hiệu suất Facebook, Instagram bằng app Meta của chính bạn (dán App ID và App Secret). Chỉ đọc: không tạo, không sửa chiến dịch, không tiêu tiền. Một app Meta dùng chung được cho mọi thẻ Meta và kênh Messenger.",
         "en": "View Facebook and Instagram ad accounts, campaigns and performance with your own Meta app ID and secret. Read only, with no campaign edits or ad spending. The same app works with Messenger and other Meta connections."
       },
-      "version": "1.0.2",
+      "version": "1.1.0",
       "author": {
         "name": "Javis"
       },
@@ -683,20 +719,23 @@
         "vi": "Quảng cáo",
         "en": "Advertising"
       },
-      "tier": "data",
+      "tier": "code",
       "verified": true,
-      "updated": "2026-12-21",
+      "updated": "2026-12-31",
       "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.meta-ads-graph",
       "icon": "packs/javis.meta-ads-graph/assets/meta-ads.webp",
       "provides": {
         "connectors": [
           "meta-ads-graph"
+        ],
+        "plugins": [
+          "meta-ads"
         ]
       },
       "download": {
-        "url": "dist/javis-meta-ads-graph-1.0.2.zip",
-        "sha256": "f77c37ab076a168cb79683a05b8c49979f3261abae4d7b8619c868331b3ed1da",
-        "size": 19753
+        "url": "dist/javis-meta-ads-graph-1.1.0.zip",
+        "sha256": "829033f9daa01f5250fbf435f78300d1ebb41bf3fc49d983de182259be82acdb",
+        "size": 23666
       }
     },
     {
@@ -2762,6 +2801,41 @@
       "replaces": [
         "javis.javis-trong-chatgpt"
       ]
+    },
+    {
+      "id": "javis.tool-usage-log",
+      "kind": "tool",
+      "name": {
+        "vi": "Nhật ký dùng tool",
+        "en": "Tool usage log"
+      },
+      "description": {
+        "vi": "Đếm số lần Javis gọi từng tool và cho xem 20 tool hay dùng nhất: bật gói lên, dùng bình thường rồi hỏi \"tool nào Javis hay dùng nhất\". Số đếm nằm trên máy bạn, chỉ gồm tên tool và số lần. Máy từng bật plugin Nhật ký dùng tool có sẵn trong Javis thì số cũ được chép sang.",
+        "en": "Counts how often Javis calls each tool and shows the 20 most used: switch it on, use Javis as usual, then ask which tools it uses most. The counts stay on your machine and hold only tool names and numbers. If you used the Tool usage log built into Javis, its old counts are copied over."
+      },
+      "version": "1.0.0",
+      "author": {
+        "name": "Javis"
+      },
+      "category": "tro-ly-ai",
+      "category_label": {
+        "vi": "Trợ lý AI",
+        "en": "AI assistants"
+      },
+      "tier": "code",
+      "verified": true,
+      "updated": "2026-12-31",
+      "homepage": "https://git.javisos.com/javis-store/tree/packs/javis.tool-usage-log",
+      "provides": {
+        "plugins": [
+          "tool-usage-log"
+        ]
+      },
+      "download": {
+        "url": "dist/javis-tool-usage-log-1.0.0.zip",
+        "sha256": "e0a24bc9f69939b7c3c57187fc2511c4ce8058f46f7303d64f10302c3fc93e22",
+        "size": 2935
+      }
     },
     {
       "id": "javis.github",

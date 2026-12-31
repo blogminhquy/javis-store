@@ -1,0 +1,15 @@
+name: Meta Ads (Graph API)
+name_en: "Meta Ads (Graph API)"
+slug: meta-ads
+version: 1.1.0
+description: Đọc số liệu quảng cáo Facebook/Instagram (tài khoản, chiến dịch, hiệu suất) bằng kết nối Meta Ads trong cùng gói. Chỉ đọc, không tiêu tiền.
+description_en: "Reads Facebook/Instagram ad numbers (accounts, campaigns, performance) with the Meta Ads connection of this pack. Read only, spends no money."
+author: Javis
+enabled: true
+min_mode: readonly
+tools:
+  - meta_ads_accounts
+  - meta_ads_insights
+  - meta_ads_campaigns
+  - meta_ads_get
+hooks: []

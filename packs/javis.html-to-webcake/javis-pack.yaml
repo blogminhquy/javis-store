@@ -1,0 +1,15 @@
+format: javis-pack
+spec: 1
+id: javis.html-to-webcake
+version: 1.0.0
+name: {vi: "HTML sang Webcake", en: "HTML to Webcake"}
+description: {vi: "Skill chuyển trang HTML thành file .pke mở và sửa được trong trình dựng Webcake, giữ đúng màu, cỡ chữ, ảnh và bố cục. Nói với Javis \"chuyển file html này sang webcake\" là được. Chạy ngay trên máy, cần Node.js, không cần tài khoản Webcake lúc chuyển.",
+              en: "Turns an HTML page into a .pke file you can open and edit in the Webcake builder, keeping its colours, type sizes, images and layout. Just ask Javis to convert the HTML file to Webcake. Runs on your machine, needs Node.js, and no Webcake account while converting."}
+author: {name: Javis}
+license: MIT
+homepage: "https://github.com/blogminhquy/javis-store/tree/main/packs/javis.html-to-webcake"
+# 0.769.0 is the first app version that ships this skill with exactly the text in this pack. Javis takes over a copy
+# that is identical; next to an older one it would add a second skill "html-to-webcake-2".
+compat: {app: ">=0.769.0"}
+provides:
+  skills: [skills/html-to-webcake]

@@ -1,0 +1,13 @@
+format: javis-pack
+spec: 1
+id: javis.tool-usage-log
+version: 1.0.0
+name: {vi: "Nhật ký dùng tool", en: "Tool usage log"}
+description: {vi: "Đếm số lần Javis gọi từng tool và cho xem 20 tool hay dùng nhất: bật gói lên, dùng bình thường rồi hỏi \"tool nào Javis hay dùng nhất\". Số đếm nằm trên máy bạn, chỉ gồm tên tool và số lần. Máy từng bật plugin Nhật ký dùng tool có sẵn trong Javis thì số cũ được chép sang.",
+              en: "Counts how often Javis calls each tool and shows the 20 most used: switch it on, use Javis as usual, then ask which tools it uses most. The counts stay on your machine and hold only tool names and numbers. If you used the Tool usage log built into Javis, its old counts are copied over."}
+author: {name: Javis}
+license: MIT
+homepage: "https://github.com/blogminhquy/javis-store/tree/main/packs/javis.tool-usage-log"
+compat: {app: ">=0.767.0"}
+provides:
+  plugins: [plugins/tool-usage-log]
