@@ -1,0 +1,15 @@
+format: javis-pack
+spec: 1
+id: javis.agency.engineering-ai-skill-protocol-engineer
+version: 1.0.0
+name: {vi: "AI Skill Protocol Engineer", en: "AI Skill Protocol Engineer"}
+description: {vi: "Engineers loose prompts, SOPs, and multi-agent workflows into structured, portable, validated AI skill packages - a SKILL.md with activation rules, input/output contracts, resource dependencies, eval harnesses, and cross-host packaging",
+              en: "Engineers loose prompts, SOPs, and multi-agent workflows into structured, portable, validated AI skill packages - a SKILL.md with activation rules, input/output contracts, resource dependencies, eval harnesses, and cross-host packaging"}
+author: {name: "msitarzewski", url: "https://github.com/msitarzewski/agency-agents"}
+license: MIT
+homepage: "https://github.com/msitarzewski/agency-agents/blob/main/engineering/engineering-ai-skill-protocol-engineer.md"
+compat: {app: ">=0.55.27"}
+# Một agent lẻ của gói theo repo gốc javis.agency-agents: tools/theo-goc.py dựng lại mỗi ngày, đừng sửa tay.
+thuoc_goi: javis.agency-agents
+provides:
+  agents: [agency-engineering-ai-skill-protocol-engineer]

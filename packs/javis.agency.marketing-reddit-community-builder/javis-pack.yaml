@@ -1,7 +1,7 @@
 format: javis-pack
 spec: 1
 id: javis.agency.marketing-reddit-community-builder
-version: 1.0.0
+version: 1.0.1
 name: {vi: "Người xây cộng đồng Reddit", en: "Reddit Community Builder"}
 description: {vi: "Marketing trên Reddit bằng tương tác thật với cộng đồng, nội dung có giá trị và quan hệ lâu dài. Hiểu và đi đúng văn hoá Reddit.",
               en: "Expert Reddit marketing specialist focused on authentic community engagement, value-driven content creation, and long-term relationship building. Masters Reddit culture navigation."}

@@ -10,6 +10,11 @@ support without a paid Google Cloud bill.
 
 This wrapper:
   - Validates the target via url_safety before any subprocess starts.
+  - Runs the crawl behind the egress guard in ``browser_proxy.py``: Chrome
+    gets the guard as its proxy, and ``unlighthouse_http_proxy.cjs`` is
+    preloaded so the CLI's own Node requests (site check, robots.txt,
+    sitemaps, HTML link discovery) go through it too. Redirects to
+    loopback, private or metadata addresses are refused at each hop.
   - Invokes ``npx --yes unlighthouse-ci@0.13.5 …`` with sensible
     defaults (mobile form factor, JSON reporter, generated config file).
   - Captures the JSON result the CLI writes and returns it parsed,
@@ -38,7 +43,7 @@ time budget, independent of the subprocess-level ``--timeout``.
 
 Prerequisites
 =============
-Node.js 18+ available on ``$PATH``. The first run downloads
+Node.js 22+ available on ``$PATH``. The first run downloads
 unlighthouse; subsequent runs use the npx cache.
 
 Usage::
@@ -64,6 +69,7 @@ from typing import Any
 _SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
+from browser_proxy import guarded_proxy  # noqa: E402
 from url_safety import URLSafetyError, validate_url_strict  # noqa: E402
 
 UNLIGHTHOUSE_PIN = "unlighthouse@0.13.5"
@@ -74,23 +80,64 @@ UNLIGHTHOUSE_PIN = "unlighthouse@0.13.5"
 _NON_CATEGORY_NUMERIC_KEYS = frozenset({"score"})
 
 
+MIN_NODE_MAJOR = 22
+
+
 def _check_node() -> str | None:
-    """Return None if Node is OK, else an error message."""
+    """Return None if Node 22+ and npx are available, else an error message."""
     npx = shutil.which("npx")
-    if not npx:
-        return ("npx not found on PATH. Install Node.js 18+ "
-                "(https://nodejs.org) and re-run.")
+    node = shutil.which("node")
+    if not npx or not node:
+        return (
+            f"node/npx not found on PATH. Install Node.js {MIN_NODE_MAJOR}+ "
+            "(https://nodejs.org) and re-run."
+        )
+    try:
+        proc = subprocess.run(
+            [node, "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"Could not check Node.js version: {exc}"
+    raw = (proc.stdout or "").strip().lstrip("vV")
+    major_str = raw.split(".", 1)[0]
+    if proc.returncode != 0 or not major_str.isdigit():
+        return (
+            f"Could not determine Node.js version (got {proc.stdout!r}). "
+            f"Install Node.js {MIN_NODE_MAJOR}+ (https://nodejs.org) and re-run."
+        )
+    major = int(major_str)
+    if major < MIN_NODE_MAJOR:
+        return (
+            f"Node.js {MIN_NODE_MAJOR}+ is required (found v{raw}). "
+            "Upgrade Node.js (https://nodejs.org) and re-run."
+        )
     return None
 
 
-def build_config(max_routes: int | None, page_timeout_ms: int) -> dict[str, Any]:
+def build_config(max_routes: int | None, page_timeout_ms: int, proxy_url: str) -> dict[str, Any]:
     """Build the object written to the generated unlighthouse config file.
 
     ``max_routes=None`` maps to ``scanner.maxRoutes: false`` (unlimited),
     matching the documented type ``number | false``.
     """
     return {
+        # robots.txt, sitemap and HTML link discovery keep their upstream
+        # defaults. Unlighthouse 0.13.5 fetches them from Node (Axios with
+        # proxy=false, and sitemapper on got), which the preload in
+        # unlighthouse_http_proxy.cjs sends through the guarded proxy.
         "scanner": {"maxRoutes": max_routes if max_routes is not None else False},
+        "puppeteerOptions": {"args": [
+            f"--proxy-server={proxy_url}",
+            "--proxy-bypass-list=<-loopback>",
+            "--disable-quic",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+        ]},
         "puppeteerClusterOptions": {"timeout": page_timeout_ms},
     }
 
@@ -111,7 +158,7 @@ def build_cmd(target: str, *, device: str, out_dir: Path, config_path: Path) -> 
     ``packages/cli/src/createCli.ts`` and ``packages/cli/src/ci.ts`` upstream.
     """
     return [
-        "npx", "--yes", "--package", UNLIGHTHOUSE_PIN, "unlighthouse-ci",
+        shutil.which("npx") or "npx", "--yes", "--package", UNLIGHTHOUSE_PIN, "unlighthouse-ci",
         "--site", target,
         "--desktop" if device == "desktop" else "--mobile",
         "--output-path", str(out_dir),
@@ -204,20 +251,25 @@ def run(
         prefix="claude-seo-unlighthouse-"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    config = build_config(max_routes, page_timeout * 1000)
-    config_path = write_config_file(out_dir, config)
-    cmd = build_cmd(target, device=device, out_dir=out_dir, config_path=config_path)
-
     try:
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            check=False,
-        )
+        with guarded_proxy() as proxy_url:
+            config = build_config(max_routes, page_timeout * 1000, proxy_url)
+            config_path = write_config_file(out_dir, config)
+            cmd = build_cmd(target, device=device, out_dir=out_dir, config_path=config_path)
+            preload = Path(__file__).with_name("unlighthouse_http_proxy.cjs")
+            env = os.environ.copy()
+            env["CLAUDE_SEO_GUARD_PROXY"] = proxy_url
+            env["NODE_OPTIONS"] = f'{env.get("NODE_OPTIONS", "")} --require="{preload.as_posix()}"'.strip()
+            proc = subprocess.run(
+                cmd,
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout,
+                check=False,
+            )
     except subprocess.TimeoutExpired:
         return {"ok": False, "error": f"unlighthouse timed out after {timeout}s",
                 "output_dir": str(out_dir)}

@@ -16,6 +16,7 @@ Giấy phép gốc: **MIT**, nguyên văn ở `docs/LICENSE-goc*` nếu repo có
 |---|---|
 | `agency-engineering-ai-data-remediation-engineer` | `engineering/engineering-ai-data-remediation-engineer.md` |
 | `agency-engineering-ai-engineer` | `engineering/engineering-ai-engineer.md` |
+| `agency-engineering-ai-skill-protocol-engineer` | `engineering/engineering-ai-skill-protocol-engineer.md` |
 | `agency-engineering-api-platform-engineer` | `engineering/engineering-api-platform-engineer.md` |
 | `agency-engineering-ats-validator-architect` | `engineering/engineering-ats-validator-architect.md` |
 | `agency-engineering-autonomous-optimization-architect` | `engineering/engineering-autonomous-optimization-architect.md` |
@@ -36,6 +37,7 @@ Giấy phép gốc: **MIT**, nguyên văn ở `docs/LICENSE-goc*` nếu repo có
 | `agency-engineering-electrical-engineer` | `engineering/engineering-electrical-engineer.md` |
 | `agency-engineering-email-intelligence-engineer` | `engineering/engineering-email-intelligence-engineer.md` |
 | `agency-engineering-embedded-firmware-engineer` | `engineering/engineering-embedded-firmware-engineer.md` |
+| `agency-engineering-fea-abaqus-engineer` | `engineering/engineering-fea-abaqus-engineer.md` |
 | `agency-engineering-feishu-integration-developer` | `engineering/engineering-feishu-integration-developer.md` |
 | `agency-engineering-filament-optimization-specialist` | `engineering/engineering-filament-optimization-specialist.md` |
 | `agency-engineering-finops-engineer` | `engineering/engineering-finops-engineer.md` |

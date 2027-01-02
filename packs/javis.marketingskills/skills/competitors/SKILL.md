@@ -1,8 +1,8 @@
 ---
 name: competitors
-description: "When the user wants to create competitor comparison or alternative pages for SEO and buyer-facing use. Also use when the user mentions 'alternative page,' 'vs page,' 'competitor comparison,' 'comparison page,' '[Product] vs [Product],' '[Product] alternative,' 'competitive landing pages,' 'how do we compare to X,' 'competitor teardown,' 'audit our competitor pages,' 'are our comparison pages out of date,' or 'competitive asset audit.' Use this for any content that positions your product against competitors. Covers four formats: singular alternative, plural alternatives, you vs competitor, and competitor vs competitor. For auditing existing claims (not researching competitors from scratch, which is competitor-profiling; not technical SEO on these pages, which is seo-audit), use the asset audit here. For internal battle cards and sales-specific competitor docs, see sales-enablement."
+description: "When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X alternatives'), or asks what a public page may say about a competitor: page formats, fair claims, and outdated pages. For researching competitors, see competitor-profiling. For internal battle cards, see sales-enablement."
 metadata:
-  version: 2.3.0
+  version: 2.3.4
 ---
 
 # Competitor & Alternative Pages
@@ -249,7 +249,7 @@ Apply the Evidence Discipline rules above to every claim, including those in int
 - Create hub page linking to all competitor content
 
 ### Schema Markup
-Consider FAQ schema for common questions like "What is the best alternative to [Competitor]?"
+Check the **schema** skill's Google feature-support guidance before adding structured data. Google stopped showing FAQ rich results on May 7, 2026 (see Google's [documentation updates](https://developers.google.com/search/updates)) and states that ["Structured data isn't required for generative AI search"](https://developers.google.com/search/docs/appearance/ai-features). Keep visible Q&A sections for readers, and focus structured data on supported types that match visible page content (such as `Product`, `SoftwareApplication`, `BreadcrumbList`, or `Organization`).
 
 ---
 
@@ -283,5 +283,5 @@ Claims checked per asset, status counts (current / changed / unverifiable / over
 - **programmatic-seo**: For building competitor pages at scale
 - **copywriting**: For writing compelling comparison copy
 - **seo-audit**: For optimizing competitor pages
-- **schema**: For FAQ and comparison schema
+- **schema**: For supported structured data and Google feature-support guidance
 - **sales-enablement**: For battle cards and internal sales collateral, decks, and objection docs

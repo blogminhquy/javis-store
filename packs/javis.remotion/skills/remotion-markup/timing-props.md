@@ -5,7 +5,7 @@ Use this `fps` for seconds-to-frames expressions on the JSX node, rather than
 a fixed FPS constant.
 
 The following timing props are supported by built-in components (`<AbsoluteFill>`, `<Interactive.*>`, `<Img>`, `<AnimatedImage>`, `<CanvasImage>`, `<HtmlInCanvas>`, `<Solid>`, `<Sequence>`, `<Track>` from `remotion`, `<Video>` and `<Audio>` from `@remotion/media`, `<Gif>`, and more).
-Custom components made with `Interactive.create()` accept them too, see Prefer interactive components with their own timelines.
+Custom components made with `Interactive.create()` accept them too, see Prefer interactive components with their own timelines (`remotion-interactivity` skill).
 
 ### `from`
 
@@ -46,7 +46,7 @@ Use it to end media early instead of cutting the file:
 ### `playbackRate`
 
 Changes the speed of the item.
-Children calling `useCurrentFrame()` advance `playbackRate` frames per frame of the parent.
+For a constant speed, children calling `useCurrentFrame()` advance `playbackRate` frames per frame of the parent.
 The item occupies `durationInFrames / playbackRate` frames in its parent timeline.
 
 ```tsx
@@ -54,6 +54,10 @@ The item occupies `durationInFrames / playbackRate` frames in its parent timelin
 <Video playbackRate={2} {/* ... */} />
 <LowerThird playbackRate={0.5} durationInFrames={2 * fps} {/* ... */} />
 ```
+
+### Speed ramps
+
+If you need to change the playback speed of an item over time, see [Speed ramps](https://www.remotion.dev/docs/speed-ramps).
 
 ### `loop`
 
@@ -78,7 +82,7 @@ Put timing and volume directly on `<Audio>`.
 4. `playbackRate` stretches or compresses the selected range.
 5. `loop` repeats the selected range until the parent ends.
 
-Children calling `useCurrentFrame()` get `trimBefore + (frame - from) * playbackRate`.
+At constant speed, children calling `useCurrentFrame()` get `trimBefore + (frame - from) * playbackRate`.
 
 See [Timing and trimming](https://www.remotion.dev/docs/timing) for more details.
 

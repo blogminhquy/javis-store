@@ -131,13 +131,13 @@ Image alt text describes the image; it is not a required keyword placement.
 ## Meta Tag Rules
 
 **Title tag:**
-- 50-60 characters (never under 50, never over 60)
+- 50-60 characters (never under 50, never over 60). This is a writing target inside the audit limits in `${CLAUDE_SKILL_DIR}/../seo/references/quality-gates.md` (30-60).
 - Primary keyword first, brand name last
 - Separate brand with a pipe or dash (match the site's existing pattern)
 - Lead with outcomes, numbers, or specifics when possible
 
 **Meta description:**
-- 130-150 characters (never under 130, never over 150)
+- 130-150 characters (never under 130, never over 150). A writing target inside the audit limits (120-160).
 - Active voice, expand on the title with USPs and specifics
 - End with a call to action
 - No brand name at the end (it's already in the title)
@@ -232,10 +232,6 @@ When the user asks for "just an outline" or "content outline" instead of a full 
 ## DataForSEO Integration (Optional)
 
 If DataForSEO MCP tools are available, use `serp_organic_live_advanced` for real SERP data and competitor analysis, `kw_data_google_ads_search_volume` for keyword volume, `dataforseo_labs_bulk_keyword_difficulty` for difficulty scores, `dataforseo_labs_search_intent` for intent classification, and `on_page_content_parsing` for competitor content extraction.
-
-## Ahrefs Integration (Optional)
-
-If Ahrefs MCP tools are available, use `keywords-explorer-overview` for keyword volume and difficulty, `serp-overview` for SERP analysis, `site-explorer-organic-keywords` for existing keyword rankings, and `site-explorer-top-pages` for competitor page performance.
 
 ## Error Handling
 

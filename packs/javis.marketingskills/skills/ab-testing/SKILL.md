@@ -1,8 +1,8 @@
 ---
 name: ab-testing
-description: When the user wants to plan, design, or implement an A/B test or experiment, or build a growth experimentation program. Also use when the user mentions "A/B test," "split test," "experiment," "test this change," "variant copy," "multivariate test," "hypothesis," "should I test this," "which version is better," "test two versions," "statistical significance," "how long should I run this test," "growth experiments," "experiment velocity," "experiment backlog," "ICE score," "experimentation program," or "experiment playbook." Use this whenever someone is comparing two approaches and wants to measure which performs better, or when they want to build a systematic experimentation practice. For tracking implementation, see analytics. For page-level conversion optimization, see cro.
+description: "When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significance, hypotheses, and experiment backlogs. For tracking setup, see analytics. For page-level conversion fixes, see cro."
 metadata:
-  version: 2.0.4
+  version: 2.0.9
 ---
 
 # A/B Test Setup
@@ -137,6 +137,7 @@ When a change only reaches visitors who interact with it (a hero video, a calcul
 - Single, meaningful change
 - Bold enough to make a difference
 - True to the hypothesis
+- In a factorial design (two headlines × two images), cells that share a level are identical on it. Write the shared element once and reuse it word for word. A cell that also changes structure, staging, or adds a claim confounds the factor it was meant to isolate
 
 ---
 
@@ -184,6 +185,7 @@ When a change only reaches visitors who interact with it (a hero video, a calcul
 - Monitor for technical issues
 - Check segment quality
 - Document external factors
+- Log ad-platform setting changes as confounds, with their dates: a new default (such as Meta product browsing sending taps to an in-app page) can shift who reaches the page mid-test
 
 **Avoid:**
 - Peek at results and stop early

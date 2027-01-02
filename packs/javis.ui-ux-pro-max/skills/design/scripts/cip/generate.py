@@ -33,6 +33,14 @@ from datetime import datetime
 sys.path.insert(0, str(Path(__file__).parent))
 from core import search, get_cip_brief
 
+# These scripts print emoji, which raises UnicodeEncodeError when stdout/stderr is
+# a cp1252 pipe or file (Windows without PYTHONUTF8). Same intent as the guard in
+# ui-ux-pro-max/scripts/search.py.
+for _stream in (sys.stdout, sys.stderr):
+    _encoding = getattr(_stream, "encoding", None)
+    if _encoding and _encoding.lower().replace("-", "") != "utf8" and hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors=_stream.errors)
+
 
 def load_logo_image(logo_path):
     """Load logo image using PIL for Gemini image editing"""
@@ -76,7 +84,7 @@ def load_env():
     ]
     for env_path in env_paths:
         if env_path.exists():
-            with open(env_path) as f:
+            with open(env_path, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     line = line.strip()
                     if line and not line.startswith("#") and "=" in line:
@@ -296,6 +304,29 @@ def generate_with_nano_banana(prompt_data, output_dir=None, model_key="flash", a
         return None
 
 
+DEFAULT_DELIVERABLES = ["business card", "letterhead", "office signage", "vehicle", "polo shirt"]
+
+
+def parse_deliverables(raw):
+    """Normalize a comma-separated string or list of deliverables.
+
+    Drops empty entries and case-insensitive duplicates while preserving order,
+    so a blank or repeated item never produces an empty or redundant mockup.
+    """
+    if raw is None:
+        return []
+    parts = raw.split(",") if isinstance(raw, str) else raw
+    seen = set()
+    result = []
+    for part in parts:
+        name = str(part).strip()
+        if not name or name.casefold() in seen:
+            continue
+        seen.add(name.casefold())
+        result.append(name)
+    return result
+
+
 def generate_cip_set(brand_name, industry, style=None, deliverables=None, output_dir=None, model_key="flash", logo_path=None, aspect_ratio="1:1"):
     """Generate a complete CIP set for a brand
 
@@ -321,8 +352,7 @@ def generate_cip_set(brand_name, industry, style=None, deliverables=None, output
     brief = get_cip_brief(brand_name, industry, style)
 
     # Default deliverables if not specified
-    if not deliverables:
-        deliverables = ["business card", "letterhead", "office signage", "vehicle", "polo shirt"]
+    deliverables = parse_deliverables(deliverables) or DEFAULT_DELIVERABLES
 
     results = []
     for deliverable in deliverables:
@@ -455,11 +485,14 @@ Image Editing Mode:
 
     if args.set or args.deliverables:
         # Generate multiple deliverables
-        deliverables = args.deliverables.split(",") if args.deliverables else None
+        deliverables = parse_deliverables(args.deliverables)
+        if args.deliverables and not deliverables:
+            print("Error: --deliverables contains no valid deliverables", file=sys.stderr)
+            sys.exit(2)
 
         if args.prompt_only:
             results = []
-            deliverables = deliverables or ["business card", "letterhead", "office signage", "vehicle", "polo shirt"]
+            deliverables = deliverables or DEFAULT_DELIVERABLES
             for d in deliverables:
                 prompt_data = build_cip_prompt(d, args.brand, args.style, args.industry, args.mockup, use_logo_image=use_logo)
                 results.append(prompt_data)

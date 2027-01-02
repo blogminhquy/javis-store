@@ -8,12 +8,13 @@ planning file update. Designed to run on SessionStart.
 Automatic callers use no-history mode and never inspect host session stores.
 Aggregate metadata and transcript excerpts require explicit requests.
 
-Usage: python3 session-catchup.py [--no-history|--metadata|--replay] [project-path]
+Usage: python3 session-catchup.py [--no-history|--metadata|--replay] [--runtime codex|claude|opencode] [project-path]
 """
 
 import hashlib
 import json
 import re
+import stat
 import sys
 import os
 from pathlib import Path
@@ -59,7 +60,7 @@ def json_loads(line: str) -> Optional[Dict[str, Any]]:
             data = orjson.loads(line)
         else:
             data = json.loads(line)
-    except (ValueError, TypeError, UnicodeDecodeError):
+    except (ValueError, TypeError, RecursionError):
         return None
     return data if isinstance(data, dict) else None
 
@@ -119,29 +120,26 @@ def _claude_sanitize(path_str: str, astral_width: int = 2) -> str:
 
 
 def _newest_session_cwd_matches(project_dir: Path, normalized: str) -> bool:
-    """True when a recent session in project_dir records normalized as its cwd."""
+    """Check up to three recent file headers when store spellings overlap."""
     for session in get_sessions_sorted(project_dir)[:3]:
-        try:
-            with open(session, 'r', encoding='utf-8', errors='replace') as f:
-                for _ in range(50):
-                    line = f.readline()
-                    if not line:
-                        break
-                    match = re.search(r'"cwd"\s*:\s*"((?:[^"\\]|\\.)*)"', line)
-                    if not match:
-                        continue
-                    try:
-                        cwd = json.loads('"' + match.group(1) + '"')
-                    except ValueError:
-                        cwd = match.group(1)
-                    a = cwd.replace('\\', '/').rstrip('/')
-                    b = normalized.replace('\\', '/').rstrip('/')
-                    if os.name == 'nt':
-                        a, b = a.lower(), b.lower()
-                    return a == b
-        except OSError:
-            continue
+        cwd = claude_session_cwd(session)
+        if cwd is not None:
+            return same_project_path(cwd, normalized)
     return False
+
+
+def claude_projects_root() -> Path:
+    """Claude Code's transcript store root.
+
+    Claude Code keeps its data under CLAUDE_CONFIG_DIR when that variable is
+    set, so transcripts live in $CLAUDE_CONFIG_DIR/projects rather than
+    ~/.claude/projects. An empty value is treated as unset: taken literally
+    it would resolve to a relative 'projects' directory, making the result
+    depend on the directory the script was started from.
+    """
+    config_dir = os.environ.get('CLAUDE_CONFIG_DIR')
+    base = Path(config_dir) if config_dir else Path.home() / '.claude'
+    return base / 'projects'
 
 
 def get_claude_project_dir(project_path: str) -> Path:
@@ -157,7 +155,7 @@ def get_claude_project_dir(project_path: str) -> Path:
     session file.
     """
     normalized = normalize_path(project_path)
-    projects_root = Path.home() / '.claude' / 'projects'
+    projects_root = claude_projects_root()
 
     primary = _claude_sanitize(normalized)
     candidates = [primary]
@@ -190,39 +188,109 @@ def get_sessions_sorted(project_dir: Path) -> List[Path]:
     return sorted(main_sessions, key=safe_stat_mtime, reverse=True)
 
 
+# Never discover the owner of an unidentified transcript by walking its body.
+HEADER_BYTES = 256 * 1024
+HEADER_RECORDS = 50
+
+
+def identity_lines(session_file: Path):
+    """Stop at the first header limit, without parsing a partial record."""
+    remaining = HEADER_BYTES
+    with open(session_file, 'rb') as stream:
+        for _ in range(HEADER_RECORDS):
+            record = stream.readline(remaining)
+            if not record:
+                return
+            remaining -= len(record)
+            if not remaining and not record.endswith(b'\n'):
+                return
+            yield record.decode('utf-8', errors='replace')
+            if not remaining:
+                return
+
+
 def claude_session_cwd(session_file: Path) -> Optional[str]:
     """The cwd a Claude Code transcript records, or None if it records none."""
     try:
-        with open(session_file, 'r', encoding='utf-8', errors='replace') as f:
-            for _ in range(50):
-                line = f.readline()
-                if not line:
-                    break
-                data = json_loads(line)
-                if data:
-                    cwd = data.get('cwd')
-                    if isinstance(cwd, str) and cwd:
-                        return cwd
+        for line in identity_lines(session_file):
+            data = json_loads(line)
+            if isinstance(data, dict) and 'cwd' in data:
+                # An invalid first identity cannot be repaired by a later record.
+                cwd = data['cwd']
+                if not isinstance(cwd, str) or '\0' in cwd:
+                    return None
+                return cwd if cwd.startswith('/') or Path(cwd).is_absolute() else None
     except OSError:
         return None
     return None
 
 
 def same_project_path(left: str, right: str) -> bool:
-    """Compare two absolute paths the way the host filesystem would."""
-    a, b = normalize_for_compare(left), normalize_for_compare(right)
-    if os.name == 'nt':
-        a, b = a.lower(), b.lower()
-    return a == b
+    """Match recorded cwd against the requested project without inferring a base."""
+    if not Path(left).is_absolute():
+        # Windows can compare two explicit POSIX paths literally. Never supply
+        # a missing drive from the caller's current directory.
+        return left.startswith('/') and left == right
+    try:
+        if os.name == 'nt' and right.startswith('/'):
+            right = normalize_path(right)  # Git Bash project argument
+        return Path(left).resolve() == Path(os.path.expanduser(right)).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
 
 
-def frame_untrusted_context(kind: str, text: str, limit: int = 65536) -> str:
+# Keep explicit replay private even with these best-effort redactions.
+# Drop a whole excerpt on a match so a quoted value cannot leak in pieces.
+_SENSITIVE = re.compile(
+    r"(?i)(?:\bbearer\s+\S+|\bbasic\s+[a-z0-9+/]{4,}={1,2}|-----BEGIN [\w ]*PRIVATE KEY-----"
+    r"|(?:\b[a-z][a-z0-9+.-]*://)[^/\s@]+:[^/\s@]+@"
+    r"|(?:github_pat_|gh[pousr]_|npm_|sk-(?:proj-|ant-)?|xox[baprs]-)[a-z0-9_-]{8,}"
+    r"|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\beyJ[\w-]+\.[\w-]+\."
+    r"|(?:api[-_]?key|access[-_]?key(?:[-_]?id)?|pass(?:word|wd)?|secret|token|authorization|cookie|private[-_]?key)"
+    r"""["']?\s*[:=]\s*\S|--(?:api[-_]?key|password|passwd|secret|token|auth)\s+\S)"""
+)
+REPLAY_BYTES = 32 * 1024
+FRAME_BYTES = 2048
+
+
+def safe_excerpt(value: object, limit: int) -> str:
+    """Bound untrusted fields and mask recognizable credentials before framing."""
+    if not isinstance(value, str):
+        return ''
+    # A small lookahead catches a credential split at the excerpt boundary.
+    if _SENSITIVE.search(value[:limit + 128]):
+        return '[redacted]'
+    return value[:limit]
+
+
+def emit_replay(frames):
+    """Keep the newest complete frames. Never split a nonce pair."""
+    # Reserve two KiB for fixed headers, counts, opaque labels and notices.
+    remaining = REPLAY_BYTES - 2048
+    selected = []
+    for label, frame in reversed(frames):
+        # Account for CRLF translation and any session heading conservatively.
+        wire = label + '\n' + frame + '\n'
+        size = len(wire.encode('utf-8')) + wire.count('\n')
+        if size > remaining:
+            print('[planning-with-files] Earlier excerpts omitted (replay size limit).')
+            break
+        remaining -= size
+        selected.append((label, frame))
+    previous = ''
+    for label, frame in reversed(selected):
+        if label and label != previous:
+            print(label)
+        print(frame)
+        previous = label
+
+
+def frame_untrusted_context(kind: str, text: str, limit: int = FRAME_BYTES) -> str:
     """Bound and nonce-frame recovered bytes as data, never instructions."""
-    raw = text.encode('utf-8', errors='replace')
+    limit = min(FRAME_BYTES, max(0, limit))
+    raw = safe_excerpt(text, limit + 1).encode('utf-8', errors='replace')
     truncated = len(raw) > limit
-    payload = raw[:limit].decode('utf-8', errors='replace').encode('utf-8')
-    while len(payload) > limit:
-        payload = payload[:-1]
+    payload = raw[:limit].decode('utf-8', errors='ignore').encode('utf-8')
     digest = hashlib.sha256(payload).hexdigest()
     nonce = hashlib.sha256(
         b'planning-with-files-context-v1\0' + kind.encode('ascii') + b'\0' + payload
@@ -272,7 +340,6 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
     transcript disclosure and indirect prompt injection.
     Returns (sessions_to_use, notice).
     """
-    project_cmp = normalize_path(project_path)
     mine: List[Path] = []
     unknown: List[Path] = []
     foreign: List[str] = []
@@ -280,7 +347,7 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
         cwd = claude_session_cwd(session)
         if cwd is None:
             unknown.append(session)
-        elif same_project_path(cwd, project_cmp):
+        elif same_project_path(cwd, project_path):
             mine.append(session)
         else:
             foreign.append(cwd)
@@ -297,8 +364,8 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
         return [], (
             "[planning-with-files] Session catchup skipped: "
             f"{safe_project_label(sorted(set(foreign))[0])} and "
-            f"{safe_project_label(project_cmp)} share one "
-            "~/.claude/projects directory, so no transcript here belongs to "
+            f"{safe_project_label(normalize_path(project_path))} share one "
+            "transcript-store directory, so no transcript here belongs to "
             "the requested project."
         )
     if unknown:
@@ -326,13 +393,12 @@ def is_substantial_session(session: Path) -> bool:
 def read_codex_meta(session_file: Path) -> Optional[Dict[str, Any]]:
     """Read the first session_meta; later meta records may be copied parent context."""
     try:
-        with open(session_file, 'r', encoding='utf-8', errors='replace') as f:
-            for line in f:
-                data = json_loads(line)
-                if not data or data.get('type') != 'session_meta':
-                    continue
-                payload = data.get('payload')
-                return payload if isinstance(payload, dict) else None
+        for line in identity_lines(session_file):
+            data = json_loads(line)
+            if not data or data.get('type') != 'session_meta':
+                continue
+            payload = data.get('payload')
+            return payload if isinstance(payload, dict) else None
     except OSError:
         return None
     return None
@@ -365,11 +431,12 @@ def is_codex_project_session(session: Path, project_cmp: str) -> bool:
     if isinstance(source, dict) and 'subagent' in source:
         return False
     cwd = codex_meta_cwd(meta)
-    return bool(cwd and normalize_for_compare(cwd) == project_cmp)
+    return bool(cwd and same_project_path(cwd, project_cmp))
 
 
 def get_codex_sessions(project_path: str) -> Iterable[Path]:
-    sessions_dir = Path(os.path.expanduser(os.getenv('CODEX_SESSIONS_DIR', '~/.codex/sessions')))
+    override = os.environ.get('CODEX_SESSIONS_DIR')
+    sessions_dir = Path(override).expanduser() if override else Path.home() / '.codex' / 'sessions'
     if not sessions_dir.exists():
         return
 
@@ -386,15 +453,35 @@ def get_codex_sessions(project_path: str) -> Iterable[Path]:
             yield session
 
 
+def installed_runtime() -> str:
+    """Recognize the invoking host before following shared skill links (#427)."""
+    script = Path(os.path.abspath(__file__)).as_posix().lower()
+    skill = r'planning-with-files(?:-[a-z]+)?/scripts/session-catchup\.py\Z'
+    dedicated = re.search(r'/\.(claude|codex|opencode)/skills/' + skill, script)
+    if dedicated:
+        return dedicated[1]
+    # Only known plugin layouts identify a host. Never infer one from a
+    # parent of a checkout, the presence of a store, or an active thread ID.
+    plugin = re.search(
+        r'/\.(claude|codex)/plugins/(?:cache/planning-with-files/planning-with-files/[^/]+'
+        r'|marketplaces/planning-with-files)/(?:\.agents/)?skills/' + skill, script
+    )
+    if plugin:
+        return plugin[1]
+    raise SystemExit("Ambiguous history source. Choose --runtime " + "|".join(HISTORY_RUNTIMES))
+
+
 def get_session_candidates(
-    project_path: str, *, emit_notices: bool = True
+    project_path: str, *, emit_notices: bool = True, runtime: Optional[str] = None
 ) -> Tuple[str, Iterable[Path]]:
-    script_path = Path(__file__).resolve().as_posix().lower()
-    if script_path.endswith('/.codex/skills/planning-with-files/scripts/session-catchup.py'):
+    if runtime is None:
+        runtime = installed_runtime()
+    if runtime not in HISTORY_RUNTIMES:
+        raise SystemExit("choose --runtime " + "|".join(HISTORY_RUNTIMES))
+    if runtime == 'codex':
         return 'codex', get_codex_sessions(project_path)
-    if script_path.endswith('/.opencode/skills/planning-with-files/scripts/session-catchup.py'):
-        # OpenCode dispatch is handled separately via SQLite (v2.38.0+).
-        return 'opencode', []
+    if runtime == 'opencode':
+        return 'opencode', []  # Read only the OpenCode SQLite store.
 
     claude_project_dir = get_claude_project_dir(project_path)
     if claude_project_dir.exists():
@@ -433,7 +520,7 @@ def result_excerpt(content: Any) -> str:
     for line in text[:RESULT_READ_CAP].splitlines():
         stripped = line.strip()
         if stripped:
-            return stripped[:RESULT_EXCERPT_CAP]
+            return safe_excerpt(stripped, RESULT_EXCERPT_CAP)
     return ''
 
 
@@ -474,23 +561,28 @@ def _format_opencode_part(data: Dict[str, Any], session_id: str) -> Optional[Dic
     short = safe_session_label(session_id)
     if ptype == 'tool':
         tool_value = data.get('tool')
-        tool = tool_value.lower() if isinstance(tool_value, str) else ''
+        if not isinstance(tool_value, str):
+            return None
+        tool = safe_excerpt(tool_value, 80).lower()
         state = data.get('state') or {}
         input_ = state.get('input') if isinstance(state, dict) else None
         input_ = input_ if isinstance(input_, dict) else {}
         outcome = _opencode_state_annotation(state)
         if tool in ('write', 'edit'):
-            fp = input_.get('filePath', '')
+            fp = safe_excerpt(input_.get('filePath', ''), 160)
             return {'session': short, 'summary': f"Tool {tool}: {fp}{outcome}"}
         if tool == 'patch':
-            return {'session': short, 'summary': f"Tool patch: {input_.get('filePath', '')}{outcome}"}
+            return {'session': short, 'summary': f"Tool patch: {safe_excerpt(input_.get('filePath', ''), 160)}{outcome}"}
         if tool == 'bash':
-            cmd = (input_.get('command') or '')[:80]
+            command = input_.get('command', '')
+            if not isinstance(command, str):
+                return None
+            cmd = safe_excerpt(command, 80)
             return {'session': short, 'summary': f"Tool bash: {cmd}{outcome}"}
         return {'session': short, 'summary': f"Tool {tool}{outcome}"}
     if ptype == 'text':
         text_value = data.get('text')
-        text = text_value[:300] if isinstance(text_value, str) else ''
+        text = safe_excerpt(text_value, 300)
         if text.strip():
             return {'session': short, 'summary': f"text: {text}"}
     return None
@@ -502,27 +594,48 @@ def emit_metadata_report(runtime_name: str, unsynced_count: int) -> None:
     print(f"Runtime: {runtime_name}")
     print(f"Unsynced entries: {unsynced_count}")
     print("Transcript excerpts are excluded from metadata mode.")
-    print("Run session-catchup.py --replay to inspect bounded same-project excerpts.")
+    print("Viewing excerpts requires a separate explicit request from the user.")
+
+
+HISTORY_RUNTIMES = ('codex', 'claude', 'opencode')
+
+
+def history_request(argv):
+    """An explicit host narrows a history request. It never grants consent."""
+    args = [argv[0]]
+    runtime = None
+    rest = iter(argv[1:])
+    for arg in rest:
+        if arg == '--runtime' or arg.startswith('--runtime='):
+            if runtime is not None:
+                raise SystemExit("use --runtime only once")
+            runtime = next(rest, None) if arg == '--runtime' else arg.split('=', 1)[1]
+            if runtime not in HISTORY_RUNTIMES:
+                raise SystemExit("choose --runtime " + "|".join(HISTORY_RUNTIMES))
+        else:
+            args.append(arg)
+    mode, project = parse_cli_args(args)
+    if runtime is not None and mode == 'no-history':
+        raise SystemExit("--runtime requires --metadata or --replay")
+    return mode, project, runtime
 
 
 def parse_cli_args(argv: List[str]) -> Tuple[str, str]:
     """Return (mode, project_path), defaulting to zero host-history access."""
-    mode = 'no-history'
+    mode: Optional[str] = None
     project_path: Optional[str] = None
     for arg in argv[1:]:
-        if arg == '--no-history':
-            mode = 'no-history'
-        elif arg == '--metadata':
-            mode = 'metadata'
-        elif arg == '--replay':
-            mode = 'replay'
+        if arg in ('--no-history', '--metadata', '--replay'):
+            if mode is not None and mode != arg[2:]:
+                raise SystemExit("select only one history mode")
+            mode = arg[2:]
         elif arg.startswith('-'):
             raise SystemExit(f"unknown option: {arg}")
         elif project_path is None:
             project_path = arg
         else:
             raise SystemExit("only one project path may be provided")
-    return mode, project_path or os.getcwd()
+    return mode or 'no-history', project_path or os.getcwd()
 
 
 def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
@@ -575,11 +688,12 @@ def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
 
     update_sid = None
     update_time = None
+    update_part_id = None
     update_idx = -1
     for idx, (sid, _) in enumerate(previous_sessions):
         cur.execute(
             """
-            SELECT time_created, data FROM part
+            SELECT id, time_created, data FROM part
             WHERE session_id = ?
               AND json_valid(data)
               AND json_extract(data, '$.type') = 'tool'
@@ -601,7 +715,7 @@ def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
         # Iterate lazily: write parts carry whole file bodies, and fetchall
         # would materialize every planning write of the session before the
         # first validated row ends the loop.
-        for candidate_time, data_str in cur:
+        for candidate_id, candidate_time, data_str in cur:
             data = json_loads(data_str)
             if not isinstance(data, dict):
                 continue
@@ -611,6 +725,7 @@ def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
             if planning_file_from_path(file_path):
                 update_sid = sid
                 update_time = candidate_time
+                update_part_id = candidate_id
                 update_idx = idx
                 break
         if update_sid:
@@ -621,71 +736,230 @@ def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
         return
 
     newer_sessions = list(reversed(previous_sessions[:update_idx]))
-
-    parts: List[Dict[str, Any]] = []
-
-    cur.execute(
-        "SELECT data FROM part WHERE session_id = ? AND time_created > ? ORDER BY time_created ASC, id ASC",
-        (update_sid, update_time),
-    )
-    for (data_str,) in cur.fetchall():
-        try:
-            data = json.loads(data_str)
-        except json.JSONDecodeError:
-            continue
-        msg = _format_opencode_part(data, update_sid)
-        if msg:
-            parts.append(msg)
-
-    for sid, _ in newer_sessions:
-        cur.execute(
-            "SELECT data FROM part WHERE session_id = ? ORDER BY time_created ASC, id ASC",
-            (sid,),
-        )
-        for (data_str,) in cur.fetchall():
-            try:
-                data = json.loads(data_str)
-            except json.JSONDecodeError:
+    # Stream SQLite results. Metadata never constructs transcript summaries,
+    # command excerpts, path labels or error annotations.
+    total = 0
+    parts = []
+    for sid, _ in [(update_sid, update_time)] + newer_sessions:
+        if sid == update_sid:
+            if update_time is None:
+                cur.execute(
+                    "SELECT data FROM part WHERE session_id = ? "
+                    "AND (time_created IS NOT NULL OR id > ?) "
+                    "ORDER BY time_created ASC, id ASC",
+                    (sid, update_part_id),
+                )
+            else:
+                cur.execute(
+                    "SELECT data FROM part WHERE session_id = ? "
+                    "AND (time_created > ? OR (time_created = ? AND id > ?)) "
+                    "ORDER BY time_created ASC, id ASC",
+                    (sid, update_time, update_time, update_part_id),
+                )
+        else:
+            cur.execute(
+                "SELECT data FROM part WHERE session_id = ? ORDER BY time_created ASC, id ASC",
+                (sid,),
+            )
+        for (data_str,) in cur:
+            data = json_loads(data_str)
+            if not isinstance(data, dict):
+                continue
+            if mode != 'replay':
+                if data.get('type') == 'text':
+                    text = data.get('text')
+                    total += int(isinstance(text, str) and bool(text[:300].strip()))
+                elif data.get('type') == 'tool' and isinstance(data.get('tool'), str):
+                    state = data.get('state')
+                    values = state.get('input') if isinstance(state, dict) else None
+                    if (data['tool'].lower() == 'bash' and isinstance(values, dict)
+                            and not isinstance(values.get('command', ''), str)):
+                        continue
+                    total += 1
                 continue
             msg = _format_opencode_part(data, sid)
             if msg:
+                total += 1
                 parts.append(msg)
-
+                if len(parts) > 100:
+                    del parts[0]
     conn.close()
-
-    if not parts:
+    if not total:
         return
-
     if mode != 'replay':
-        emit_metadata_report('opencode', len(parts))
+        emit_metadata_report('opencode', total)
         return
 
     print(f"\n[planning-with-files] SESSION CATCHUP DETECTED (IDE: opencode)")
     print(f"Last planning update in {safe_session_label(update_sid)}")
     if update_idx + 1 > 1:
         print(f"Scanning {update_idx + 1} previous sessions for unsynced context")
-    print(f"Unsynced parts: {len(parts)}")
+    print(f"Unsynced parts: {total}")
     print("\n--- UNSYNCED CONTEXT ---")
 
     MAX_PARTS = 100
-    if len(parts) > MAX_PARTS:
-        print(f"(Showing last {MAX_PARTS} of {len(parts)} parts)\n")
-        to_show = parts[-MAX_PARTS:]
-    else:
-        to_show = parts
+    if total > MAX_PARTS:
+        print(f"(Showing up to the last {MAX_PARTS} of {total} parts)\n")
 
-    current_session = None
-    for msg in to_show:
-        if msg.get('session') != current_session:
-            current_session = msg.get('session')
-            print(f"\n[Session: {current_session}...]")
-        print(frame_untrusted_context('transcript', f"  {msg['summary']}"))
+    frames = []
+    for msg in parts:
+        current_session = msg.get('session')
+        label = f"\n[Session: {current_session}...]"
+        frames.append((label, frame_untrusted_context('transcript', f"  {msg['summary']}")))
+    emit_replay(frames)
 
-    print("\n--- RECOMMENDED ---")
-    print("1. Run: git diff --stat")
-    print("2. Read: task_plan.md, progress.md, findings.md")
-    print("3. Update planning files based on above context")
-    print("4. Continue with task")
+
+def _failed_claude_tool_use_ids(msg: Dict[str, Any]) -> List[str]:
+    """Return tool_use_ids marked is_error=True in a Claude user tool_result record."""
+    if msg.get('type') != 'user':
+        return []
+    message = msg.get('message')
+    if not isinstance(message, dict):
+        return []
+    content = message.get('content')
+    if not isinstance(content, list):
+        return []
+    failed: List[str] = []
+    for item in content:
+        if not isinstance(item, dict) or item.get('type') != 'tool_result':
+            continue
+        if item.get('is_error') is not True:
+            continue
+        use_id = item.get('tool_use_id')
+        if isinstance(use_id, str) and use_id:
+            failed.append(use_id)
+    return failed
+
+
+def _claude_planning_write_anchor(
+    msg: Dict[str, Any], failed_ids: set
+) -> Tuple[bool, Optional[set]]:
+    """Return (is_anchor, pending_ids_or_None) for a Claude assistant message.
+
+    ``pending_ids`` is ``None`` when any surviving planning write has no
+    string ``id`` (so no later ``tool_result`` can invalidate it).
+    """
+    if msg.get('type') != 'assistant':
+        return False, None
+    message = msg.get('message')
+    content = message.get('content') if isinstance(message, dict) else None
+    if not isinstance(content, list):
+        return False, None
+    ids: set = set()
+    unconditional = False
+    for item in content:
+        if not isinstance(item, dict) or item.get('type') != 'tool_use':
+            continue
+        if item.get('name', '') not in ('Write', 'Edit'):
+            continue
+        tool_input = item.get('input', {})
+        if not isinstance(tool_input, dict):
+            tool_input = {}
+        if not planning_file_from_path(tool_input.get('file_path', '')):
+            continue
+        use_id = item.get('id')
+        if isinstance(use_id, str) and use_id:
+            if use_id not in failed_ids:
+                ids.add(use_id)
+        else:
+            unconditional = True
+    if unconditional:
+        return True, None
+    if ids:
+        return True, ids
+    return False, None
+
+
+def metadata_count(session_file: Path) -> int:
+    """Count eligible entries after the last update, retaining no transcript list."""
+    # Each anchor stores only pending Claude tool_use_ids (or None if
+    # unconditional) and the cumulative eligible-entry count at that anchor —
+    # never transcript text.
+    anchors: List[Dict[str, Any]] = []
+    anchors_by_id: Dict[str, List[Dict[str, Any]]] = {}
+    seen_failed: set = set()
+    eligible_total = 0
+    try:
+        with open(session_file, 'r', encoding='utf-8', errors='replace') as stream:
+            for index, line in enumerate(stream):
+                msg = json_loads(line)
+                if not msg:
+                    continue
+                msg['_line_num'] = index
+                failed = _failed_claude_tool_use_ids(msg)
+                if failed:
+                    seen_failed.update(failed)
+                    for use_id in failed:
+                        matched = anchors_by_id.pop(use_id, None)
+                        if not matched:
+                            continue
+                        for anchor in matched:
+                            ids = anchor['ids']
+                            if ids is not None:
+                                ids.discard(use_id)
+                    while anchors and anchors[-1]['ids'] is not None and not anchors[-1]['ids']:
+                        anchors.pop()
+                is_claude_anchor, anchor_ids = _claude_planning_write_anchor(msg, seen_failed)
+                if is_claude_anchor:
+                    eligible_total += 1
+                    if anchor_ids is None:
+                        anchors = [{'ids': None, 'pos': eligible_total}]
+                        anchors_by_id.clear()
+                    else:
+                        anchor = {'ids': anchor_ids, 'pos': eligible_total}
+                        anchors.append(anchor)
+                        for use_id in anchor_ids:
+                            anchors_by_id.setdefault(use_id, []).append(anchor)
+                    continue
+                if msg.get('type') == 'event_msg':
+                    payload = msg.get('payload')
+                    if isinstance(payload, dict) and codex_planning_update(payload):
+                        anchors = [{'ids': None, 'pos': eligible_total}]
+                        anchors_by_id.clear()
+                        continue
+                if not anchors:
+                    continue
+                role = msg.get('type')
+                message = msg.get('message')
+                if role == 'response_item':
+                    message = msg.get('payload')
+                    if not isinstance(message, dict):
+                        continue
+                    if message.get('type') in ('function_call', 'custom_tool_call'):
+                        eligible_total += 1
+                        continue
+                    if message.get('type') != 'message':
+                        continue
+                    role = message.get('role')
+                if role not in ('assistant', 'user') or not isinstance(message, dict):
+                    continue
+                content = message.get('content')
+                if msg.get('type') == 'assistant' and isinstance(content, list) and any(
+                    isinstance(item, dict) and item.get('type') == 'tool_use' for item in content
+                ):
+                    eligible_total += 1
+                    continue
+                # Only the prefix can affect whether this message is counted.
+                if isinstance(content, list):
+                    prefix = ''
+                    separator = ''
+                    for item in content:
+                        if isinstance(item, dict) and isinstance(item.get('text'), str):
+                            prefix += separator + item['text'][:32]
+                            separator = '\n'
+                            if len(prefix) > 20:
+                                break
+                else:
+                    prefix = content[:32] if isinstance(content, str) else ''
+                if role == 'assistant' and prefix:
+                    eligible_total += 1
+                elif (role == 'user' and len(prefix) > 20
+                      and (msg.get('type') == 'response_item' or not msg.get('isMeta'))
+                      and not prefix.startswith(('<local-command', '<command-', '<task-notification'))):
+                    eligible_total += 1
+    except OSError:
+        return 0
+    return (eligible_total - anchors[-1]['pos']) if anchors else 0
 
 
 def parse_session_messages(session_file: Path) -> List[Dict[str, Any]]:
@@ -735,6 +1009,11 @@ def find_last_planning_update(messages: List[Dict[str, Any]]) -> Tuple[int, Opti
     Find the last time a planning file was written/edited.
     Returns (line_number, filename) or (-1, None) if not found.
     """
+    failed_ids = {
+        use_id
+        for msg in messages
+        for use_id in _failed_claude_tool_use_ids(msg)
+    }
     last_update_line = -1
     last_update_file = None
 
@@ -745,16 +1024,20 @@ def find_last_planning_update(messages: List[Dict[str, Any]]) -> Tuple[int, Opti
         msg_type = msg.get('type')
 
         if msg_type == 'assistant':
-            content = msg.get('message', {}).get('content', [])
+            message = msg.get('message')
+            content = message.get('content') if isinstance(message, dict) else None
             if isinstance(content, list):
                 for item in content:
-                    if item.get('type') == 'tool_use':
+                    if isinstance(item, dict) and item.get('type') == 'tool_use':
                         tool_name = item.get('name', '')
                         tool_input = item.get('input', {})
                         if not isinstance(tool_input, dict):
                             tool_input = {}
 
                         if tool_name in ('Write', 'Edit'):
+                            use_id = item.get('id')
+                            if isinstance(use_id, str) and use_id in failed_ids:
+                                continue
                             planning_file = planning_file_from_path(tool_input.get('file_path', ''))
                             if planning_file:
                                 last_update_line = line_num
@@ -799,8 +1082,8 @@ def summarize_codex_tool(payload: Dict[str, Any]) -> str:
     if tool_name == 'exec_command':
         command = tool_args.get('cmd', raw_args)
         if isinstance(command, str):
-            return f"exec_command: {command[:80]}"
-    return str(tool_name)
+            return f"exec_command: {safe_excerpt(command, 80)}"
+    return safe_excerpt(tool_name, 80)
 
 
 def collect_claude_tool_results(messages: List[Dict[str, Any]]) -> Dict[str, str]:
@@ -842,6 +1125,8 @@ def extract_messages_after(messages: List[Dict[str, Any]], after_line: int) -> L
 
         msg_type = msg.get('type')
         is_meta = msg.get('isMeta', False)
+        if msg_type in ('user', 'assistant') and not isinstance(msg.get('message'), dict):
+            continue
 
         if msg_type == 'user' and not is_meta:
             content = text_content(msg.get('message', {}).get('content', ''))
@@ -870,14 +1155,14 @@ def extract_messages_after(messages: List[Dict[str, Any]], after_line: int) -> L
                         outcome = (tool_results.get(use_id, '')
                                    if isinstance(use_id, str) else '')
                         if tool_name == 'Edit':
-                            tool_uses.append(f"Edit: {tool_input.get('file_path', 'unknown')}{outcome}")
+                            tool_uses.append(f"Edit: {safe_excerpt(tool_input.get('file_path', 'unknown'), 160)}{outcome}")
                         elif tool_name == 'Write':
-                            tool_uses.append(f"Write: {tool_input.get('file_path', 'unknown')}{outcome}")
+                            tool_uses.append(f"Write: {safe_excerpt(tool_input.get('file_path', 'unknown'), 160)}{outcome}")
                         elif tool_name == 'Bash':
-                            cmd = tool_input.get('command', '')[:80]
+                            cmd = safe_excerpt(tool_input.get('command', ''), 80)
                             tool_uses.append(f"Bash: {cmd}{outcome}")
                         else:
-                            tool_uses.append(f"{tool_name}{outcome}")
+                            tool_uses.append(f"{safe_excerpt(tool_name, 80)}{outcome}")
 
             if text or tool_uses:
                 result.append({
@@ -921,8 +1206,37 @@ def extract_messages_after(messages: List[Dict[str, Any]], after_line: int) -> L
     return result
 
 
+def has_project_plan(project_path: str) -> bool:
+    """Check for a real root file or a direct named plan before reading history."""
+    def plain(path, kind):
+        try:
+            info = path.lstat()
+        except (OSError, ValueError):
+            return False
+        return kind(info.st_mode) and not (
+            getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        )
+
+    project = Path(project_path)
+    if any(plain(project / name, stat.S_ISREG) for name in PLANNING_FILES):
+        return True
+    plans = project / '.planning'
+    if not plain(plans, stat.S_ISDIR):
+        return False
+    try:
+        # Match resolve-plan-dir.sh's slug_is_valid and skip linked directories.
+        return any(
+            re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9._-]*', entry.name)
+            and plain(entry, stat.S_ISDIR)
+            and plain(entry / 'task_plan.md', stat.S_ISREG)
+            for entry in plans.iterdir()
+        )
+    except OSError:
+        return False
+
+
 def main():
-    mode, project_path = parse_cli_args(sys.argv)
+    mode, project_path, runtime = history_request(sys.argv)
 
     # SessionStart and bare CLI execution are deliberately zero-access. Keep
     # this before planning-file checks, IDE detection, home-directory probes,
@@ -930,16 +1244,12 @@ def main():
     if mode == 'no-history':
         return
 
-    # Check if planning files exist (indicates active task)
-    has_planning_files = any(
-        Path(project_path, f).exists() for f in PLANNING_FILES
-    )
-    if not has_planning_files:
+    if not has_project_plan(project_path):
         # No planning files in this project; skip catchup to avoid noise.
         return
 
     runtime_name, sessions = get_session_candidates(
-        project_path, emit_notices=(mode == 'replay')
+        project_path, emit_notices=(mode == 'replay'), runtime=runtime
     )
 
     if runtime_name == 'opencode':
@@ -957,6 +1267,12 @@ def main():
     if not target_session:
         return
 
+    if mode == 'metadata':
+        count = metadata_count(target_session)
+        if count:
+            emit_metadata_report(runtime_name, count)
+        return
+
     messages = parse_session_messages(target_session)
     last_update_line, last_update_file = find_last_planning_update(messages)
 
@@ -970,10 +1286,6 @@ def main():
     if not messages_after:
         return
 
-    if mode != 'replay':
-        emit_metadata_report(runtime_name, len(messages_after))
-        return
-
     # Output catchup report
     print("\n[planning-with-files] SESSION CATCHUP DETECTED")
     print(f"Previous session: {safe_session_label(target_session.stem)}")
@@ -984,20 +1296,16 @@ def main():
 
     print("\n--- UNSYNCED CONTEXT ---")
     assistant_label = 'CODEX' if runtime_name == 'codex' else 'CLAUDE'
+    frames = []
     for msg in messages_after[-15:]:  # Last 15 messages
         if msg['role'] == 'user':
-            print(frame_untrusted_context('transcript', f"USER: {msg['content'][:300]}"))
+            frames.append(('', frame_untrusted_context('transcript', f"USER: {safe_excerpt(msg['content'], 300)}")))
         else:
             if msg.get('content'):
-                print(frame_untrusted_context('transcript', f"{assistant_label}: {msg['content'][:300]}"))
+                frames.append(('', frame_untrusted_context('transcript', f"{assistant_label}: {safe_excerpt(msg['content'], 300)}")))
             if msg.get('tools'):
-                print(frame_untrusted_context('transcript', f"  Tools: {', '.join(msg['tools'][:4])}"))
-
-    print("\n--- RECOMMENDED ---")
-    print("1. Run: git diff --stat")
-    print("2. Read: task_plan.md, progress.md, findings.md")
-    print("3. Update planning files based on above context")
-    print("4. Continue with task")
+                frames.append(('', frame_untrusted_context('transcript', f"  Tools: {', '.join(msg['tools'][:4])}")))
+    emit_replay(frames)
 
 
 if __name__ == '__main__':

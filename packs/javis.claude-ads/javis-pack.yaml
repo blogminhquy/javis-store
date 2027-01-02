@@ -1,7 +1,7 @@
 format: javis-pack
 spec: 1
 id: javis.claude-ads
-version: 1.0.0
+version: 1.0.1
 name: {vi: "Paid Ads (Claude Ads): Kiểm tra và tối ưu quảng cáo", en: "Paid Ads (Claude Ads): Audit and optimise paid ads"}
 description: {vi: "34 skill quảng cáo của Claude Ads: kiểm tra tài khoản trên 12 nền tảng (Google, Meta, TikTok...), tìm chỗ đốt tiền, tính ROAS và điểm hoà vốn, lên ngân sách, viết nội dung quảng cáo, soát trang đích. Mặc định chỉ đọc, không tự sửa tài khoản. Cần Python 3.11 trở lên.",
               en: "34 Claude Ads skills: audit ad accounts on 12 platforms (Google, Meta, TikTok...), find wasted spend, compute ROAS and break-even, plan budgets, write ad copy, review landing pages. Read-only by default, never changes your accounts on its own. Needs Python 3.11 or newer."}
